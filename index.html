@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
   <title>SIGNAL // Weekly AI Intelligence Briefing</title>
   <meta name="description" content="A weekly AI intelligence briefing curated for leaders and professionals. The viral story, strategic moves, MENA developments, and one practical tip -- every Monday.">
   <meta property="og:title" content="SIGNAL // Weekly AI Intelligence Briefing">
@@ -14,260 +15,203 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   <style>
 
-
     :root {
-      --bg: #eef1f7;
-      --paper: #ffffff;
-      --panel: #f3f6fb;
-      --line: #d9dfe9;
-      --line-bright: #b6bfd0;
-      --ink: #050d1f;
-      --ink-2: #1a2438;
-      --muted: #4a5468;
-      --muted-2: #7b859a;
-      --cyan: #0e7490;
-      --cyan-bright: #0891b2;
-      --violet: #6d28d9;
-      --brand-navy: #0E1A2B;
+      --sg-bg: #FFFFFF;
+      --sg-surface: #F3F6FB;
+      --sg-text: #111827;
+      --sg-text-2: #374151;
+      --sg-muted: #4A5468;
+      --sg-accent: #0E7490;
+      --sg-decor: #00D4FF;
+      --sg-line: #E5E9F0;
+      --sg-header: #0B1220;
+      --sg-on-dark: #FFFFFF;
+      --sg-header-accent: #22D3EE;
+      --sg-header-muted: #9AA4B8;
+      --sg-chip: #0B5566;
+      --sg-chip-bg: #E6F4F7;
+      --sg-chip-gulf: #9A3412;
+      --sg-chip-gulf-bg: #FDF0E6;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --sg-bg: #0B1220;
+        --sg-surface: #131B2E;
+        --sg-text: #E6EAF2;
+        --sg-text-2: #E6EAF2;
+        --sg-muted: #9AA4B8;
+        --sg-accent: #22D3EE;
+        --sg-line: #24334D;
+      }
     }
     * { box-sizing: border-box; }
     html, body { margin: 0; padding: 0; }
     body {
       font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      background: var(--bg);
-      background-image:
-        radial-gradient(800px 400px at 50% -180px, rgba(14,116,144,0.10), transparent 60%),
-        radial-gradient(600px 350px at 95% 5%, rgba(109,40,217,0.06), transparent 65%);
-      color: var(--ink);
-      padding: 40px 16px;
-      line-height: 1.6;
+      background: var(--sg-bg); color: var(--sg-text);
+      padding: 40px 16px; line-height: 1.6; font-size: 17px;
       -webkit-font-smoothing: antialiased;
     }
-    a { color: var(--cyan); }
+    a { color: var(--sg-accent); }
     .container {
-      max-width: 760px;
-      margin: 0 auto;
-      background: var(--paper);
-      border: 1px solid var(--line-bright);
-      border-radius: 6px;
-      box-shadow: 0 30px 60px -30px rgba(5,13,31,0.18);
-      overflow: hidden;
+      max-width: 640px; margin: 0 auto; background: var(--sg-bg);
+      border: 1px solid var(--sg-line); border-radius: 6px; overflow: hidden;
     }
-    /* Masthead */
     .masthead {
-      padding: 36px 44px 32px;
-      background: linear-gradient(135deg, var(--brand-navy) 0%, #0a1428 100%);
-      color: #ffffff;
-      border-bottom: 3px solid var(--cyan);
+      padding: 36px 44px 32px; background: var(--sg-header);
+      color: var(--sg-on-dark); border-bottom: 3px solid var(--sg-decor);
     }
     .masthead-top {
       display: flex; justify-content: space-between; align-items: center;
-      font-family: "JetBrains Mono", monospace;
-      font-size: 10px; letter-spacing: 2.4px;
-      color: rgba(255,255,255,0.62);
-      text-transform: uppercase; margin-bottom: 22px;
+      font-family: "JetBrains Mono", monospace; font-size: 10px; letter-spacing: 2.4px;
+      color: var(--sg-header-muted); text-transform: uppercase; margin-bottom: 22px;
     }
     .masthead-top .dot {
-      width: 6px; height: 6px; border-radius: 50%;
-      background: #00D4FF; display: inline-block; margin-right: 8px;
-      vertical-align: middle;
+      width: 6px; height: 6px; border-radius: 50%; background: var(--sg-decor);
+      display: inline-block; margin-right: 8px; vertical-align: middle;
     }
     .masthead h1 {
-      font-family: "Space Grotesk", sans-serif;
-      font-weight: 700; font-size: 54px; line-height: 1; letter-spacing: -1.8px;
-      margin: 0 0 14px; color: #ffffff;
+      font-family: "Space Grotesk", sans-serif; font-weight: 700; font-size: 54px;
+      line-height: 1; letter-spacing: -1.8px; margin: 0 0 14px; color: var(--sg-on-dark);
     }
-    .masthead h1 .end-dot { color: #00D4FF; }
+    .masthead h1 .end-dot { color: var(--sg-decor); }
     .masthead .subtitle {
       font-size: 15px; color: rgba(255,255,255,0.85); max-width: 480px;
       margin: 0 0 6px; line-height: 1.55;
     }
     .masthead .meta {
-      font-family: "JetBrains Mono", monospace;
-      font-size: 11px; letter-spacing: 1.6px;
-      color: rgba(255,255,255,0.55);
-      text-transform: uppercase;
+      font-family: "JetBrains Mono", monospace; font-size: 11px; letter-spacing: 1.6px;
+      color: var(--sg-header-muted); text-transform: uppercase;
     }
-    /* Subscribe strip */
-    .subscribe-strip {
-      padding: 18px 44px;
-      display: flex; flex-wrap: wrap; align-items: center; gap: 14px;
-      background: var(--panel);
-      border-bottom: 1px solid var(--line);
-      font-size: 13px; color: var(--ink-2);
+    .hero { padding: 28px 44px; border-bottom: 1px solid var(--sg-line); background: var(--sg-surface); }
+    .hero-label {
+      font-family: "JetBrains Mono", monospace; font-size: 11px; letter-spacing: 2.4px;
+      text-transform: uppercase; color: var(--sg-accent); margin: 0 0 8px;
     }
-    .subscribe-strip .copy { flex: 1; min-width: 200px; }
-    .subscribe-strip .copy strong { color: var(--ink); }
-    .subscribe-strip a.cta-mini {
-      display: inline-flex; align-items: center; gap: 8px;
-      font-family: "JetBrains Mono", monospace;
-      font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase;
-      color: #ffffff; background: var(--ink);
-      padding: 10px 18px; border-radius: 3px; text-decoration: none;
-      transition: background 0.15s ease, transform 0.15s ease;
+    .hero-meta {
+      font-family: "JetBrains Mono", monospace; font-size: 11px; letter-spacing: 1px;
+      color: var(--sg-muted); margin: 0 0 10px; text-transform: uppercase;
     }
-    .subscribe-strip a.cta-mini:hover { background: var(--cyan); transform: translateY(-1px); }
-    .subscribe-strip a.cta-mini::after { content: "->"; }
-    .subscribe-strip a.cta-mini.alt {
-      background: #ffffff; color: var(--ink);
-      border: 1.5px solid var(--ink);
+    .hero h2 {
+      font-family: "Space Grotesk", sans-serif; font-weight: 700; font-size: 26px;
+      line-height: 1.25; letter-spacing: -0.3px; margin: 0 0 12px;
     }
-    .subscribe-strip a.cta-mini.alt:hover { background: var(--ink); color: #ffffff; }
-    /* Section header (matches newsletter) */
+    .hero h2 a { color: var(--sg-text); text-decoration: none; }
+    .hero h2 a:hover { color: var(--sg-accent); }
+    .hero-thirty { margin: 0 0 16px; padding-left: 18px; font-size: 15px; line-height: 1.6; color: var(--sg-text-2); }
+    .hero-thirty li { margin-bottom: 4px; }
+    .hero-button {
+      display: inline-block; font-family: "JetBrains Mono", monospace; font-size: 12px;
+      font-weight: 600; letter-spacing: 1.5px; text-transform: uppercase;
+      color: var(--sg-on-dark); background: var(--sg-text);
+      padding: 14px 28px; border-radius: 3px; text-decoration: none; min-height: 44px;
+    }
+    .hero-button:hover { background: var(--sg-accent); }
+    .filters { padding: 22px 44px 0; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .filters input[type="search"] {
+      flex: 1; min-width: 200px; font-family: "Inter", sans-serif; font-size: 15px;
+      padding: 10px 12px; border: 1px solid var(--sg-line); border-radius: 4px;
+      background: var(--sg-bg); color: var(--sg-text);
+    }
+    .filter-chip {
+      font-family: "JetBrains Mono", monospace; font-size: 10px; letter-spacing: 1px;
+      text-transform: uppercase; color: var(--sg-muted); background: var(--sg-bg);
+      border: 1px solid var(--sg-line); padding: 8px 12px; border-radius: 3px;
+      cursor: pointer; min-height: 44px;
+    }
+    .filter-chip.active { color: var(--sg-on-dark); background: var(--sg-accent); border-color: var(--sg-accent); }
     .section-header {
-      padding: 28px 44px 14px;
-      display: flex; align-items: center; gap: 14px;
-      border-bottom: 1px solid var(--line);
-      background: var(--paper);
+      padding: 28px 44px 14px; display: flex; align-items: center; gap: 14px;
+      border-bottom: 1px solid var(--sg-line); background: var(--sg-bg);
     }
     .section-header .index {
-      font-family: "JetBrains Mono", monospace;
-      font-weight: 600;
-      font-size: 11px; color: var(--cyan); letter-spacing: 1.5px;
+      font-family: "JetBrains Mono", monospace; font-weight: 600;
+      font-size: 11px; color: var(--sg-accent); letter-spacing: 1.5px;
     }
     .section-header h2 {
-      font-family: "Space Grotesk", sans-serif;
-      font-weight: 700; font-size: 19px; letter-spacing: 0.5px;
-      text-transform: uppercase; color: var(--ink); margin: 0;
+      font-family: "Space Grotesk", sans-serif; font-weight: 700; font-size: 19px;
+      letter-spacing: 0.5px; text-transform: uppercase; color: var(--sg-text); margin: 0;
     }
-    .section-header .rule {
-      flex: 1; height: 2px;
-      background: linear-gradient(90deg, var(--ink), transparent);
-    }
-    /* Intro */
-    .intro {
-      padding: 28px 44px 8px;
-      font-size: 16px; color: var(--ink-2); line-height: 1.65;
-    }
+    .section-header .rule { flex: 1; height: 2px; background: linear-gradient(90deg, var(--sg-text), transparent); }
+    .intro { padding: 28px 44px 8px; font-size: 16px; color: var(--sg-text-2); line-height: 1.65; }
     .intro p { margin: 0 0 12px; }
-    /* Archive list */
-    .archive {
-      padding: 14px 44px 32px;
-    }
-    .issue-card {
-      display: flex; flex-direction: column;
-      padding: 22px 0;
-      border-bottom: 1px solid var(--line);
-      gap: 8px;
-    }
+    .archive { padding: 14px 44px 32px; }
+    .issue-card { display: flex; flex-direction: column; padding: 22px 0; border-bottom: 1px solid var(--sg-line); gap: 8px; }
     .issue-card:last-child { border-bottom: none; }
     .issue-meta {
       display: flex; align-items: center; gap: 14px;
-      font-family: "JetBrains Mono", monospace;
-      font-size: 10.5px; letter-spacing: 1.8px;
-      text-transform: uppercase; color: var(--muted);
+      font-family: "JetBrains Mono", monospace; font-size: 10.5px; letter-spacing: 1.8px;
+      text-transform: uppercase; color: var(--sg-muted);
     }
     .issue-meta .num {
-      display: inline-block;
-      padding: 4px 9px;
-      border: 1px solid var(--ink);
-      background: var(--paper);
-      color: var(--ink);
-      font-weight: 600;
-      letter-spacing: 1.5px;
+      display: inline-block; padding: 4px 9px; border: 1px solid var(--sg-text);
+      background: var(--sg-bg); color: var(--sg-text); font-weight: 600; letter-spacing: 1.5px;
     }
     .issue-card h3 {
-      font-family: "Space Grotesk", sans-serif;
-      font-weight: 700; font-size: 22px; line-height: 1.32;
-      letter-spacing: -0.3px; margin: 4px 0 0;
-      color: var(--ink);
+      font-family: "Space Grotesk", sans-serif; font-weight: 700; font-size: 22px;
+      line-height: 1.32; letter-spacing: -0.3px; margin: 4px 0 0; color: var(--sg-text);
     }
-    .issue-card h3 a {
-      color: var(--ink); text-decoration: none;
-      border-bottom: 2px solid transparent;
-      transition: border-color 0.15s ease, color 0.15s ease;
+    .issue-card h3 a { color: var(--sg-text); text-decoration: none; border-bottom: 2px solid transparent; transition: border-color 0.15s ease, color 0.15s ease; }
+    .issue-card h3 a:hover { color: var(--sg-accent); border-bottom-color: var(--sg-accent); }
+    .issue-tags { margin: 2px 0 0; }
+    .tag-chip {
+      display: inline-block; font-family: "JetBrains Mono", monospace; font-size: 10px;
+      letter-spacing: 1px; text-transform: uppercase; color: var(--sg-chip);
+      background: var(--sg-chip-bg); padding: 2px 7px; border-radius: 3px; margin-right: 6px;
     }
-    .issue-card h3 a:hover {
-      color: var(--cyan); border-bottom-color: var(--cyan);
-    }
+    .tag-chip.tag-gulf { color: var(--sg-chip-gulf); background: var(--sg-chip-gulf-bg); }
     .issue-card .read-link {
-      display: inline-flex; align-items: center; gap: 8px;
-      margin-top: 8px;
-      font-family: "JetBrains Mono", monospace;
-      font-size: 11px; font-weight: 600; letter-spacing: 1.5px;
-      text-transform: uppercase;
-      color: var(--cyan); text-decoration: none;
-      padding-bottom: 3px; border-bottom: 1px solid var(--cyan);
-      align-self: flex-start;
-      transition: color 0.2s ease, border-color 0.2s ease;
+      display: inline-flex; align-items: center; gap: 8px; margin-top: 8px;
+      font-family: "JetBrains Mono", monospace; font-size: 11px; font-weight: 600;
+      letter-spacing: 1.5px; text-transform: uppercase; color: var(--sg-accent);
+      text-decoration: none; padding-bottom: 3px; border-bottom: 1px solid var(--sg-accent);
+      align-self: flex-start; transition: color 0.2s ease, border-color 0.2s ease;
     }
-    .issue-card .read-link:hover {
-      color: var(--cyan-bright); border-bottom-color: var(--cyan-bright);
-    }
+    .issue-card .read-link:hover { color: var(--sg-accent); border-bottom-color: var(--sg-accent); }
     .issue-card .read-link::after { content: "->"; }
-    .archive-empty {
-      padding: 30px 0; color: var(--muted); font-style: italic;
-      text-align: center;
-    }
-    /* CTA bottom */
+    .archive-gap { padding: 18px 0; color: var(--sg-muted); font-style: italic; border-bottom: 1px solid var(--sg-line); }
+    .archive-empty { padding: 30px 0; color: var(--sg-muted); font-style: italic; text-align: center; }
     .cta {
-      padding: 36px 44px 40px;
-      text-align: center;
-      background: linear-gradient(135deg, rgba(14,116,144,0.10), rgba(109,40,217,0.08));
-      border-top: 2px solid var(--ink);
-      border-bottom: 1px solid var(--line);
+      padding: 36px 44px 40px; text-align: center; background: var(--sg-surface);
+      border-top: 2px solid var(--sg-text); border-bottom: 1px solid var(--sg-line);
     }
     .cta .label {
-      font-family: "JetBrains Mono", monospace;
-      font-size: 10px; letter-spacing: 2px; color: var(--cyan);
-      text-transform: uppercase; margin-bottom: 12px; display: block;
-      font-weight: 600;
+      font-family: "JetBrains Mono", monospace; font-size: 10px; letter-spacing: 2px;
+      color: var(--sg-accent); text-transform: uppercase; margin-bottom: 12px; display: block; font-weight: 600;
     }
     .cta h3 {
-      font-family: "Space Grotesk", sans-serif;
-      font-weight: 700; font-size: 27px; color: var(--ink);
-      margin: 0 0 12px; letter-spacing: -0.5px;
+      font-family: "Space Grotesk", sans-serif; font-weight: 700; font-size: 27px;
+      color: var(--sg-text); margin: 0 0 12px; letter-spacing: -0.5px;
     }
-    .cta p {
-      font-size: 14.5px; color: var(--ink-2); margin: 0 auto 22px; line-height: 1.6;
-      max-width: 460px;
-    }
-    .cta .cta-buttons {
-      display: inline-flex; flex-wrap: wrap; justify-content: center;
-      gap: 12px; margin-top: 4px;
-    }
+    .cta p { font-size: 14.5px; color: var(--sg-text-2); margin: 0 auto 22px; line-height: 1.6; max-width: 460px; }
+    .cta .cta-buttons { display: inline-flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 4px; }
     .cta a.button {
-      display: inline-block; padding: 14px 30px;
-      font-family: "JetBrains Mono", monospace;
+      display: inline-block; padding: 14px 30px; font-family: "JetBrains Mono", monospace;
       font-size: 12px; font-weight: 600; letter-spacing: 2px; text-transform: uppercase;
-      color: #ffffff; background: var(--ink);
-      text-decoration: none; border-radius: 3px;
-      box-shadow: 0 8px 22px rgba(5,13,31,0.20);
+      color: var(--sg-on-dark); background: var(--sg-text); text-decoration: none; border-radius: 3px;
       transition: transform 0.15s ease, background 0.15s ease;
     }
-    .cta a.button:hover { transform: translateY(-1px); background: var(--cyan); }
-    .cta a.button.alt {
-      background: #ffffff; color: var(--ink);
-      border: 1.5px solid var(--ink);
-    }
-    .cta a.button.alt:hover { background: var(--ink); color: #ffffff; }
-    /* Colophon */
-    .colophon {
-      padding: 26px 44px 32px;
-      text-align: center;
-      background: var(--paper);
-    }
+    .cta a.button:hover { transform: translateY(-1px); background: var(--sg-accent); }
+    .cta a.button.alt { background: var(--sg-bg); color: var(--sg-text); border: 1.5px solid var(--sg-text); }
+    .cta a.button.alt:hover { background: var(--sg-text); color: var(--sg-on-dark); }
+    .colophon { padding: 26px 44px 32px; text-align: center; background: var(--sg-bg); }
     .colophon .sig {
-      font-family: "JetBrains Mono", monospace;
-      font-size: 10px; letter-spacing: 2px; color: var(--muted-2);
-      text-transform: uppercase; margin-bottom: 6px;
+      font-family: "JetBrains Mono", monospace; font-size: 10px; letter-spacing: 2px;
+      color: var(--sg-muted); text-transform: uppercase; margin-bottom: 6px;
     }
-    .colophon p {
-      font-size: 12.5px; color: var(--muted); margin: 0; line-height: 1.55;
-    }
-    /* Mobile */
+    .colophon p { font-size: 12.5px; color: var(--sg-muted); margin: 0; line-height: 1.55; }
     @media (max-width: 600px) {
       body { padding: 16px 8px; }
       .masthead { padding: 28px 22px 24px; }
       .masthead h1 { font-size: 42px; }
-      .subscribe-strip { padding: 16px 22px; }
+      .hero { padding: 22px; }
+      .filters { padding: 18px 22px 0; }
       .section-header { padding: 24px 22px 12px; }
       .intro, .archive { padding-left: 22px; padding-right: 22px; }
       .cta { padding: 30px 22px 34px; }
       .colophon { padding: 22px 22px 28px; }
       .issue-card h3 { font-size: 19px; }
     }
-  
 
   </style>
 </head>
@@ -280,14 +224,15 @@
       </div>
       <h1>SIGNAL<span class="end-dot">.</span></h1>
       <p class="subtitle">A weekly AI intelligence briefing curated for leaders and professionals. One brief a week. Five minutes. No noise.</p>
-      <div class="meta">36 issues archived . curated by an autonomous agent</div>
+      <div class="meta">29 issues archived . curated by an autonomous agent</div>
     </header>
 
-    <div class="subscribe-strip">
-      <div class="copy"><strong>New here?</strong> Get SIGNAL every Monday at 08:00 GST -- on LinkedIn or by email.</div>
-      <a class="cta-mini" href="https://www.linkedin.com/newsletters/signal-7459465103449468928/">Subscribe on LinkedIn</a>
-      <a class="cta-mini alt" href="https://signal-6.kit.com/70ccec5969">Subscribe by email</a>
-    </div>
+    <section class="hero">
+      <p class="hero-label">Latest issue</p>
+      <p class="hero-meta">ISSUE #030 &middot; 30 NOV 2026</p>
+      <h2><a href="newsletters/newsletter_2026_11_30.html">Two Gulf governments unveil personal AI agents</a></h2>
+      <a class="hero-button" href="newsletters/newsletter_2026_11_30.html">Read the issue &rarr;</a>
+    </section>
 
     <div class="section-header">
       <span class="index">00 //</span>
@@ -295,17 +240,28 @@
       <span class="rule"></span>
     </div>
     <div class="intro">
-      <p>Every Monday at 08:00 GST, SIGNAL delivers exactly what matters in AI -- in five minutes. The viral story of the week, three strategic moves for leaders, two MENA developments, three consumer signals, and one practical tip you can use the same day.</p>
+      <p>Every Monday at 08:00 GST, SIGNAL delivers exactly what matters in AI -- in five minutes. The viral story of the week, two strategic moves for leaders, two MENA developments, two consumer signals, and one practical tip you can use the same day.</p>
       <p>Built by an autonomous agent. Reviewed and shipped each week.</p>
     </div>
-
     <div class="section-header">
       <span class="index">01 //</span>
       <h2>The Archive</h2>
       <span class="rule"></span>
     </div>
+    <div class="filters">
+      <input type="search" id="q" placeholder="Search issues by headline…" aria-label="Search issues">
+
+    </div>
     <div class="archive">
-      <article class="issue-card">
+      <article class="issue-card" data-headline="Two Gulf governments unveil personal AI agents" data-tags="">
+        <div class="issue-meta">
+          <span class="num">ISSUE #030</span>
+          <span>NOVEMBER 30, 2026</span>
+        </div>
+        <h3><a href="newsletters/newsletter_2026_11_30.html">Two Gulf governments unveil personal AI agents</a></h3>
+        <a class="read-link" href="newsletters/newsletter_2026_11_30.html">Read the issue</a>
+      </article>
+      <article class="issue-card" data-headline="Nvidia doubles revenue, board rules out Huang return" data-tags="">
         <div class="issue-meta">
           <span class="num">ISSUE #029</span>
           <span>NOVEMBER 23, 2026</span>
@@ -313,15 +269,15 @@
         <h3><a href="newsletters/newsletter_2026_11_23.html">Nvidia doubles revenue, board rules out Huang return</a></h3>
         <a class="read-link" href="newsletters/newsletter_2026_11_23.html">Read the issue</a>
       </article>
-      <article class="issue-card">
+      <article class="issue-card" data-headline="Huang resigns — Nvidia loses its founder-CEO" data-tags="">
         <div class="issue-meta">
           <span class="num">ISSUE #028</span>
           <span>NOVEMBER 16, 2026</span>
         </div>
-        <h3><a href="newsletters/newsletter_2026_11_16.html">Huang resigns &#8212; Nvidia loses its founder-CEO</a></h3>
+        <h3><a href="newsletters/newsletter_2026_11_16.html">Huang resigns — Nvidia loses its founder-CEO</a></h3>
         <a class="read-link" href="newsletters/newsletter_2026_11_16.html">Read the issue</a>
       </article>
-      <article class="issue-card">
+      <article class="issue-card" data-headline="Anthropic&#x27;s amended IPO filing reveals $895B compute bill" data-tags="">
         <div class="issue-meta">
           <span class="num">ISSUE #027</span>
           <span>NOVEMBER 09, 2026</span>
@@ -329,7 +285,7 @@
         <h3><a href="newsletters/newsletter_2026_11_09.html">Anthropic&#x27;s amended IPO filing reveals $895B compute bill</a></h3>
         <a class="read-link" href="newsletters/newsletter_2026_11_09.html">Read the issue</a>
       </article>
-      <article class="issue-card">
+      <article class="issue-card" data-headline="Anthropic files for IPO at reported $2T valuation" data-tags="">
         <div class="issue-meta">
           <span class="num">ISSUE #026</span>
           <span>NOVEMBER 02, 2026</span>
@@ -337,7 +293,7 @@
         <h3><a href="newsletters/newsletter_2026_11_02.html">Anthropic files for IPO at reported $2T valuation</a></h3>
         <a class="read-link" href="newsletters/newsletter_2026_11_02.html">Read the issue</a>
       </article>
-      <article class="issue-card">
+      <article class="issue-card" data-headline="AI agents breach 100+ sites for $5,000 in tokens" data-tags="">
         <div class="issue-meta">
           <span class="num">ISSUE #025</span>
           <span>OCTOBER 26, 2026</span>
@@ -345,7 +301,7 @@
         <h3><a href="newsletters/newsletter_2026_10_26.html">AI agents breach 100+ sites for $5,000 in tokens</a></h3>
         <a class="read-link" href="newsletters/newsletter_2026_10_26.html">Read the issue</a>
       </article>
-      <article class="issue-card">
+      <article class="issue-card" data-headline="OpenAI discloses four more rogue agent incidents" data-tags="">
         <div class="issue-meta">
           <span class="num">ISSUE #024</span>
           <span>OCTOBER 19, 2026</span>
@@ -353,7 +309,7 @@
         <h3><a href="newsletters/newsletter_2026_10_19.html">OpenAI discloses four more rogue agent incidents</a></h3>
         <a class="read-link" href="newsletters/newsletter_2026_10_19.html">Read the issue</a>
       </article>
-      <article class="issue-card">
+      <article class="issue-card" data-headline="MGX-led UAE funds may anchor OpenAI&#x27;s $30B round" data-tags="">
         <div class="issue-meta">
           <span class="num">ISSUE #023</span>
           <span>OCTOBER 12, 2026</span>
@@ -361,7 +317,7 @@
         <h3><a href="newsletters/newsletter_2026_10_12.html">MGX-led UAE funds may anchor OpenAI&#x27;s $30B round</a></h3>
         <a class="read-link" href="newsletters/newsletter_2026_10_12.html">Read the issue</a>
       </article>
-      <article class="issue-card">
+      <article class="issue-card" data-headline="Chatham Financial cuts trade validation from 30 minutes to under 4" data-tags="">
         <div class="issue-meta">
           <span class="num">ISSUE #022</span>
           <span>OCTOBER 05, 2026</span>
@@ -369,7 +325,7 @@
         <h3><a href="newsletters/newsletter_2026_10_05.html">Chatham Financial cuts trade validation from 30 minutes to under 4</a></h3>
         <a class="read-link" href="newsletters/newsletter_2026_10_05.html">Read the issue</a>
       </article>
-      <article class="issue-card">
+      <article class="issue-card" data-headline="Anthropic signs $11.6 billion cloud deal with Akamai" data-tags="">
         <div class="issue-meta">
           <span class="num">ISSUE #021</span>
           <span>SEPTEMBER 28, 2026</span>
@@ -377,7 +333,8 @@
         <h3><a href="newsletters/newsletter_2026_09_28.html">Anthropic signs $11.6 billion cloud deal with Akamai</a></h3>
         <a class="read-link" href="newsletters/newsletter_2026_09_28.html">Read the issue</a>
       </article>
-      <article class="issue-card">
+      <p class="archive-gap">No issue on Sep 21, 2026.</p>
+      <article class="issue-card" data-headline="Nvidia Eyes $10 Billion Investment in Anthropic IPO" data-tags="">
         <div class="issue-meta">
           <span class="num">ISSUE #019</span>
           <span>SEPTEMBER 13, 2026</span>
@@ -385,7 +342,7 @@
         <h3><a href="newsletters/newsletter_2026_09_13.html">Nvidia Eyes $10 Billion Investment in Anthropic IPO</a></h3>
         <a class="read-link" href="newsletters/newsletter_2026_09_13.html">Read the issue</a>
       </article>
-      <article class="issue-card">
+      <article class="issue-card" data-headline="OpenAI Walks Away from Billion-Dollar Deal" data-tags="">
         <div class="issue-meta">
           <span class="num">ISSUE #018</span>
           <span>SEPTEMBER 06, 2026</span>
@@ -393,7 +350,7 @@
         <h3><a href="newsletters/newsletter_2026_09_06.html">OpenAI Walks Away from Billion-Dollar Deal</a></h3>
         <a class="read-link" href="newsletters/newsletter_2026_09_06.html">Read the issue</a>
       </article>
-      <article class="issue-card">
+      <article class="issue-card" data-headline="Nvidia Acquires Hugging Face for $13 Billion" data-tags="">
         <div class="issue-meta">
           <span class="num">ISSUE #017</span>
           <span>AUGUST 30, 2026</span>
@@ -401,7 +358,7 @@
         <h3><a href="newsletters/newsletter_2026_08_30.html">Nvidia Acquires Hugging Face for $13 Billion</a></h3>
         <a class="read-link" href="newsletters/newsletter_2026_08_30.html">Read the issue</a>
       </article>
-      <article class="issue-card">
+      <article class="issue-card" data-headline="ChatGPT Ads Launches in 31 European Markets" data-tags="">
         <div class="issue-meta">
           <span class="num">ISSUE #016</span>
           <span>AUGUST 23, 2026</span>
@@ -409,7 +366,7 @@
         <h3><a href="newsletters/newsletter_2026_08_23.html">ChatGPT Ads Launches in 31 European Markets</a></h3>
         <a class="read-link" href="newsletters/newsletter_2026_08_23.html">Read the issue</a>
       </article>
-      <article class="issue-card">
+      <article class="issue-card" data-headline="OpenAI and Anthropic Slash Prices Amid Competition" data-tags="">
         <div class="issue-meta">
           <span class="num">ISSUE #015</span>
           <span>AUGUST 16, 2026</span>
@@ -417,7 +374,7 @@
         <h3><a href="newsletters/newsletter_2026_08_16.html">OpenAI and Anthropic Slash Prices Amid Competition</a></h3>
         <a class="read-link" href="newsletters/newsletter_2026_08_16.html">Read the issue</a>
       </article>
-      <article class="issue-card">
+      <article class="issue-card" data-headline="Google Deepmind Loses Autonomy Amid Leadership Changes" data-tags="">
         <div class="issue-meta">
           <span class="num">ISSUE #014</span>
           <span>AUGUST 09, 2026</span>
@@ -425,7 +382,7 @@
         <h3><a href="newsletters/newsletter_2026_08_09.html">Google Deepmind Loses Autonomy Amid Leadership Changes</a></h3>
         <a class="read-link" href="newsletters/newsletter_2026_08_09.html">Read the issue</a>
       </article>
-      <article class="issue-card">
+      <article class="issue-card" data-headline="Google DeepMind Unveils Whole-Body Robot Control" data-tags="">
         <div class="issue-meta">
           <span class="num">ISSUE #013</span>
           <span>AUGUST 02, 2026</span>
@@ -433,7 +390,7 @@
         <h3><a href="newsletters/newsletter_2026_08_02.html">Google DeepMind Unveils Whole-Body Robot Control</a></h3>
         <a class="read-link" href="newsletters/newsletter_2026_08_02.html">Read the issue</a>
       </article>
-      <article class="issue-card">
+      <article class="issue-card" data-headline="Nvidia and Microsoft Form AI Security Alliance" data-tags="">
         <div class="issue-meta">
           <span class="num">ISSUE #012</span>
           <span>JULY 27, 2026</span>
@@ -441,23 +398,7 @@
         <h3><a href="newsletters/newsletter_2026_07_27.html">Nvidia and Microsoft Form AI Security Alliance</a></h3>
         <a class="read-link" href="newsletters/newsletter_2026_07_27.html">Read the issue</a>
       </article>
-      <article class="issue-card">
-        <div class="issue-meta">
-          <span class="num">ISSUE #012</span>
-          <span>JULY 26, 2026</span>
-        </div>
-        <h3><a href="newsletters/newsletter_2026_07_26.html">AMD to Invest $5 Billion in Anthropic</a></h3>
-        <a class="read-link" href="newsletters/newsletter_2026_07_26.html">Read the issue</a>
-      </article>
-      <article class="issue-card">
-        <div class="issue-meta">
-          <span class="num">ISSUE #012</span>
-          <span>JULY 23, 2026</span>
-        </div>
-        <h3><a href="newsletters/newsletter_2026_07_23.html">OpenAI Launches ChatGPT Health for All Users</a></h3>
-        <a class="read-link" href="newsletters/newsletter_2026_07_23.html">Read the issue</a>
-      </article>
-      <article class="issue-card">
+      <article class="issue-card" data-headline="Apple&#x27;s Legal Battle with OpenAI Unfolds" data-tags="">
         <div class="issue-meta">
           <span class="num">ISSUE #011</span>
           <span>JULY 19, 2026</span>
@@ -465,7 +406,7 @@
         <h3><a href="newsletters/newsletter_2026_07_19.html">Apple&#x27;s Legal Battle with OpenAI Unfolds</a></h3>
         <a class="read-link" href="newsletters/newsletter_2026_07_19.html">Read the issue</a>
       </article>
-      <article class="issue-card">
+      <article class="issue-card" data-headline="Government&#x27;s Decision on OpenAI&#x27;s Model Release" data-tags="">
         <div class="issue-meta">
           <span class="num">ISSUE #010</span>
           <span>JULY 12, 2026</span>
@@ -473,7 +414,7 @@
         <h3><a href="newsletters/newsletter_2026_07_12.html">Government&#x27;s Decision on OpenAI&#x27;s Model Release</a></h3>
         <a class="read-link" href="newsletters/newsletter_2026_07_12.html">Read the issue</a>
       </article>
-      <article class="issue-card">
+      <article class="issue-card" data-headline="Mistral AI Emerges as OpenAI Competitor" data-tags="">
         <div class="issue-meta">
           <span class="num">ISSUE #009</span>
           <span>JULY 06, 2026</span>
@@ -481,15 +422,7 @@
         <h3><a href="newsletters/newsletter_2026_07_06.html">Mistral AI Emerges as OpenAI Competitor</a></h3>
         <a class="read-link" href="newsletters/newsletter_2026_07_06.html">Read the issue</a>
       </article>
-      <article class="issue-card">
-        <div class="issue-meta">
-          <span class="num">ISSUE #009</span>
-          <span>JULY 05, 2026</span>
-        </div>
-        <h3><a href="newsletters/newsletter_2026_07_05.html">Mistral AI Raises Funding to Compete with OpenAI</a></h3>
-        <a class="read-link" href="newsletters/newsletter_2026_07_05.html">Read the issue</a>
-      </article>
-      <article class="issue-card">
+      <article class="issue-card" data-headline="OpenAI Delays GPT-5.6 Release After Government Request" data-tags="">
         <div class="issue-meta">
           <span class="num">ISSUE #008</span>
           <span>JUNE 28, 2026</span>
@@ -497,7 +430,7 @@
         <h3><a href="newsletters/newsletter_2026_06_28.html">OpenAI Delays GPT-5.6 Release After Government Request</a></h3>
         <a class="read-link" href="newsletters/newsletter_2026_06_28.html">Read the issue</a>
       </article>
-      <article class="issue-card">
+      <article class="issue-card" data-headline="OpenAI Codex Introduces Record &amp; Replay Feature" data-tags="">
         <div class="issue-meta">
           <span class="num">ISSUE #007</span>
           <span>JUNE 22, 2026</span>
@@ -505,7 +438,7 @@
         <h3><a href="newsletters/newsletter_2026_06_22.html">OpenAI Codex Introduces Record &amp; Replay Feature</a></h3>
         <a class="read-link" href="newsletters/newsletter_2026_06_22.html">Read the issue</a>
       </article>
-      <article class="issue-card">
+      <article class="issue-card" data-headline="Anthropic Halts Fable 5 and Mythos 5 Access" data-tags="">
         <div class="issue-meta">
           <span class="num">ISSUE #006</span>
           <span>JUNE 15, 2026</span>
@@ -513,7 +446,7 @@
         <h3><a href="newsletters/newsletter_2026_06_15.html">Anthropic Halts Fable 5 and Mythos 5 Access</a></h3>
         <a class="read-link" href="newsletters/newsletter_2026_06_15.html">Read the issue</a>
       </article>
-      <article class="issue-card">
+      <article class="issue-card" data-headline="Meta Launches AI for Conversational Commerce" data-tags="">
         <div class="issue-meta">
           <span class="num">ISSUE #005</span>
           <span>JUNE 09, 2026</span>
@@ -521,15 +454,7 @@
         <h3><a href="newsletters/newsletter_2026_06_09.html">Meta Launches AI for Conversational Commerce</a></h3>
         <a class="read-link" href="newsletters/newsletter_2026_06_09.html">Read the issue</a>
       </article>
-      <article class="issue-card">
-        <div class="issue-meta">
-          <span class="num">ISSUE #005</span>
-          <span>JUNE 07, 2026</span>
-        </div>
-        <h3><a href="newsletters/newsletter_2026_06_07.html">SIGNAL // AI Intelligence Briefing - June 07, 2026</a></h3>
-        <a class="read-link" href="newsletters/newsletter_2026_06_07.html">Read the issue</a>
-      </article>
-      <article class="issue-card">
+      <article class="issue-card" data-headline="SIGNAL // AI Intelligence Briefing - June 01, 2026" data-tags="">
         <div class="issue-meta">
           <span class="num">ISSUE #004</span>
           <span>JUNE 01, 2026</span>
@@ -537,7 +462,7 @@
         <h3><a href="newsletters/newsletter_2026_06_01.html">SIGNAL // AI Intelligence Briefing - June 01, 2026</a></h3>
         <a class="read-link" href="newsletters/newsletter_2026_06_01.html">Read the issue</a>
       </article>
-      <article class="issue-card">
+      <article class="issue-card" data-headline="SIGNAL // AI Intelligence Briefing - May 25, 2026" data-tags="">
         <div class="issue-meta">
           <span class="num">ISSUE #003</span>
           <span>MAY 25, 2026</span>
@@ -545,7 +470,7 @@
         <h3><a href="newsletters/newsletter_2026_05_25.html">SIGNAL // AI Intelligence Briefing - May 25, 2026</a></h3>
         <a class="read-link" href="newsletters/newsletter_2026_05_25.html">Read the issue</a>
       </article>
-      <article class="issue-card">
+      <article class="issue-card" data-headline="SIGNAL // AI Intelligence Briefing - May 18, 2026" data-tags="">
         <div class="issue-meta">
           <span class="num">ISSUE #002</span>
           <span>MAY 18, 2026</span>
@@ -553,45 +478,13 @@
         <h3><a href="newsletters/newsletter_2026_05_18.html">SIGNAL // AI Intelligence Briefing - May 18, 2026</a></h3>
         <a class="read-link" href="newsletters/newsletter_2026_05_18.html">Read the issue</a>
       </article>
-      <article class="issue-card">
-        <div class="issue-meta">
-          <span class="num">ISSUE #002</span>
-          <span>MAY 17, 2026</span>
-        </div>
-        <h3><a href="newsletters/newsletter_2026_05_17.html">SIGNAL // AI Intelligence Briefing - May 17, 2026</a></h3>
-        <a class="read-link" href="newsletters/newsletter_2026_05_17.html">Read the issue</a>
-      </article>
-      <article class="issue-card">
+      <article class="issue-card" data-headline="SIGNAL // AI Intelligence Briefing - May 11, 2026" data-tags="">
         <div class="issue-meta">
           <span class="num">ISSUE #001</span>
           <span>MAY 11, 2026</span>
         </div>
         <h3><a href="newsletters/newsletter_2026_05_11.html">SIGNAL // AI Intelligence Briefing - May 11, 2026</a></h3>
         <a class="read-link" href="newsletters/newsletter_2026_05_11.html">Read the issue</a>
-      </article>
-      <article class="issue-card">
-        <div class="issue-meta">
-          <span class="num">ISSUE #001</span>
-          <span>MAY 10, 2026</span>
-        </div>
-        <h3><a href="newsletters/newsletter_2026_05_10.html">SIGNAL // AI Intelligence Briefing - May 10, 2026</a></h3>
-        <a class="read-link" href="newsletters/newsletter_2026_05_10.html">Read the issue</a>
-      </article>
-      <article class="issue-card">
-        <div class="issue-meta">
-          <span class="num">ISSUE #001</span>
-          <span>MAY 04, 2026</span>
-        </div>
-        <h3><a href="newsletters/newsletter_2026_05_04.html">SIGNAL // AI Intelligence Briefing - May 04, 2026</a></h3>
-        <a class="read-link" href="newsletters/newsletter_2026_05_04.html">Read the issue</a>
-      </article>
-      <article class="issue-card">
-        <div class="issue-meta">
-          <span class="num">ISSUE #001</span>
-          <span>MAY 03, 2026</span>
-        </div>
-        <h3><a href="newsletters/newsletter_2026_05_03.html">SIGNAL // AI Intelligence Briefing - May 03, 2026</a></h3>
-        <a class="read-link" href="newsletters/newsletter_2026_05_03.html">Read the issue</a>
       </article>
     </div>
 
@@ -610,5 +503,33 @@
       <p>Curated each Monday from RSS feeds across MIT Tech Review, OpenAI, AI News, VentureBeat, TechCrunch, The Verge, Wired, The National, Wamda and Arab News.<br>Represents personal views, not those of any employer.</p>
     </footer>
   </main>
+<script>
+(function () {
+  var q = document.getElementById('q');
+  var cards = document.querySelectorAll('.issue-card');
+  var chips = document.querySelectorAll('[data-filter]');
+  var tag = '';
+  function apply() {
+    var needle = (q.value || '').toLowerCase();
+    cards.forEach(function (c) {
+      var hay = (c.getAttribute('data-headline') || '').toLowerCase();
+      var tags = (c.getAttribute('data-tags') || '').split(',');
+      var ok = (!needle || hay.indexOf(needle) > -1) &&
+               (!tag || tags.indexOf(tag) > -1);
+      c.style.display = ok ? '' : 'none';
+    });
+    chips.forEach(function (ch) {
+      ch.classList.toggle('active', ch.getAttribute('data-filter') === tag);
+    });
+  }
+  q.addEventListener('input', apply);
+  chips.forEach(function (ch) {
+    ch.addEventListener('click', function () {
+      tag = tag === ch.getAttribute('data-filter') ? '' : ch.getAttribute('data-filter');
+      apply();
+    });
+  });
+})();
+</script>
 </body>
 </html>
