@@ -157,6 +157,28 @@ def passing_fixture(confidence="HIGH"):
 
 agent.client = FakeClient()
 
+# ─── Phase 1 / P1-0: hermetic QA report ──────────────────────────────────────
+# run_qa_checks() writes qa_report.md into the cwd on every call. Left alone,
+# the suite rewrites the repo's real qa_report.md on every run (new timestamp
+# + test-fixture contents), so `git status` is never clean after a test run.
+# Redirect the write into a temp dir whenever the cwd is the repo root; when
+# a test has chdir'd elsewhere (e.g. the cull-failsafe bundle test), the
+# write goes to that cwd exactly as before.
+import tempfile as _tempfile
+_QA_REPORT_TMPDIR = _tempfile.mkdtemp(prefix="signal_qa_report_")
+_orig_write_qa_report = agent._write_qa_report
+def _hermetic_write_qa_report(checks, passed):
+    if os.getcwd() == os.path.dirname(os.path.abspath(__file__)):
+        _cwd = os.getcwd()
+        try:
+            os.chdir(_QA_REPORT_TMPDIR)
+            _orig_write_qa_report(checks, passed)
+        finally:
+            os.chdir(_cwd)
+    else:
+        _orig_write_qa_report(checks, passed)
+agent._write_qa_report = _hermetic_write_qa_report
+
 # ─── TEST 1: v10 scaffold — dead code gone, new constants present ────────────
 banner("v10 TEST 1 — Scaffold (cleanup + new config)")
 reset_flags()
@@ -403,6 +425,10 @@ check("&lt;script&gt;" in html_out2, "escaped title entity present in fallback")
 banner("v10 TEST 11 — Tip URL allow-list validation")
 check(agent._validate_tip_url("https://openai.com/blog").startswith("https://openai.com"),
       "https URL kept")
+check(agent._validate_tip_url("https://blog.google/products/gemini/").startswith("https://blog.google"),
+      "blog.google URL kept")
+check(agent._validate_tip_url("https://mobile.androidauthority.com/google-gemini-overlay-shopping-context-suggestions-3739210/").startswith("https://mobile.androidauthority.com"),
+      "androidauthority.com URL kept (#030 audit: specific Gemini shopping report)")
 check(agent._validate_tip_url("javascript:alert(1)").startswith("https://hjt-bit.github.io"),
       "javascript: URL falls back to safe default")
 check(agent._validate_tip_url("not a url").startswith("https://hjt-bit.github.io"),
@@ -414,11 +440,14 @@ tip_html = agent.render_tip_block(evil_tip)
 check("javascript:" not in tip_html, "evil tip URL never rendered")
 
 # ─── v12.10: Hasan's Take removed ─────────────────────────────────────────────
+# NOTE (Phase 1 / P1-11a, design C — Hasan Nov 28): the Take is BACK, thesis-first,
+# so the two checks below are superseded by his decision. The agent still never
+# writes the take: render_take_block only formats the placeholder / his words.
 banner("v12.10 — Hasan's Take removed from the newsletter")
 check(not hasattr(agent, "get_hasan_take"), "get_hasan_take() is gone")
-check(not hasattr(agent, "render_take_block"), "render_take_block() is gone")
+check(hasattr(agent, "render_take_block"), "P1-11a design C restores render_take_block()")
 check(not hasattr(agent, "TAKE_MODE"), "TAKE_MODE constant is gone")
-check("{take_block}" not in agent.HTML_TEMPLATE, "web template has no take slot")
+check("{take_block}" in agent.HTML_TEMPLATE, "P1-11a web template has the take slot")
 check("01b //" not in agent.build_email_html("020", "September 28, 2026"),
       "email build has no take section")
 check("Hasan Jad's Take" not in agent.build_email_html("020", "September 28, 2026"),
@@ -426,10 +455,12 @@ check("Hasan Jad's Take" not in agent.build_email_html("020", "September 28, 202
 # take suggestions still exist — they now feed the LinkedIn post he writes himself
 check(callable(agent.generate_take_suggestions), "generate_take_suggestions() still exists")
 
-# v12.7.1: byline brand line is its own non-wrapping block (never splits mid-phrase on mobile)
-check('class="byline-brand"' in agent.HTML_TEMPLATE, "byline brand line is a dedicated element")
-check("byline-brand" in agent.HTML_TEMPLATE and "white-space: nowrap" in agent.HTML_TEMPLATE,
-      "byline brand line cannot wrap mid-phrase")
+# NOTE (Phase 1 / P1-11a, design C): the masthead byline is gone; the author
+# line now lives in the take byline ("Hasan Jad's take · AI, decoded for MENA leaders").
+check("AI, decoded for MENA leaders" in
+      agent.render_take_block("First sentence. Rest.",
+                             '<img src="https://x.com/p.jpg" alt="Hasan Jad">'),
+      "P1-11a the take byline carries the author line")
 
 # ─── TEST 13: Social derivatives schema ─────────────────────────────────────
 banner("v10 TEST 13 — Social derivatives (structured JSON outlines)")
@@ -439,18 +470,30 @@ check("linkedin_post" in deriv and "ig_carousel_outline" in deriv and "reel_scri
       "has all three derivative keys")
 check(isinstance(deriv["linkedin_post"], dict), "linkedin_post is an outline object")
 
-# ─── TEST 14: build_index.py ─────────────────────────────────────────────────
-banner("v10 TEST 14 — build_index.py")
+# ─── TEST 14: build_index.py (Phase 1 / P1-0: hermetic) ─────────────────────
+# The old TEST 14 ran build_index.py against the real repo: it created
+# newsletters/newsletter_2026_09_14.html and rewrote index.html in place,
+# so every suite run left `git status` dirty. The hermetic version copies
+# the archive into a temp dir, builds there, and leaves the repo untouched.
+banner("v10 TEST 14 — build_index.py (hermetic)")
+import shutil
 import subprocess
-r = subprocess.run([sys.executable, "-c",
-                    "import build_index, tempfile, os; "
-                    "os.makedirs('newsletters', exist_ok=True); "
-                    "open('newsletters/newsletter_2026_09_14.html','w').write('<html></html>'); "
-                    "build_index.build_index(); "
-                    "assert 'newsletter_2026_09_14.html' in open('index.html').read(); "
-                    "print('index built OK')"],
-                   capture_output=True, text=True, cwd=os.path.dirname(__file__))
-check(r.returncode == 0, f"build_index.py builds archive index ({r.stderr.strip()[:80]})")
+import tempfile
+_repo_root = os.path.dirname(os.path.abspath(__file__))
+with tempfile.TemporaryDirectory() as _td14:
+    shutil.copytree(os.path.join(_repo_root, "newsletters"),
+                    os.path.join(_td14, "newsletters"))
+    shutil.copy(os.path.join(_repo_root, "build_index.py"),
+                os.path.join(_td14, "build_index.py"))
+    r = subprocess.run([sys.executable, "build_index.py"],
+                       capture_output=True, text=True, cwd=_td14)
+    _idx14 = os.path.join(_td14, "index.html")
+    _idx14_text = open(_idx14, encoding="utf-8").read() if os.path.exists(_idx14) else ""
+    check(r.returncode == 0 and "newsletter_2026_09_28.html" in _idx14_text,
+          f"build_index.py builds archive index in a temp dir ({r.stderr.strip()[:80]})")
+    check(not os.path.exists(os.path.join(_repo_root, "newsletters",
+                                          "newsletter_2026_09_14.html")),
+          "hermetic TEST 14 leaves no fixture file in the real newsletters/")
 
 # ─── TEST 15: Take suggestions — schema, markdown, fail-soft ─────────────────
 banner("v10 TEST 15 — Take suggestions (schema, markdown, fail-soft)")
@@ -1052,16 +1095,16 @@ card_data = {"headline": "TestCo raises $10M",
              "leader_action": "Shortlist TestCo for your Q4 AI infrastructure pilot"}
 art24 = mk_article("TestCo raises $10M", "https://x.com/t24")
 vh = agent.render_viral_block(art24, card_data)
-check('<p class="card-angle"><strong>Why you care:</strong>' in vh,
-      "v12.4 viral card opens with the bold Why-you-care opener")
-check('<p class="card-body">TestCo closed a $10M round' in vh,
-      "v12.4 viral card renders the body as flowing prose")
-check("<strong>Leader action:</strong>" in vh,
-      "v12.4 viral card keeps the leader action")
+check('<p class="card-sowhat"><strong>So what:</strong>' in vh,
+      "v12.4 viral card opens with the bold So-what line (Phase 1b)")
+check('<li>TestCo closed a $10M round' in vh,
+      "v12.4 viral card renders the facts as bullets (Phase 1b)")
+check('<p class="card-action"><strong>Do this week:</strong>' in vh,
+      "v12.4 viral card keeps the Do-this-week action (Phase 1b)")
 check("card-tldr" not in vh and "Why it matters" not in vh and "meta-grid" not in vh,
       "v12.4 viral card drops tldr / stake-line / grid remnants")
 bh = agent.render_business_card(art24, card_data)
-check('<p class="card-angle"><strong>Why you care:</strong>' in bh and "card-tldr" not in bh,
+check('<p class="card-sowhat"><strong>So what:</strong>' in bh and "card-tldr" not in bh,
       "v12.4 business card uses the new anatomy")
 
 # 24c: check 18 scans the opener; legacy fields are ignored
@@ -1257,7 +1300,7 @@ check(agent.classify_gulf_country(None) is None, "classifier handles None articl
 check(agent.classify_gulf_country(mk_article("Spiffy gadgets review", "https://x.com/n")) is None,
       "classifier word boundaries stop 'pif' matching inside 'spiffy'")
 
-# 2. _select_gulf_watch: skips used links, skips non-Gulf, caps 3/country (v12.14)
+# 2. _select_gulf_watch: skips used links, skips non-Gulf, caps 2/country (Phase 1 / P1-2)
 cands = [
     mk_article("SDAIA launches Arabic LLM in Riyadh", "https://x.com/k1", source="TahawulTech"),
     mk_article("PIF backs Humain expansion", "https://x.com/k2", source="Arab News (Business)"),
@@ -1270,16 +1313,17 @@ cands = [
 used = {"https://x.com/k1"}  # already picked into a track
 gw = agent._select_gulf_watch(cands, used)
 check([a["link"] for a in gw] == ["https://x.com/k2", "https://x.com/k3",
-                                  "https://x.com/u1", "https://x.com/u2", "https://x.com/u3"],
-      "select caps 3/country, skips used links and non-Gulf, keeps rank order")
+                                  "https://x.com/u1", "https://x.com/u2"],
+      "select caps 2/country, skips used links and non-Gulf, keeps rank order")
 check(all(a["_gulf_country"] in ("KSA", "UAE") for a in gw), "_gulf_country set on all picks")
 check("https://x.com/k2" in used and "https://x.com/u2" in used,
       "used_links mutated so tracks can't double-pick")
 
-# 3. render: strip on top when items exist, absent when empty
+# 3. render: list after the region cards when items exist, honest-empty when not
 html = agent.render_middle_east_block([], gw)
-check("Gulf Watch" in html and "Saudi Arabia" in html, "strip renders with country columns")
-check("&#x1f1f8;&#x1f1e6;" in html and "&#x1f1e6;&#x1f1ea;" in html, "strip has KSA and UAE flags")
+check("Also this week in the Gulf" in html and "Saudi Arabia" in html, "list renders with country groups")
+check('<p class="gulf-country">Saudi Arabia</p>' in html
+      and '<p class="gulf-country">UAE</p>' in html, "list has KSA and UAE country sub-headings")
 check("PIF backs Humain expansion" in html and 'href="https://x.com/k2"' in html,
       "strip one-liner carries headline and source link")
 html_none = agent.render_middle_east_block(
@@ -1291,17 +1335,17 @@ check("nothing padded" in html_none and "No qualifying KSA/UAE" in html_none,
 # 3b. v12.11: empty country columns are hidden (no dangling headers)
 uae_only = [a for a in gw if a["_gulf_country"] == "UAE"]
 html_uae = agent.render_middle_east_block([], uae_only)
-check("Gulf Watch" in html_uae and "UAE" in html_uae,
-      "strip renders with only the UAE column when KSA is empty")
-check("Saudi Arabia" not in html_uae, "empty KSA column hidden in web render")
+check("Also this week in the Gulf" in html_uae and "UAE" in html_uae,
+      "list renders with only the UAE group when KSA is empty")
+check("Saudi Arabia" not in html_uae, "empty KSA group hidden in web render")
 email_uae = agent._email_gulf_watch(uae_only)
-check("Gulf Watch" in email_uae and "Saudi Arabia" not in email_uae,
-      "empty KSA column hidden in email render")
+check("Also this week in the Gulf" in email_uae and "Saudi Arabia" not in email_uae,
+      "empty KSA group hidden in email render")
 check('width="100%"' in email_uae, "single email column spans full width")
 ksa_only = [a for a in gw if a["_gulf_country"] == "KSA"]
 html_ksa = agent.render_middle_east_block([], ksa_only)
 check("Saudi Arabia" in html_ksa and "&#x1f1e6;&#x1f1ea;" not in html_ksa,
-      "strip renders with only the KSA column when UAE is empty")
+      "list renders with only the KSA group when UAE is empty")
 
 # 4. QA helper
 st, msg = agent._check_gulf_watch({"middle_east": [], "gulf_watch": gw})
@@ -1351,20 +1395,22 @@ _v, _vd, _b, _e, _m, _gw, _tip = _email_fixtures()
 _eh = agent.build_email_html("020", "September 28, 2026", viral=_v, viral_data=_vd,
                              biz_pairs=[_b], eve_pairs=[_e], me_items=[_m],
                              gulf_watch=_gw, tip=_tip)
-check("SIGNAL" in _eh and "Issue #020" in _eh, "email html has masthead + issue meta")
-for section in ["The Viral Lead", "Strategic Briefing", "From the Region",
-                "Consumer Signals", "Tip of the Week"]:
+check("SIGN" in _eh and "ISSUE #020" in _eh,
+      "P1-11a email has the dark header + issue meta")
+for section in ["The Lead", "Strategy", "The Gulf",
+                "Consumer", "Tip of the week"]:
     check(section in _eh, f"email html has section: {section}")
 check("01b //" not in _eh, "email html has no take section (v12.10)")
-check("Gulf Watch" in _eh and "Saudi Arabia" in _eh, "email html has Gulf Watch strip")
+check("Also this week in the Gulf" in _eh and "Saudi Arabia" in _eh, "email html has Gulf Watch list")
 check("Use Projects" in _eh and "Make one today" in _eh, "email html has tip content")
 check("Big regional moment." in _eh, "email html has regional item tldr")
 check("var(--" not in _eh, "email html has no CSS variables")
 check("display:flex" not in _eh and "display: flex" not in _eh, "email html has no flexbox")
 check("<table" in _eh, "email html is table-based")
 check(agent.PAGES_BASE_URL in _eh, "email html links the archive")
-check("Was this forwarded to you?" in _eh and agent.KIT_SIGNUP_URL in _eh,
-      "email footer has forwarded-reader subscribe line (Kit URL)")
+check("Forward this to a colleague who should read it." in _eh
+      and "Forwarded this? Subscribe" in _eh and agent.KIT_SIGNUP_URL in _eh,
+      "P1-11a email footer has the forward line + subscribe link (Kit URL)")
 
 # escaping
 _evil = mk_article("<script>alert(1)</script>", "https://x.com/evil", source="Evil")
@@ -1407,16 +1453,20 @@ check(agent.TOP_EVERYDAY == 2, "v12.14 cap: 2 consumer stories")
 check(agent.TOP_MIDDLE_EAST == 2, "v12.14 cap: 2 regional stories")
 
 # rule 7: placeholders exist and are never written by the agent
-check(agent.HASAN_TAKE_PLACEHOLDER in agent.HTML_TEMPLATE,
-      "v12.14 web template carries the [HASAN'S TAKE] placeholder")
-check(agent.HASAN_ANGLE_PLACEHOLDER in agent.HTML_TEMPLATE,
-      "v12.14 web template carries the [HASAN'S ANGLE] placeholder")
+# (Phase 1 / P1-11a: the take is rendered by render_take_block, so the web
+# template no longer carries the raw placeholder — it is in the rendered take,
+# HTML-escaped, and in the rendered email.)
+check(agent._h(agent.HASAN_TAKE_PLACEHOLDER) in
+      agent.render_take_block(agent.HASAN_TAKE_PLACEHOLDER),
+      "v12.14 rendered take carries the [HASAN'S TAKE] placeholder")
+check(agent.HASAN_ANGLE_PLACEHOLDER not in agent.HTML_TEMPLATE,
+      "v12.14 web template never renders the [HASAN'S ANGLE] placeholder (Phase 1b D6)")
 _eh_take = agent.build_email_html("020", "September 28, 2026",
                                    viral=_v, viral_data=_vd)
-check(agent.HASAN_TAKE_PLACEHOLDER in _eh_take,
+check(agent._h(agent.HASAN_TAKE_PLACEHOLDER) in _eh_take,
       "v12.14 email template carries the [HASAN'S TAKE] placeholder")
-check(agent.HASAN_ANGLE_PLACEHOLDER in _eh_take,
-      "v12.14 email template carries the [HASAN'S ANGLE] placeholder")
+check(agent.HASAN_ANGLE_PLACEHOLDER not in _eh_take,
+      "v12.14 email never renders the [HASAN'S ANGLE] placeholder (Phase 1b D6)")
 
 # rule 8: exactly two subscribe blocks + share buttons once, at the end
 check(agent.HTML_TEMPLATE.count("{email_capture_top}") == 1 and
@@ -1424,8 +1474,7 @@ check(agent.HTML_TEMPLATE.count("{email_capture_top}") == 1 and
       "v12.14 web template has exactly two subscribe blocks (intro + end)")
 check(agent.HTML_TEMPLATE.count("{share_bar}") == 1,
       "v12.14 web template renders share buttons once")
-check("{signup_url}" not in agent.HTML_TEMPLATE and
-      "{beehiiv_strip_btn}" not in agent.HTML_TEMPLATE and
+check("{beehiiv_strip_btn}" not in agent.HTML_TEMPLATE and
       "{beehiiv_main_btn}" not in agent.HTML_TEMPLATE and
       "{share_bar_bottom}" not in agent.HTML_TEMPLATE and
       "subscribe-strip" not in agent.HTML_TEMPLATE,
@@ -1435,7 +1484,7 @@ check("{signup_url}" not in agent.HTML_TEMPLATE and
 _good_html = ('<div class="email-capture">a</div><div class="email-capture">b</div>'
               '<div class="share-bar">s</div>'
               f'{agent._h(agent.AUTHOR_TAGLINE)}'
-              f'{agent.HASAN_TAKE_PLACEHOLDER}{agent.HASAN_ANGLE_PLACEHOLDER}')
+              f'{agent.HASAN_TAKE_PLACEHOLDER}')
 _lc = agent._check_rendered_layout(_good_html, _good_html)
 check(all(s == "PASS" for s, _ in _lc), "v12.14 layout checker passes a correct page")
 _bad_html = '<div class="email-capture">a</div><div class="share-bar">s</div><div class="share-bar">s2</div>'
@@ -1444,6 +1493,12 @@ check(any(s == "FAIL" and "subscribe" in m for s, m in _lc2),
       "v12.14 layout checker fails one subscribe block")
 check(any(s == "FAIL" and "share-bar" in m for s, m in _lc2),
       "v12.14 layout checker fails two share bars")
+# Phase 1b / D6: a rendered angle placeholder fails the layout check.
+_lc3 = agent._check_rendered_layout(
+    _good_html + agent.HASAN_ANGLE_PLACEHOLDER,
+    _good_html + agent.HASAN_ANGLE_PLACEHOLDER)
+check(any(s == "FAIL" and "ANGLE" in m for s, m in _lc3),
+      "v12.14 layout checker fails a rendered HASAN'S ANGLE placeholder (Phase 1b D6)")
 
 # rule 3: realism patterns catch negotiate-with-subject / implement-a-tool
 check(any(re.search(p, "negotiate better terms with OpenAI") for p in agent.BANNED_LEADER_ACTION_PATTERNS),
@@ -1695,6 +1750,1846 @@ check(len(agent._threads_trunc("word " * 400)) <= agent.THREADS_POST_MAX and
 import inspect as _inspect2
 check("export_threads_post" in _inspect2.getsource(agent.generate_newsletter),
       "v12.15 generate_newsletter calls export_threads_post")
+
+
+# ─── Phase 1 / P1-1: block repeat leads ─────────────────────────────────────
+banner("Phase 1 / P1-1 — Block repeat leads")
+check("nvidia" in agent.PREVIOUS_LEADS and "jensen" in agent.PREVIOUS_LEADS
+      and "huang" in agent.PREVIOUS_LEADS,
+      "P1-1 PREVIOUS_LEADS adds nvidia, jensen, huang")
+_recent = agent.recent_lead_subjects(n=4)
+check(isinstance(_recent, set) and "nvidia" in _recent,
+      "P1-1 recent_lead_subjects() includes 'nvidia' from a recent lead")
+check("huang" in _recent,
+      "P1-1 recent_lead_subjects() includes 'huang' from a recent lead")
+# Fixture dir: newest real issue led on Nvidia; an older duplicate number
+# (same signal:issue, earlier date) must NOT count (D3: latest-dated wins).
+import tempfile as _tf1
+_td1 = _tf1.mkdtemp()
+open(os.path.join(_td1, "newsletter_2026_11_22.html"), "w", encoding="utf-8").write(
+    '<html><head><meta name="signal:issue" content="029"></head><body>'
+    '<div class="card viral"><div class="card-title">OpenAI launches model</div></div>'
+    '</body></html>')
+open(os.path.join(_td1, "newsletter_2026_11_23.html"), "w", encoding="utf-8").write(
+    '<html><head><meta name="signal:issue" content="029"></head><body>'
+    '<div class="card viral"><div class="card-title">Nvidia doubles revenue</div></div>'
+    '</body></html>')
+_fx_subj = agent.recent_lead_subjects(n=1, newsletters_dir=_td1)
+check("nvidia" in _fx_subj and "openai" not in _fx_subj,
+      "P1-1 recent_lead_subjects() keeps only the latest-dated file per issue (D3)")
+# An Nvidia story is not chosen as lead when a recent issue led on Nvidia.
+_p1_articles = [
+    {"title": "Nvidia unveils new Blackwell chip", "link": "https://x.com/n1", "source": "A",
+     "summary": "Nvidia chip news", "_score": 95, "_magnitude_score": 9.5, "_key_figures": []},
+    {"title": "OpenAI launches new reasoning model", "link": "https://x.com/o1", "source": "B",
+     "summary": "OpenAI model news", "_score": 90, "_magnitude_score": 8.5, "_key_figures": []},
+]
+reset_flags()
+_p1_viral, _ = agent.detect_viral_story(_p1_articles)
+check(_p1_viral is not None and "OpenAI" in _p1_viral["title"],
+      "P1-1 Nvidia story is not chosen as lead when a recent issue led on Nvidia")
+# --force-lead on an excluded subject is still allowed, with the WARN recorded.
+reset_flags()
+_p1_forced, _ = agent.detect_viral_story(_p1_articles, force_lead="nvidia blackwell")
+check(_p1_forced is not None and "Nvidia" in _p1_forced["title"],
+      "P1-1 --force-lead still allows an excluded subject")
+check(any(m.startswith("Repeat lead:") for m in agent.RUN_FLAGS["forced_overrides"]),
+      "P1-1 forced repeat lead records the 'frame as what changed' WARN")
+reset_flags()
+agent.RUN_FLAGS["forced_overrides"].append(
+    "Repeat lead: frame as what changed since last week, 150 words max")
+_qa_p, _qa_c = agent.run_qa_checks(_p1_articles[0],
+                                   {"business": [], "everyday": [], "middle_east": []},
+                                   {"title": "T"}, [])
+check(any(st == "WARN" and m.startswith("Repeat lead:") for st, m in _qa_c),
+      "P1-1 QA surfaces the repeat-lead WARN for a forced lead")
+reset_flags()
+
+
+# ─── Phase 1 / P1-2: enforce story limits on rendered HTML ──────────────────
+banner("Phase 1 / P1-2 — Enforce story limits on rendered HTML")
+check(agent.GULF_WATCH_PER_COUNTRY == 2, "P1-2 Gulf Watch cap is 2 per country")
+_data2 = {"headline": "H", "tldr": "T", "what_happened": "W", "why_you_care": "Y",
+          "leader_action": "A"}
+_three_biz = [mk_article(f"Biz story {i}", f"https://x.com/b{i}") for i in range(3)]
+_html3 = "".join(agent.render_business_card(a, _data2) for a in _three_biz)
+_counts3 = agent._count_rendered_stories(_html3)
+check(_counts3.get("Strategic") == 3, "P1-2 rendered-HTML counter counts 3 Strategic cards")
+_qa_p, _qa_c = agent.run_qa_checks(
+    None, {"business": _three_biz, "everyday": [], "middle_east": []},
+    {"title": "T"}, [], rendered_html=_html3)
+check(any(st == "FAIL" and m == "Section Strategic has 3 stories; limit 2"
+          for st, m in _qa_c),
+      "P1-2 rendered issue with 3 Strategic stories FAILs")
+_qa_p2, _qa_c2 = agent.run_qa_checks(
+    None, {"business": _three_biz, "everyday": [], "middle_east": []},
+    {"title": "T"}, [])
+check(any(st == "FAIL" and "Section Strategic has 3 stories; limit 2" in m
+          for st, m in _qa_c2),
+      "P1-2 picks with 3 Strategic stories FAIL even without rendered HTML")
+_two_biz = _three_biz[:2]
+_html2 = "".join(agent.render_business_card(a, _data2) for a in _two_biz)
+_qa_p3, _qa_c3 = agent.run_qa_checks(
+    None, {"business": _two_biz, "everyday": [], "middle_east": []},
+    {"title": "T"}, [], rendered_html=_html2)
+check(not any(st == "FAIL" and "Section Strategic" in m for st, m in _qa_c3),
+      "P1-2 2 Strategic stories do not trip the limit")
+
+
+# ─── Phase 1 / P1-3: word budgets and 950/1,100-word caps ─────────────────
+banner("Phase 1 / P1-3 — Word budgets and 950/1,100-word caps (Phase 1b)")
+check(agent.WORD_BUDGETS["reading_area_total"] == 1100,
+      "P1-3 reading-area FAIL threshold is 1,100 (Phase 1b)")
+check(agent.WORD_BUDGETS["reading_area_warn"] == 950,
+      "P1-3 reading-area WARN threshold is 950 (Phase 1b)")
+check(agent.WORD_BUDGETS["lead"] == 130 and agent.WORD_BUDGETS["strategic"] == 80
+      and agent.WORD_BUDGETS["region"] == 80 and agent.WORD_BUDGETS["consumer"] == 60
+      and agent.WORD_BUDGETS["take"] == 60 and agent.WORD_BUDGETS["tip"] == 70
+      and agent.WORD_BUDGETS["gulf_watch_line"] == 20
+      and agent.WORD_BUDGETS["thirty_seconds_row"] == 14
+      and agent.WORD_BUDGETS["number_context"] == 15,
+      "P1-3 per-block budgets match Phase 1b (take 60, lead 130, strat/region 80, consumer 60, gw 20, tip 70, 30s row 14, number 15)")
+_w = "word "
+_fx3 = ('<div class="hasan-take">' + _w * 10 + '</div>'
+       '<div class="card viral"><div class="card-title">' + _w * 10 + '</div>'
+       '<ul class="card-bullets"><li>' + _w * 100 + '</li></ul>'
+       '<p class="sources-line">Source: <a href="https://x.com">X &rarr;</a></p></div>'
+       '<div class="tip-block">' + _w * 20 + '</div>')
+check(agent.count_reading_words(_fx3) == 140,
+      "P1-3 count_reading_words counts take+lead+tip and excludes the source line")
+import inspect as _insp3
+check("word budget" in _insp3.getsource(agent.analyze_article).lower()
+      and "130 words" in _insp3.getsource(agent.analyze_article)
+      and "80 words" in _insp3.getsource(agent.analyze_article),
+      "P1-3 word budgets are in the analyze_article prompt")
+check("70 words" in _insp3.getsource(agent.generate_tip_of_week),
+      "P1-3 tip prompt caps the tip at 70 words")
+def _words_html(n_take, n_lead_body, n_tip):
+    return ('<div class="hasan-take">' + _w * n_take + '</div>'
+            '<div class="card viral"><div class="card-title">' + _w * 10 + '</div>'
+            '<ul class="card-bullets"><li>' + _w * n_lead_body + '</li></ul></div>'
+            '<div class="tip-block">' + _w * n_tip + '</div>')
+# Phase 1b: a 1,200-word issue FAILs; a 1,000-word issue WARNs (not FAILs).
+_qa_p, _qa_c = agent.run_qa_checks(
+    None, {"business": [], "everyday": [], "middle_east": []},
+    {"title": "T"}, [], rendered_html=_words_html(5, 1180, 5))
+check(any(st == "FAIL" and "Reading area has 1200 words; limit 1100" in m for st, m in _qa_c),
+      "P1-3 a 1,200-word issue FAILs the reading-area cap")
+_qa_p2, _qa_c2 = agent.run_qa_checks(
+    None, {"business": [], "everyday": [], "middle_east": []},
+    {"title": "T"}, [], rendered_html=_words_html(5, 980, 5))
+check(any(st == "WARN" and "Reading area has 1000 words" in m for st, m in _qa_c2)
+      and not any(st == "FAIL" and "Reading area" in m for st, m in _qa_c2),
+      "P1-3 a 1,000-word issue WARNs (over 950) but does not FAIL")
+# A 90-word Strategic story WARNs (headline 10 + body 80 = 90 > 80).
+_fx_strat = ('<div class="hasan-take">' + _w * 5 + '</div>'
+            '<div class="card viral"><div class="card-title">' + _w * 10 + '</div>'
+            '<ul class="card-bullets"><li>' + _w * 10 + '</li></ul></div>'
+            '<div class="card strategic"><div class="card-title">' + _w * 10 + '</div>'
+            '<ul class="card-bullets"><li>' + _w * 80 + '</li></ul></div>'
+            '<div class="tip-block">' + _w * 5 + '</div>')
+_qa_p3, _qa_c3 = agent.run_qa_checks(
+    None, {"business": [], "everyday": [], "middle_east": []},
+    {"title": "T"}, [], rendered_html=_fx_strat)
+check(any(st == "WARN" and "Block strategic has 90 words; budget 80" in m
+          for st, m in _qa_c3),
+      "P1-3 a 90-word Strategic story WARNs against its 80-word budget")
+
+
+# ─── Phase 1 / P1-4: 30-second summary and number of the week ───────────────
+banner("Phase 1 / P1-4 — 30-second summary and number of the week")
+def _s4_pairs():
+    arts = []
+    for i, (title, tag) in enumerate([
+            ("OpenAI launches new reasoning model", "Product"),
+            ("Anthropic raises funding round", "Funding"),
+            ("Microsoft expands AI cloud in Europe", "Enterprise"),
+            ("Saudi fund backs AI datacenter", "Gulf"),
+            ("UAE launches national AI agent", "Gulf")]):
+        a = mk_article(title, f"https://x.com/s{i}")
+        d = {"headline": title,
+             "why_you_care": ("A $1B shift in what Gulf buyers pay for AI this year"
+                              if i == 0 else f"{title} matters for Gulf buyers"),
+             "what_happened": f"{title} was announced this week",
+             "tag": tag}
+        arts.append((a, d))
+    return arts
+
+def _s4_valid_json():
+    return json.dumps({
+        "bullets": [
+            {"text": "OpenAI launches new reasoning model", "story_link": "https://x.com/s0"},
+            {"text": "Anthropic raises funding round", "story_link": "https://x.com/s1"},
+            {"text": "Microsoft expands AI cloud in Europe", "story_link": "https://x.com/s2"},
+            {"text": "Saudi fund backs AI datacenter", "story_link": "https://x.com/s3"},
+            {"text": "UAE launches national AI agent", "story_link": "https://x.com/s4"}],
+        "number": {"figure": "$1B", "context": "at stake in the OpenAI launch",
+                   "story_link": "https://x.com/s0"}})
+
+_orig_guarded = agent._guarded_chat
+def _fake_guarded_ok(prompt, temperature, model=None):
+    return FakeResponse(_s4_valid_json())
+agent._guarded_chat = _fake_guarded_ok
+try:
+    _thirty, _warns = agent.build_thirty_seconds(_s4_pairs())
+finally:
+    agent._guarded_chat = _orig_guarded
+check(_thirty is not None and len(_thirty["bullets"]) == 5,
+      "P1-4 valid input builds a 5-bullet 30-second summary")
+check(_thirty is not None and _thirty["number"]["figure"] == "$1B",
+      "P1-4 number of the week carries the figure from its story")
+_stories4 = [{"link": a["link"], "tag": d.get("tag"), "anchor": f"story-{i}"}
+             for i, (a, d) in enumerate(_s4_pairs())]
+_ts_html = agent.render_thirty_seconds(_thirty, _stories4)
+check("This week in 30 seconds" in _ts_html and _ts_html.count('class="ts-row"') == 5,
+      "P1-4 valid input renders the 30-second block with 5 rows")
+check('href="#story-0"' in _ts_html and "Gulf" in _ts_html,
+      "P1-4 30-second rows link to story anchors and carry tag chips")
+_num_html = agent.render_number_block(_thirty["number"])
+check("Number of the week" in _num_html and "$1B" in _num_html,
+      "P1-4 valid input renders the number-of-the-week block")
+_fields4 = {a["link"]: d for a, d in _s4_pairs()}
+_v4 = agent.validate_thirty_seconds(_thirty, _fields4)
+check(all(st == "PASS" for st, _ in _v4),
+      "P1-4 a valid summary passes validation")
+# Each FAIL condition.
+import copy as _copy4
+_bad_link = _copy4.deepcopy(_thirty); _bad_link["bullets"][0]["story_link"] = "https://x.com/nowhere"
+check(any(st == "FAIL" and "not in the issue" in m for st, m in
+          agent.validate_thirty_seconds(_bad_link, _fields4)),
+      "P1-4 FAIL when a bullet links to a story not in the issue")
+_bad_fig = _copy4.deepcopy(_thirty); _bad_fig["number"]["figure"] = "$999B"
+check(any(st == "FAIL" and "figure" in m for st, m in
+          agent.validate_thirty_seconds(_bad_fig, _fields4)),
+      "P1-4 FAIL when the number figure is not in its story")
+_bad_n = _copy4.deepcopy(_thirty); _bad_n["bullets"] = _bad_n["bullets"][:4]
+check(any(st == "FAIL" and "expected 5" in m for st, m in
+          agent.validate_thirty_seconds(_bad_n, _fields4)),
+      "P1-4 FAIL when there are not exactly 5 bullets")
+_bad_long = _copy4.deepcopy(_thirty)
+_bad_long["bullets"][0]["text"] = "word " * 15
+check(any(st == "FAIL" and "14 words" in m for st, m in
+          agent.validate_thirty_seconds(_bad_long, _fields4)),
+      "P1-4 FAIL when a bullet is over 14 words")
+_bad_ctx = _copy4.deepcopy(_thirty); _bad_ctx["number"]["context"] = "word " * 16
+check(any(st == "FAIL" and "15 words" in m for st, m in
+          agent.validate_thirty_seconds(_bad_ctx, _fields4)),
+      "P1-4 FAIL when the number context is over 15 words")
+# LLM failure: both blocks are left out, with a WARN — never placeholder text.
+def _fake_guarded_boom(prompt, temperature, model=None):
+    raise RuntimeError("LLM down")
+agent._guarded_chat = _fake_guarded_boom
+try:
+    _thirty_fail, _warns_fail = agent.build_thirty_seconds(_s4_pairs())
+finally:
+    agent._guarded_chat = _orig_guarded
+check(_thirty_fail is None and any("WARN" in w or "omitted" in w for w in _warns_fail),
+      "P1-4 LLM failure leaves both blocks out with a WARN")
+check(agent.render_thirty_seconds(None, _stories4) == ""
+      and agent.render_number_block(None) == "",
+      "P1-4 a missing summary renders nothing (no placeholder text)")
+
+
+# ─── Phase 1 / P1-5: one-line summaries in Gulf Watch ──────────────────────
+banner("Phase 1 / P1-5 — One-line summaries in Gulf Watch")
+_gw_ksa = mk_article("Saudi Arabia approves AI research fund",
+                     "https://arabnews.com/saudi-ai-fund", source="Arab News",
+                     summary="Saudi Arabia approves a new AI research fund in Riyadh.")
+_gw_ksa["_gulf_country"] = "KSA"
+_gw_uae = mk_article("Dubai opens AI campus for startups",
+                     "https://wam.ae/dubai-ai-campus", source="WAM",
+                     summary="Dubai opens an AI campus for startups in the UAE.")
+_gw_uae["_gulf_country"] = "UAE"
+_gw_nosum = mk_article("Riyadh hosts global AI summit",
+                       "https://arabnews.com/riyadh-ai-summit", source="Arab News",
+                       summary="")
+_gw_nosum["_gulf_country"] = "KSA"
+_gw_long = mk_article("Abu Dhabi fund invests in AI chips",
+                      "https://wam.ae/abudhabi-ai-chips", source="WAM",
+                      summary=" ".join(["word"] * 30) + ".")
+_gw_long["_gulf_country"] = "UAE"
+check(agent.gulf_watch_summary(_gw_ksa) is not None
+      and agent._count_words(agent.gulf_watch_summary(_gw_ksa)) <= 25,
+      "P1-5 a short source snippet is a valid Gulf Watch summary")
+check(agent.gulf_watch_summary(_gw_nosum) is None,
+      "P1-5 an item with no summary has no valid summary")
+check(agent.gulf_watch_summary(_gw_long) is None,
+      "P1-5 a 30-word summary is rejected")
+_html_gw = agent.render_middle_east_block([], [_gw_ksa, _gw_uae, _gw_nosum, _gw_long])
+check("Saudi Arabia approves AI research fund" in _html_gw
+      and "Dubai opens AI campus" in _html_gw,
+      "P1-5 valid Gulf Watch items render")
+check("Riyadh hosts global AI summit" not in _html_gw
+      and "Abu Dhabi fund invests in AI chips" not in _html_gw,
+      "P1-5 items without a valid summary are dropped, never shown bare")
+check('class="gulf-summary"' in _html_gw
+      and "approves a new AI research fund in Riyadh" in _html_gw,
+      "P1-5 the summary shows under each Gulf Watch headline")
+_qa_p, _qa_c = agent.run_qa_checks(
+    None, {"business": [], "everyday": [], "middle_east": [],
+           "gulf_watch": [_gw_ksa, _gw_uae, _gw_nosum, _gw_long]},
+    {"title": "T"}, [])
+check(any(st == "WARN" and "no valid summary" in m for st, m in _qa_c),
+      "P1-5 QA warns for Gulf Watch items dropped for lack of a valid summary")
+# Rule 4: a "Gulf-wide" item does not count as KSA.
+_gw_wide = mk_article("Gulf-wide AI pact signed by six states",
+                      "https://x.com/gulfwide", source="WAM",
+                      summary="Six Gulf states sign a Gulf-wide AI pact.")
+check(agent.classify_gulf_country(_gw_wide) is None,
+      "P1-5 a Gulf-wide item classifies as neither KSA nor UAE")
+
+
+# ─── Phase 1 / P1-6: style sheet and language lint ──────────────────────────
+banner("Phase 1 / P1-6 — Style sheet and language lint")
+check(agent.STYLE_CASING == {"NVIDIA": "Nvidia", "Open AI": "OpenAI", "Humain": "HUMAIN",
+                             "Sdaia": "SDAIA", "Mbzuai": "MBZUAI"},
+      "P1-6 style casing map matches the brief")
+check(agent.MAX_FIGURES_PER_STORY == 3 and agent.MAX_SAME_ACTION_VERB == 2,
+      "P1-6 figure and action-verb caps are 3 and 2")
+_fx6 = ('<p>NVIDIA announced a deal. <a href="https://x.com/NVIDIA">NVIDIA</a> '
+        'The board said "NVIDIA will rise".</p>')
+check(any("NVIDIA" in w and "Nvidia" in w for w in agent.lint_issue(_fx6)),
+      "P1-6 casing WARN logged for NVIDIA in text")
+_fixed6 = agent._fix_casing(_fx6)
+check("Nvidia announced a deal" in _fixed6, "P1-6 casing fixed in text nodes")
+check('href="https://x.com/NVIDIA"' in _fixed6,
+      "P1-6 casing never changed inside an href")
+check('"NVIDIA will rise"' in _fixed6,
+      "P1-6 text inside quotation marks is exempt from casing fixes")
+check(any("GAAP" in w for w in agent.lint_issue("<p>The GAAP rules changed.</p>")),
+      "P1-6 jargon without an explanation WARNs")
+check(not any("GAAP" in w for w in agent.lint_issue(
+    "<p>The GAAP (generally accepted accounting principles) rules changed.</p>")),
+    "P1-6 jargon with a parenthetical explanation does not WARN")
+_fx_fig = ('<div class="card strategic"><div class="card-title">H</div>'
+           '<p class="card-body">It raised $5B at a $10B valuation, up 20%, '
+           'with 3GW of capacity.</p></div>')
+check(any("figures" in w for w in agent.lint_issue(_fx_fig)),
+      "P1-6 a story with more than 3 figures WARNs")
+_fx_year = ('<div class="card strategic"><div class="card-title">H</div>'
+            '<p class="card-body">In 2026 it raised $5B, up 20%.</p></div>')
+check(not any("figures" in w for w in agent.lint_issue(_fx_year)),
+      "P1-6 dates and years do not count as figures")
+check(any("affair" in w for w in agent.lint_issue(
+    "<p>The affair dominated the news.</p>")),
+    "P1-6 personal term WARNs with the quoted sentence")
+check(not any("affair" in w for w in agent.lint_issue(
+    "<p>The government-affairs team met.</p>")),
+    "P1-6 'government-affairs' does not trigger the personal-term rule")
+_fx_act = "".join(
+    f'<div class="card strategic"><p class="card-action">'
+    f'<strong>Leader action:</strong> Ask your team about item {i}.</p></div>'
+    for i in range(3))
+check(any("ask" in w.lower() for w in agent.lint_issue(_fx_act)),
+      "P1-6 more than 2 Leader actions starting with the same word WARNs")
+import inspect as _insp6
+_src6 = _insp6.getsource(agent.analyze_article)
+check("at most 3 figures" in _src6 and "Watch:" in _src6
+      and "other than Ask" in _src6,
+      "P1-6 style rules are in the analyze_article prompt")
+
+
+# ─── Phase 1 / P1-7: link domain and typo checks (Hasan Q7) ─────────────────
+banner("Phase 1 / P1-7 — Link domain and typo checks (Hasan Q7)")
+check(agent.OFFICIAL_DOMAINS == {"thefederalregister.org": "federalregister.gov"},
+      "P1-7 official-domain map has thefederalregister.org -> federalregister.gov")
+check(agent.URL_TYPO_WORDS.get("novemebr") == "november"
+      and agent.URL_TYPO_WORDS.get("goverment") == "government",
+      "P1-7 typo map has novemebr -> november, goverment -> government")
+def _stub_status_200(url, timeout=6):
+    return 200
+_fx_m = ('<p><a href="https://thefederalregister.org/documents/2026/01/01/x">Doc</a></p>')
+check(any(st == "FAIL" and "federalregister.gov" in m for st, m in
+          agent.check_issue_links(_fx_m, status_fn=_stub_status_200)),
+      "P1-7 a mirror domain FAILs")
+_fx_t = ('<p><a href="https://mediaoffice.ae/en/news/2026/novemebr/18-11/x">Dubai</a></p>')
+_w7 = agent.check_issue_links(_fx_t, status_fn=_stub_status_200)
+check(any(st == "WARN" and "novemebr" in m for st, m in _w7),
+      "P1-7 'novemebr' in a URL WARNs")
+check(any("publisher's own URL, leave as is" in m for _, m in _w7),
+      "P1-7 a typo URL that returns 200 gets the publisher's-own-URL note")
+def _stub_status_403(url, timeout=6):
+    return 403
+_r403 = agent.check_issue_links('<a href="https://x.com/a">A</a>', status_fn=_stub_status_403)
+check(any(st == "WARN" and "bot-gated" in m for st, m in _r403)
+      and not any(st == "FAIL" for st, m in _r403),
+      "P1-7 403 WARNs bot-gated, never FAILs")
+def _stub_status_404(url, timeout=6):
+    return 404
+check(any(st == "FAIL" for st, m in
+          agent.check_issue_links('<a href="https://x.com/a">A</a>', status_fn=_stub_status_404)),
+      "P1-7 404 FAILs")
+def _stub_status_0(url, timeout=6):
+    return 0
+check(any(st == "FAIL" for st, m in
+          agent.check_issue_links('<a href="https://x.com/a">A</a>', status_fn=_stub_status_0)),
+      "P1-7 no connection (000) FAILs")
+import urllib.request as _urlreq7
+import urllib.error as _urlerr7
+class _Resp7:
+    def __init__(self, status):
+        self.status = status
+    def __enter__(self):
+        return self
+    def __exit__(self, *a):
+        return False
+_orig_open7 = _urlreq7.urlopen
+try:
+    _urlreq7.urlopen = lambda req, timeout=6: _Resp7(403)
+    check(agent._link_status("https://x.com/a") == 403,
+          "P1-7 _link_status returns the HTTP status")
+    def _boom7(req, timeout=6):
+        raise _urlerr7.URLError("nope")
+    _urlreq7.urlopen = _boom7
+    check(agent._link_status("https://x.com/a") == 0,
+          "P1-7 _link_status returns 0 on no connection")
+finally:
+    _urlreq7.urlopen = _orig_open7
+# Stored #029: the novemebr typo is flagged; thefederalregister.org is NOT
+# (already fixed to federalregister.gov — L4 flags it only when present).
+_029 = open(os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                        "newsletters", "newsletter_2026_11_23.html"),
+            encoding="utf-8").read()
+_r29 = agent.check_issue_links(_029, status_fn=_stub_status_200)
+check(any(st == "WARN" and "novemebr" in m for st, m in _r29),
+      "P1-7 #029 flags the novemebr typo")
+check(not any("thefederalregister.org" in m for _, m in _r29),
+      "P1-7 #029 does not flag thefederalregister.org (already fixed)")
+_qa_p7, _qa_c7 = agent.run_qa_checks(
+    None, {"business": [], "everyday": [], "middle_east": []},
+    {"title": "T"}, [], rendered_html=_fx_m, check_links=True,
+    link_status_fn=_stub_status_200)
+check(any(st == "FAIL" and "federalregister.gov" in m for st, m in _qa_c7),
+      "P1-7 QA flags a mirror domain in rendered HTML")
+
+
+# ─── Phase 1 / P1-8: archive numbering, bio, docs ──────────────────────────
+banner("Phase 1 / P1-8 — Archive numbering, bio, docs")
+check(agent.AUTHOR_TAGLINE == "I help the region's biggest brands put AI to work.",
+      "P1-8 author tagline matches D2 exactly")
+check(all(not str(v).startswith("TODO") for v in agent.SOCIAL_LINKS.values()),
+      "P1-8 no SOCIAL_LINKS entry starts with TODO")
+check('<meta name="signal:issue" content="{issue_number}">' in agent.HTML_TEMPLATE,
+      "P1-8 new issues write a signal:issue meta tag")
+import shutil as _sh8
+import subprocess as _sp8
+_repo8 = os.path.dirname(os.path.abspath(__file__))
+with tempfile.TemporaryDirectory() as _td8:
+    _sh8.copy(os.path.join(_repo8, "build_index.py"), os.path.join(_td8, "build_index.py"))
+    os.makedirs(os.path.join(_td8, "newsletters"))
+    def _issue8(name, num, noindex=False, lead="Lead headline"):
+        _meta = f'<meta name="signal:issue" content="{num:03d}">'
+        _ni = '<meta name="robots" content="noindex">' if noindex else ""
+        open(os.path.join(_td8, "newsletters", name), "w", encoding="utf-8").write(
+            f'<html><head>{_meta}{_ni}<title>SIGNAL</title></head><body>'
+            f'<div class="card viral"><div class="card-title">{lead}</div></div>'
+            f'</body></html>')
+    _issue8("newsletter_2026_11_23.html", 29, lead="Nvidia doubles revenue")
+    _issue8("newsletter_2026_11_16.html", 28, lead="Anthropic raises funds")
+    _issue8("newsletter_2026_11_09.html", 27, lead="Older lead")
+    _issue8("newsletter_2026_11_08.html", 27, noindex=True, lead="Duplicate lead")
+    r = _sp8.run([sys.executable, "build_index.py"], capture_output=True, text=True, cwd=_td8)
+    _idx8 = open(os.path.join(_td8, "index.html"), encoding="utf-8").read()
+    check(r.returncode == 0 and _idx8.count("ISSUE #027") == 1,
+          "P1-8 build_index lists each issue number once")
+    check("Duplicate lead" not in _idx8 and "Older lead" in _idx8,
+          "P1-8 build_index skips noindex files")
+    check("Nvidia doubles revenue" in _idx8 and "Anthropic raises funds" in _idx8,
+          "P1-8 build_index shows each issue with its lead headline")
+_repo8_news = os.path.join(_repo8, "newsletters")
+_029_html = open(os.path.join(_repo8_news, "newsletter_2026_11_23.html"),
+                 encoding="utf-8").read()
+check('<meta name="signal:issue" content="029">' in _029_html,
+      "P1-8 the real #029 file carries the signal:issue tag")
+_dup_html = open(os.path.join(_repo8_news, "newsletter_2026_05_03.html"),
+                 encoding="utf-8").read()
+check('content="noindex"' in _dup_html
+      and "newsletter_2026_05_11.html" in _dup_html,
+      "P1-8 a duplicate file has noindex and a canonical link to the real issue")
+check(not os.path.exists(os.path.join(_repo8, "CHANHELOG.md")),
+      "P1-8 CHANHELOG.md is deleted")
+_readme8 = open(os.path.join(_repo8, "README.md"), encoding="utf-8").read()
+check("17:00 GST" in _readme8 and "08:00 GST" in _readme8
+      and "TOP_BUSINESS" in _readme8,
+      "P1-8 README states the review-bundle and issue times")
+
+
+# ─── Phase 1 / P1-9: voice rules and Gulf lens ─────────────────────────────────
+banner("Phase 1 / P1-9 — Voice rules and Gulf lens")
+import inspect as _insp9
+_src9 = _insp9.getsource(agent.analyze_article)
+check("Vary sentence length" in _src9
+      and "Never write three short sentences in a row" in _src9
+      and "Use plain words a busy executive reads on a phone" in _src9
+      and "Don't restate a figure you already gave" in _src9,
+      "P1-9 voice rules are in the analyze_article prompt")
+check("gulf_lens" in _src9 and "For Gulf buyers" in _src9,
+      "P1-9 the prompt asks for a Gulf lens")
+check(agent.GULF_ENTITIES == ["HUMAIN", "SDAIA", "PIF", "G42", "DEWA", "MGX",
+                              "NEOM", "MBZUAI", "Aramco", "stc", "du", "e&",
+                              "ADNOC", "TDRA"],
+      "P1-9 Gulf entity list matches the brief")
+check(agent.validate_gulf_lens("", "anything") == ("", []),
+      "P1-9 an empty lens stays empty")
+_good9, _w9 = agent.validate_gulf_lens("For Gulf buyers, cheaper models cut costs",
+                                       "Nvidia cuts prices")
+check(_good9 != "" and not _w9, "P1-9 a valid lens is kept")
+_d9, _w9 = agent.validate_gulf_lens("For Gulf buyers, a $5B deal lands", "text")
+check(_d9 == "" and any("figure" in m for _, m in _w9),
+      "P1-9 a lens with a digit is dropped")
+_d9, _w9 = agent.validate_gulf_lens(" ".join(["word"] * 26), "text")
+check(_d9 == "" and any("25 words" in m for _, m in _w9),
+      "P1-9 a lens over 25 words is dropped")
+_d9, _w9 = agent.validate_gulf_lens("For Gulf buyers, HUMAIN will benefit",
+                                    "Nvidia cuts prices")
+check(_d9 == "" and any("HUMAIN" in m for _, m in _w9),
+      "P1-9 a lens naming an org not in the story is dropped")
+_d9, _w9 = agent.validate_gulf_lens("For Gulf buyers, HUMAIN will benefit",
+                                    "HUMAIN signs a deal with Nvidia")
+check(_d9 != "" and not _w9,
+      "P1-9 a lens naming an org in the story is kept")
+_art9 = mk_article("Nvidia cuts chip prices", "https://x.com/a", "TechCrunch",
+                   "Nvidia cuts prices; HUMAIN signs a deal")
+_data9 = {"headline": "Nvidia cuts chip prices",
+          "why_you_care": "Cheaper chips mean lower costs",
+          "what_happened": "Prices fall", "leader_action": "Watch prices",
+          "gulf_lens": "For Gulf buyers, cheaper models cut costs"}
+check("for Gulf buyers, cheaper models cut costs"
+      in agent.render_business_card(_art9, _data9)
+      and "Gulf lens:" not in agent.render_business_card(_art9, _data9),
+      "P1-9 a valid lens folds into the So what line (Phase 1b)")
+_data9b = dict(_data9, gulf_lens="For Gulf buyers, a $5B deal lands")
+check("Gulf lens:" not in agent.render_business_card(_art9, _data9b),
+      "P1-9 a breaking lens renders nothing")
+_me9 = agent.render_middle_east_block(
+    [(_art9, {"headline": "H", "tldr": "T",
+              "gulf_lens": "For Gulf buyers, cheaper models cut costs"})])
+check("Gulf lens:" not in _me9,
+      "P1-9 From the Region stories get no Gulf lens line")
+_e9 = agent.build_email_html("#001", "Mon, 30 Nov 2026",
+                             biz_pairs=[(_art9, _data9)], tip={"title": "T"})
+check("for Gulf buyers, cheaper models cut costs" in _e9,
+      "P1-9 the email card folds the Gulf lens into So what (Phase 1b)")
+_qa_p9, _qa_c9 = agent.run_qa_checks(
+    None, {"business": [_art9], "everyday": [], "middle_east": []},
+    {"title": "T"}, [], analysis_pairs=[(_art9, _data9b)])
+check(any(st == "WARN" and "Gulf lens dropped" in m for st, m in _qa_c9),
+      "P1-9 QA warns when a lens is dropped")
+
+
+# ─── Phase 1 / P1-10: design tokens and typography ─────────────────────────────
+banner("Phase 1 / P1-10 — Design tokens and typography")
+import re as _re10
+_style10 = agent.HTML_TEMPLATE.split("<style>")[1].split("</style>")[0]
+_root10 = _re10.search(r":root\s*\{([^}]*)\}", _style10).group(1)
+for _tok, _val in [("--sg-bg", "#FFFFFF"), ("--sg-surface", "#F3F6FB"),
+                   ("--sg-text", "#111827"), ("--sg-muted", "#4A5468"),
+                   ("--sg-accent", "#0E7490"), ("--sg-decor", "#00D4FF")]:
+    check(f"{_tok}: {_val}" in _root10, f"P1-10 token {_tok} is {_val} (D11 light)")
+_rest10 = _style10.replace(_root10, "")
+# The brief allows hex in the dark-mode token definitions too (P1-12).
+_dark10 = _re10.search(r"@media \(prefers-color-scheme: dark\)\s*\{[^}]*:root\s*\{([^}]*)\}",
+                       _style10)
+if _dark10:
+    _rest10 = _rest10.replace(_dark10.group(1), "")
+check(_re10.search(r"#[0-9a-fA-F]{3,8}\b", _rest10) is None,
+      "P1-10 no hex colour outside the :root token block")
+_vars10 = set(_re10.findall(r"var\(--([a-z0-9-]+)\)", _style10))
+check(_vars10 and all(v.startswith("sg-") for v in _vars10),
+      "P1-10 every var() in the template is an --sg-* token")
+_blocks10 = _style10.split("}")
+_mono10 = sum(1 for b in _blocks10 if "JetBrains Mono" in b)
+check(_mono10 <= 3, f"P1-10 JetBrains Mono in {_mono10} rule block(s) (max 3)")
+check("font-size: 17px" in _style10,
+      "P1-10 body type is 17px on mobile (D13)")
+check("min-width: 601px" in _style10 and "font-size: 18px" in _style10,
+      "P1-10 body type is 18px on desktop (D13)")
+check("max-width: 640px" in _style10,
+      "P1-10 content max width is 640px (D13)")
+check('rel="preconnect" href="https://fonts.googleapis.com"' in agent.HTML_TEMPLATE
+      and "display=swap" in agent.HTML_TEMPLATE,
+      "P1-10 font preconnects and display=swap are present")
+
+
+# ─── Phase 1 / P1-11: story cards, reading time, section nav ───────────────────
+banner("Phase 1 / P1-11 — Story cards, reading time, section nav")
+check(agent.TOPIC_TAGS == ["Funding", "Regulation", "Infrastructure", "Product",
+                           "Enterprise", "Gulf", "Research"],
+      "P1-11 topic tags are the D10 list")
+check(agent._validate_tag("Funding") == "Funding"
+      and agent._validate_tag("gossip") == "",
+      "P1-11 only D10 tags validate; anything else is dropped")
+check(agent.reading_time_text(230) == "1-MIN READ"
+      and agent.reading_time_text(231) == "2-MIN READ"
+      and agent.reading_time_text(0) == "1-MIN READ"
+      and agent.reading_time_text(460) == "2-MIN READ",
+      "P1-11 reading time is ceil(words / 230), at least 1 min (D12); "
+      "#030 audit: uppercase (N-MIN READ)")
+check('class="tag-chip tag-gulf"' in agent._tag_chip_html({"tag": "Gulf"})
+      and "Gulf" in agent._tag_chip_html({"tag": "Gulf"})
+      and 'class="tag-chip"' in agent._tag_chip_html({"tag": "Funding"})
+      and "tag-gulf" not in agent._tag_chip_html({"tag": "Funding"})
+      and agent._tag_chip_html({"tag": "gossip"}) == "",
+      "#030 audit Gulf tag chip uses the tag-gulf class (orange); "
+      "other tags do not; invalid tags are dropped")
+_src11 = _insp9.getsource(agent.analyze_article)
+check('"tag"' in _src11 and "Funding" in _src11,
+      "P1-11 analyze_article asks for a D10 tag")
+_data11 = dict(_data9, tag="Funding")
+_h11 = agent.render_business_card(_art9, _data11)
+check("tag-chip" in _h11 and "Funding" in _h11
+      and _h11.index("tag-chip") < _h11.index("card-title"),
+      "P1-11 a valid tag renders as a chip before the headline")
+check("tag-chip" not in agent.render_business_card(_art9, dict(_data9, tag="gossip")),
+      "P1-11 an invalid tag renders no chip")
+_i11 = [_h11.index(x) for x in ("tag-chip", "card-title", "card-sowhat",
+                                "card-bullets", "card-action",
+                                "sources-line")]
+check(_i11 == sorted(_i11),
+      "P1-11 card order: chip, headline, So what, bullets, Do this week, source (Phase 1b)")
+check("Read full story" not in _h11,
+      "P1-11 no separate 'Read full story' link (Phase 1b)")
+check('id="lead"' in agent.HTML_TEMPLATE
+      and 'id="strategy"' in agent.HTML_TEMPLATE
+      and 'id="region"' in agent.HTML_TEMPLATE
+      and 'id="consumer"' in agent.HTML_TEMPLATE,
+      "P1-11 section headings carry lead/strategy/region/consumer anchors")
+check('id="tip"' in agent.render_tip_block({"title": "T"}),
+      "P1-11 the tip block carries the tip anchor")
+check("{reading_time}" in agent.HTML_TEMPLATE,
+      "P1-11 the masthead shows the reading time")
+_style11 = agent.HTML_TEMPLATE.split("<style>")[1].split("</style>")[0]
+check("border-left: 3px solid var(--sg-accent)" in _style11
+      and "background: var(--sg-surface)" in _style11,
+      "P1-11 the Leader action is a callout box (accent border, surface bg)")
+_qa_p11, _qa_c11 = agent.run_qa_checks(
+    None, {"business": [_art9], "everyday": [], "middle_east": []},
+    {"title": "T"}, [], analysis_pairs=[(_art9, dict(_data9, tag="gossip"))])
+check(any(st == "WARN" and "Story tag dropped" in m for st, m in _qa_c11),
+      "P1-11 QA warns when a tag is dropped")
+
+
+# ─── Phase 1 / P1-11a: dark header, thesis-first, subscribe placement (design C) ─
+banner("Phase 1 / P1-11a — Dark header, thesis-first, subscribe placement (design C)")
+_f11a, _r11a = agent._split_first_sentence("AI is now infrastructure. Costs fall fast.")
+check(_f11a == "AI is now infrastructure." and _r11a == "Costs fall fast.",
+      "P1-11a the take splits on its first sentence")
+_t11a = agent.render_take_block("AI is now infrastructure. Costs fall fast.",
+                                '<img src="https://x.com/p.jpg" alt="Hasan Jad">')
+check('id="take"' in _t11a and "THE WEEK IN ONE LINE" in _t11a,
+      "P1-11a the take block has the id and the label")
+check(_t11a.index("AI is now infrastructure.") < _t11a.index("Costs fall fast."),
+      "P1-11a the take headline is the first sentence, the rest below it")
+check('alt="Hasan Jad"' in _t11a
+      and "Hasan Jad&#8217;s take" in _t11a,
+      "P1-11a the take byline has the headshot and Hasan's take line")
+check("\u201c" not in _t11a and "\u201d" not in _t11a,
+      "P1-11a no pull quote in curly quotes")
+_tpl11a = agent.HTML_TEMPLATE
+_order11a = [_tpl11a.index(x) for x in
+             ('<header class="site-header">', "{take_block}", "{thirty_seconds_block}",
+              "{number_block}", 'id="lead"', "{email_capture_top}",
+              'id="strategy"', "{email_capture_bottom}", '<div class="cta-section">')]
+check(_order11a == sorted(_order11a),
+      "P1-11a web order: header, take, 30 seconds, number, lead, subscribe, rest, closing subscribe, share")
+check("Get it every Monday" in _tpl11a and "{signup_url}" in _tpl11a,
+      "P1-11a the header links to the signup URL")
+check("ISSUE #{issue_number}" in _tpl11a and "{date_short}" in _tpl11a
+      and "{reading_time}" in _tpl11a,
+      "P1-11a the header meta line is ISSUE #NNN, date, reading time")
+check("masthead" not in _tpl11a,
+      "P1-11a the old masthead is gone")
+_style11a = _tpl11a.split("<style>")[1].split("</style>")[0]
+check("--sg-header-accent: #22D3EE" in _style11a
+      and "--sg-header-muted: #9AA4B8" in _style11a,
+      "P1-11a header tokens are #22D3EE and #9AA4B8")
+check("min-height: 44px" in _style11a,
+      "P1-11a the header link tap target is at least 44px")
+check("font-size: 26px" in _style11a and "line-height: 1.18" in _style11a,
+      "P1-11a the take headline is 26px at 1.18 line height")
+check("border-top: 1px solid var(--sg-line)" in _style11a,
+      "P1-11a the 30-second block has the 1px divider line")
+_e11a = agent.build_email_html(
+    "#001", "November 30, 2026",
+    viral=_art9, viral_data=dict(_data9, tag="Funding"),
+    take_text="AI is now infrastructure. Costs fall fast.",
+    thirty_seconds={"bullets": [{"text": "Nvidia cuts prices",
+                                 "story_link": "https://x.com/a"}],
+                    "number": {"figure": "$1B", "context": "at stake",
+                               "story_link": "https://x.com/a"}},
+    number_of_week={"figure": "$1B", "context": "at stake",
+                    "story_link": "https://x.com/a"},
+    reading_time="3-min read", tip={"title": "T"},
+    story_tags={"https://x.com/a": "Funding"})
+check("background:#0b1220" in _e11a,
+      "P1-11a the email header is a dark table cell")
+_order_e11a = [_e11a.index(x) for x in
+               ("SIGN", "THE WEEK IN ONE LINE", "THIS WEEK IN 30 SECONDS",
+                "NUMBER OF THE WEEK", "The Lead", "Tip of the week",
+                "Forward this to a colleague who should read it.")]
+check(_order_e11a == sorted(_order_e11a),
+      "P1-11a email order: header, take, 30 seconds, number, lead, tip, forward line")
+check("Forwarded this? Subscribe" in _e11a,
+      "P1-11a the email ends with the Forwarded-this subscribe link")
+check("Subscribe free" not in _e11a,
+      "P1-11a the email has no subscribe box before its last section")
+
+
+# ─── Phase 1 / P1-12: dark mode ──────────────────────────────────────────────────
+banner("Phase 1 / P1-12 — Dark mode")
+def _lum12(hexcol):
+    hexcol = hexcol.lstrip("#")
+    r, g, b = (int(hexcol[i:i + 2], 16) / 255 for i in (0, 2, 4))
+    def _lin(c):
+        return c / 12.92 if c <= 0.03928 else ((c + 0.055) / 1.055) ** 2.4
+    r, g, b = _lin(r), _lin(g), _lin(b)
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b
+def contrast_ratio(a, b):
+    la, lb = _lum12(a), _lum12(b)
+    hi, lo = max(la, lb), min(la, lb)
+    return (hi + 0.05) / (lo + 0.05)
+check('<meta name="color-scheme" content="light dark">' in agent.HTML_TEMPLATE,
+      "P1-12 the color-scheme meta is present")
+_style12 = agent.HTML_TEMPLATE.split("<style>")[1].split("</style>")[0]
+check("@media (prefers-color-scheme: dark)" in _style12,
+      "P1-12 the dark-mode media query exists")
+_dark12 = _style12.split("@media (prefers-color-scheme: dark)")[1]
+for _tok, _val in [("--sg-bg", "#0B1220"), ("--sg-surface", "#131B2E"),
+                   ("--sg-text", "#E6EAF2"), ("--sg-muted", "#9AA4B8"),
+                   ("--sg-accent", "#22D3EE")]:
+    check(f"{_tok}: {_val}" in _dark12, f"P1-12 dark token {_tok} is {_val} (D11 dark)")
+for _fg, _bg, _label in [
+        ("#111827", "#FFFFFF", "light text on bg"),
+        ("#111827", "#F3F6FB", "light text on surface"),
+        ("#4A5468", "#FFFFFF", "light muted on bg"),
+        ("#4A5468", "#F3F6FB", "light muted on surface"),
+        ("#0E7490", "#FFFFFF", "light accent on bg"),
+        ("#E6EAF2", "#0B1220", "dark text on bg"),
+        ("#E6EAF2", "#131B2E", "dark text on surface"),
+        ("#9AA4B8", "#0B1220", "dark muted on bg"),
+        ("#9AA4B8", "#131B2E", "dark muted on surface"),
+        ("#22D3EE", "#0B1220", "dark accent on bg")]:
+    _r12 = contrast_ratio(_fg, _bg)
+    check(_r12 >= 4.5, f"P1-12 {_label} reaches 4.5:1 ({_r12:.2f}:1)")
+check("--sg-line:" in _dark12,
+      "P1-12 the dark theme redefines the line colour (borders stay visible)")
+
+
+# ─── Phase 1 / P1-13: email visual parity ───────────────────────────────────────
+banner("Phase 1 / P1-13 — Email visual parity")
+_e13 = agent.build_email_html(
+    "#001", "November 30, 2026",
+    viral=_art9, viral_data=dict(_data9, tag="Funding"),
+    biz_pairs=[(_art9, dict(_data9, tag="Regulation"))],
+    eve_pairs=[(_art9, dict(_data9, tag="Product",
+                            tldr="Friendly tldr", in_plain_english="Plain English",
+                            what_to_do="Try it today"))],
+    take_text="AI is now infrastructure. Costs fall fast.",
+    thirty_seconds={"bullets": [{"text": "Nvidia cuts prices",
+                                 "story_link": "https://x.com/a"}],
+                    "number": {"figure": "$1B", "context": "at stake",
+                               "story_link": "https://x.com/a"}},
+    number_of_week={"figure": "$1B", "context": "at stake",
+                    "story_link": "https://x.com/a"},
+    reading_time="3-min read", tip={"title": "T"},
+    story_tags={"https://x.com/a": "Funding"})
+check(">FUNDING</span>" in _e13 and ">REGULATION</span>" in _e13
+      and ">PRODUCT</span>" in _e13,
+      "P1-13 email cards show tag chips as inline spans")
+check("background:#f3f6fb;border-left:3px solid #0e7490" in _e13,
+      "P1-13 the email Leader action is a callout box (surface bg, 3px left border)")
+check("font-size:36px" in _e13,
+      "P1-13 the email Number figure is 36px bold Arial")
+check("THIS WEEK IN 30 SECONDS" in _e13 and "THE WEEK IN ONE LINE" in _e13
+      and "3-min read" in _e13,
+      "P1-13 the email shows the take, 30-second block and reading time")
+check(len(_e13) < 100000,
+      f"P1-13 the finished email is under 100KB ({len(_e13)} bytes)")
+check("var(--" not in _e13, "P1-13 the email has no var()")
+check("display:flex" not in _e13 and "display: flex" not in _e13,
+      "P1-13 the email has no flexbox")
+check("<style" not in _e13, "P1-13 the email has no <style> block")
+check('name="color-scheme"' in _e13 and 'name="supported-color-schemes"' in _e13,
+      "P1-13 the email carries the color-scheme metas")
+check("max-width:600px" in _e13, "P1-13 the email is 600px max, table layout")
+
+
+# ─── Phase 1 / P1-14: archive homepage hero, search and filters ────────────────
+banner("Phase 1 / P1-14 — Archive homepage hero, search and filters")
+check('<meta name="signal:tags" content="{issue_tags}">' in agent.HTML_TEMPLATE,
+      "P1-14 new issues write a signal:tags meta tag")
+check('<meta name="signal:lead" content="{issue_lead}">' in agent.HTML_TEMPLATE,
+      "P1-14 new issues write a signal:lead meta tag")
+check(agent._issue_meta_values(
+    [(_art9, dict(_data9, tag="Funding")), (_art9, dict(_data9, tag="Gulf"))],
+    _art9, _data9) == ("Funding, Gulf", "Nvidia cuts chip prices"),
+    "P1-14 issue meta values collect the sorted tags and the lead headline")
+import shutil as _sh14
+import subprocess as _sp14
+_repo14 = os.path.dirname(os.path.abspath(__file__))
+with tempfile.TemporaryDirectory() as _td14:
+    _sh14.copy(os.path.join(_repo14, "build_index.py"),
+               os.path.join(_td14, "build_index.py"))
+    os.makedirs(os.path.join(_td14, "newsletters"))
+    def _issue14(name, num, tags=None, lead=None, thirty=None, read_time=None):
+        _parts = [f'<meta name="signal:issue" content="{num:03d}">']
+        if tags:
+            _parts.append(f'<meta name="signal:tags" content="{tags}">')
+        if lead:
+            _parts.append(f'<meta name="signal:lead" content="{lead}">')
+        _ts = ""
+        if thirty:
+            _rows = "".join(
+                f'<a class="ts-row" href="#story-{i}"><span class="tag-chip">FUNDING</span> {b}</a>'
+                for i, b in enumerate(thirty))
+            _ts = f'<div class="thirty-seconds">{_rows}</div>'
+        _meta = f'ISSUE #{num:03d} &middot; 30 NOV 2026 &middot; {read_time}' if read_time else ""
+        _card = (f'<div class="card viral"><div class="card-title">{lead or "Untitled"}</div></div>'
+                 if lead is None else "")
+        open(os.path.join(_td14, "newsletters", name), "w", encoding="utf-8").write(
+            f'<html><head>{"".join(_parts)}<title>SIGNAL</title></head><body>'
+            f'<p class="site-meta">{_meta}</p>{_ts}{_card}</body></html>')
+    _issue14("newsletter_2026_11_23.html", 29, tags="Funding,Gulf",
+             lead="Nvidia doubles revenue",
+             thirty=["Bullet one", "Bullet two", "Bullet three", "Bullet four",
+                     "Bullet five"],
+             read_time="3-min read")
+    _issue14("newsletter_2026_11_16.html", 28, tags="Regulation",
+             lead="Anthropic raises funds")
+    _issue14("newsletter_2026_11_09.html", 27, lead=None)
+    _issue14("newsletter_2026_11_08.html", 27, lead=None)
+    # The 2026_11_08 duplicate carries noindex in the P1-8 fixture style.
+    _dup14 = open(os.path.join(_td14, "newsletters", "newsletter_2026_11_08.html"),
+                  encoding="utf-8").read()
+    open(os.path.join(_td14, "newsletters", "newsletter_2026_11_08.html"),
+         "w", encoding="utf-8").write(
+        _dup14.replace("<title>", '<meta name="robots" content="noindex"><title>'))
+    r = _sp14.run([sys.executable, "build_index.py"], capture_output=True, text=True, cwd=_td14)
+    _idx14 = open(os.path.join(_td14, "index.html"), encoding="utf-8").read()
+    check(r.returncode == 0, "P1-14 build_index runs clean")
+    _hero14 = _idx14.split('class="hero"')[1].split("</section>")[0]
+    check("newsletter_2026_11_23.html" in _hero14
+          and "Nvidia doubles revenue" in _hero14,
+          "P1-14 the hero links to the newest real issue with its lead headline")
+    check("3-min read" in _hero14, "P1-14 the hero shows the reading time")
+    check(_hero14.count("<li>") == 5,
+          "P1-14 the hero shows the 5 thirty-second bullets")
+    check(_idx14.count("ISSUE #027") == 1,
+          "P1-14 each issue is listed once")
+    check("Older lead" not in _idx14 and "Untitled" in _idx14,
+          "P1-14 an older issue without signal metas falls back to its card title")
+    check(_idx14.count('class="tag-chip') == 3,
+          "P1-14 tag chips appear for tagged issues only (2 + 1, none for the old issue)")
+    check('id="q"' in _idx14 and 'data-filter="Funding"' in _idx14,
+          "P1-14 the search box and tag filter chips are above the list")
+    _js14 = _idx14.split("<script>")[1].split("</script>")[0]
+    check(len(_js14) <= 5120, f"P1-14 the filter script is vanilla and under 5KB ({len(_js14)} bytes)")
+    check("Nvidia doubles revenue" in _idx14 and "Anthropic raises funds" in _idx14
+          and "Untitled" in _idx14,
+          "P1-14 the full list is in the page with no JS run")
+    check(_idx14.count('class="cta"') == 1 and "subscribe-strip" not in _idx14,
+          "P1-14 the subscribe block appears exactly once")
+    check('name="color-scheme"' in _idx14,
+          "P1-14 the archive page carries the color-scheme meta")
+
+
+# ─── Phase 1 / P1-15: accessibility and mobile ──────────────────────────────────
+banner("Phase 1 / P1-15 — Accessibility and mobile")
+import re as _re15
+check('<html lang="en">' in agent.HTML_TEMPLATE, "P1-15 the page declares lang=en")
+check(agent.HTML_TEMPLATE.count("<h1") == 1,
+      "P1-15 exactly one h1 (SIGNAL + issue)")
+check(agent.HTML_TEMPLATE.count("<h2>") == 4
+      and "<h2>" in agent.render_tip_block({"title": "T"}),
+      "P1-15 one h2 per section (lead, strategy, region, consumer, tip)")
+check("<h2>The Viral Lead</h2>" not in _insp9.getsource(agent.generate_newsletter),
+      "P1-15 generate adds no second lead heading (the template's id=lead header is the one)")
+_h15 = agent.render_business_card(_art9, dict(_data9, tag="Funding"))
+check("<h3" in _h15 and "</h3>" in _h15,
+      "P1-15 a story headline is an h3")
+_me15 = agent.render_middle_east_block([(_art9, {"headline": "H", "tldr": "T"})])
+check("<h3" in _me15, "P1-15 a region headline is an h3")
+_old_photo15 = agent.AUTHOR_PHOTO_URL
+try:
+    agent.AUTHOR_PHOTO_URL = "https://x.com/p.jpg"
+    _ph15 = agent._author_context()["author_photo_html"]
+finally:
+    agent.AUTHOR_PHOTO_URL = _old_photo15
+check('alt="Hasan Jad"' in _ph15 and 'width="32"' in _ph15
+      and 'height="32"' in _ph15,
+      "P1-15 the headshot has alt Hasan Jad plus width and height")
+_t15 = agent.render_take_block("First sentence. Rest.", _ph15)
+check(all("alt=" in _img and "width=" in _img and "height=" in _img
+          for _img in _re15.findall(r"<img [^>]*>", _t15)),
+      "P1-15 every img has alt, width and height")
+_style15 = agent.HTML_TEMPLATE.split("<style>")[1].split("</style>")[0]
+for _sel15 in (".header-subscribe", ".email-capture a.ec-button",
+               ".cta-section .button", ".share-bar a.share-btn", ".ts-row"):
+    _rule15 = [b for b in _style15.split("}") if b.split("{")[0].strip() == _sel15]
+    check(_rule15 and "min-height: 44px" in _rule15[0],
+          f"P1-15 {_sel15} tap target is at least 44px")
+check(_re15.search(r"min-width:\s*[1-9]",
+                   _style15.replace("@media (min-width: 601px)", "")) is None,
+      "P1-15 no min-width that forces horizontal scrolling at 320px")
+check("max-width: 640px" in _style15,
+      "P1-15 the content column is max-width based (shrinks to 320px)")
+
+banner("Phase 1 / P1-16 — Standalone QA for finished issues")
+import os as _os16
+import tempfile as _tempfile16
+import subprocess as _subprocess16
+sys.path.insert(0, _os16.path.join(_os16.path.dirname(_os16.path.abspath(__file__)), "tools"))
+import qa_issue as _qa16
+
+_tmp16 = _tempfile16.mkdtemp()
+_valid16 = """<!DOCTYPE html><html lang="en"><head>
+<meta name="color-scheme" content="light dark"><style>
+.header-subscribe { min-height: 44px; }
+.email-capture a.ec-button { min-height: 44px; }
+.cta-section .button { min-height: 44px; }
+.share-bar a.share-btn { min-height: 44px; }
+.ts-row { min-height: 44px; }
+</style></head><body>
+<header class="site-header"><h1 class="site-wordmark">SIGNAL</h1>
+<p class="site-meta">ISSUE #030 · 30 NOV 2026 · 1-MIN READ</p></header>
+<div class="take-block" id="take">
+<p class="take-label">THE WEEK IN ONE LINE</p>
+<p class="take-headline">AI is now infrastructure.</p>
+<p class="take-byline"><img src="https://example.com/p.jpg" alt="Hasan Jad" width="32" height="32">Hasan Jad's take</p>
+</div>
+<div class="thirty-seconds"><a class="ts-row" href="#story-0"><span class="tag-chip">Funding</span> Short bullet</a></div>
+<div class="section-header" id="lead"><span class="index">01 //</span><h2>The Lead</h2></div>
+<div class="card viral" id="story-0"><span class="tag-chip">Funding</span>
+<h3 class="card-title">Nvidia doubles revenue</h3>
+<p class="card-sowhat"><strong>So what:</strong> Cheaper chips mean lower costs for everyone.</p>
+<ul class="card-bullets"><li>Nvidia reported record revenue this week.</li>
+<li>Data Center grew fast.</li></ul>
+<p class="card-action"><strong>Do this week:</strong> Watch prices before signing.</p>
+<p class="sources-line"><strong>Source:</strong> <a href="https://example.com/">Example &rarr;</a></p></div>
+<div class="section-header" id="strategy"><span class="index">02 //</span><h2>Strategic Briefing</h2></div>
+<div class="section-header" id="region"><span class="index">03 //</span><h2>From the Region</h2></div>
+<div class="section-header" id="consumer"><span class="index">04 //</span><h2>Consumer Signals</h2></div>
+<div class="section-header" id="tip"><span class="index">05 //</span><h2>Tip of the Week</h2></div>
+<div class="tip-block"><div class="tip-title">Use Projects</div><p class="tip-body">Keep a project per client.</p></div>
+</body></html>"""
+
+
+def _run16(html, name):
+    _p16 = _os16.path.join(_tmp16, name)
+    open(_p16, "w", encoding="utf-8").write(html)
+    return _qa16.check_issue(_p16, link_status_fn=lambda url: 200)
+
+
+_ok16, _c16 = _run16(_valid16, "valid.html")
+check(_ok16 and not any(s == "FAIL" for s, _ in _c16),
+      "P1-16 qa_issue.py passes a valid finished issue")
+_r16 = _subprocess16.run([sys.executable, "tools/qa_issue.py",
+                          _os16.path.join(_tmp16, "valid.html")],
+                         capture_output=True, text=True)
+check(_r16.returncode == 0,
+      "P1-16 qa_issue.py exits 0 on a valid issue")
+_strat16 = ('<div class="card strategic"><span class="tag-chip">Funding</span>'
+            '<h3 class="card-title">T</h3>'
+            '<p class="card-sowhat"><strong>So what:</strong> X</p>'
+            '<ul class="card-bullets"><li>Body.</li><li>More body.</li></ul>'
+            '<p class="card-action"><strong>Do this week:</strong> Watch this</p>'
+            '<p class="sources-line"><strong>Source:</strong> '
+            '<a href="https://example.com/b">Example &rarr;</a></p></div>')
+_over16 = _valid16.replace('</body>', _strat16 * 3 + '</body>')
+_ok16b, _c16b = _run16(_over16, "over.html")
+check(not _ok16b and any("Section Strategic has 3 stories; limit 2" in m
+                         for s, m in _c16b if s == "FAIL"),
+      "P1-16 qa_issue.py FAILs an over-limit section")
+check(_subprocess16.run([sys.executable, "tools/qa_issue.py",
+                         _os16.path.join(_tmp16, "over.html")],
+                        capture_output=True, text=True).returncode == 1,
+      "P1-16 qa_issue.py exits 1 on a FAIL")
+_ok16c, _c16c = _qa16.check_issue("newsletters/newsletter_2026_11_23.html",
+                                  link_status_fn=lambda url: 200)
+check(not _ok16c and any("Reading area" in m and "words" in m
+                         for s, m in _c16c if s == "FAIL"),
+      "P1-16 (Q2) qa_issue.py FAILs #029 for the word cap")
+check(any("Section Strategic has 3 stories" in m or
+          "Section Consumer has 3 stories" in m or
+          "Section Gulf Watch UAE has 3 stories" in m
+          for s, m in _c16c if s == "FAIL"),
+      "P1-16 (Q2) qa_issue.py FAILs #029 for the story count")
+check(any("novemebr" in m for s, m in _c16c if s == "WARN")
+      and not any("novemebr" in m for s, m in _c16c if s == "FAIL"),
+      "P1-16 (Q2) qa_issue.py WARNs (never FAILs) #029 for novemebr")
+_wf16 = open(".github/workflows/qa-issue.yml", encoding="utf-8").read()
+check("tools/qa_issue.py" in _wf16 and "newsletters/newsletter_*.html" in _wf16
+      and "on:" in _wf16,
+      "P1-16 workflow runs qa_issue.py on changed newsletter files")
+check("git commit" not in _wf16 and "git push" not in _wf16
+      and "--publish" not in _wf16 and "gh " not in _wf16,
+      "P1-16 workflow is report only: no commits, no publishing")
+_cl16 = open("audit/EDITOR_CHECKLIST.md", encoding="utf-8").read()
+check("Write `issues/content_YYYY_MM_DD.json`" in _cl16
+      and "python tools/build_issue.py" in _cl16
+      and "Fix every FAIL" in _cl16,
+      "P1-16 checklist leads with the 5-step content-file workflow")
+check("C1." in _cl16 and "L4." in _cl16 and "Reading-area total 1,100" in _cl16,
+      "P1-16 checklist keeps the manual C1–C12/L1–L4 steps as an appendix "
+      "with the Phase 1b budgets")
+
+banner("Phase 1 / P1-17 — Single builder for hand-finished issues")
+
+# Renderer extensions: fact bullets, Sources line, Region Do this week.
+_art17 = {"title": "T", "link": "https://example.com/a", "source": "Example",
+          "summary": "Body text."}
+_data17 = {"tag": "Funding", "headline": "T headline", "so_what": "Why.",
+           "bullets": ["First paragraph here.", "Second paragraph here."],
+           "do_this_week": "Do the thing.", "sources": []}
+_viral17 = agent.render_viral_block(_art17, _data17)
+check(_viral17.count("<li>") == 2
+      and "First paragraph here." in _viral17
+      and "Second paragraph here." in _viral17,
+      "P1-17 two fact bullets render as two list items (Phase 1b)")
+_data17b = dict(_data17, sources=[
+    {"name": "Reuters", "url": "https://example.com/r"},
+    {"name": "Bloomberg", "url": "https://example.com/b"}])
+_biz17 = agent.render_business_card(_art17, _data17b)
+check('class="sources-line"' in _biz17 and "Sources:" in _biz17
+      and 'href="https://example.com/r"' in _biz17
+      and 'href="https://example.com/b"' in _biz17,
+      "P1-17 a Sources line links every named source")
+check('class="sources-line"' in agent.render_business_card(_art17, _data17)
+      and "Source:" in agent.render_business_card(_art17, _data17)
+      and 'href="https://example.com/a"'
+      in agent.render_business_card(_art17, _data17),
+      "P1-17 a story with no named sources falls back to its article link as the Source line (Phase 1b)")
+check("Reuters" not in agent._strip_source_lines(_biz17),
+      "P1-17 the Sources line is excluded from word counts")
+_me17 = agent.render_middle_east_block(
+    [({"title": "H", "link": "https://example.com/m", "source": "Example",
+       "summary": "S."},
+      {"headline": "H", "so_what": "Why it matters.",
+       "bullets": ["One fact here.", "Two facts here."],
+       "do_this_week": "Do X", "sources": []})], [])
+check('class="card-action"' in _me17 and "Do X" in _me17,
+      "P1-17 a Region item renders its Do this week as .card-action (Phase 1b)")
+check('class="card-action"' not in agent.render_middle_east_block(
+    [({"title": "H", "link": "https://example.com/m", "source": "Example",
+       "summary": "S."},
+      {"headline": "H", "so_what": "Why it matters.",
+       "bullets": ["One fact here.", "Two facts here."],
+       "do_this_week": "", "sources": []})], []),
+      "P1-17 a Region item with no Do this week renders no .card-action (Phase 1b)")
+_eve17 = agent.render_everyday_card(
+    _art17, {"tag": "Product", "headline": "H", "tldr": "",
+             "in_plain_english": "Plain English here.", "why_you_care": "Why.",
+             "what_to_do": "Try it.", "gulf_lens": "", "sources": []})
+check("card-tldr" not in _eve17 and "Plain English here." in _eve17,
+      "P1-17 an everyday card skips an empty tldr line")
+try:
+    _es17 = agent._email_card(
+        "H", [("So what", "W")], link="https://example.com/a", source="Example",
+        sources=[{"name": "Reuters", "url": "https://example.com/r"},
+                 {"name": "Bloomberg", "url": "https://example.com/b"}])
+    check("Sources:" in _es17 and "https://example.com/r" in _es17
+          and "https://example.com/b" in _es17,
+          "P1-17 the email card renders a Sources line")
+except TypeError:
+    check(False, "P1-17 the email card renders a Sources line")
+_email17 = agent.build_email_html(
+    "029", "2026-11-23",
+    me_items=[({"title": "H", "link": "https://example.com/m", "source": "Example",
+                "summary": "S."},
+               {"headline": "H", "so_what": "Why it matters.",
+                "bullets": ["One fact here.", "Two facts here."],
+                "do_this_week": "Do X", "sources": []})])
+check("Do this week" in _email17 and "Do X" in _email17,
+      "P1-17 the email Region card carries the Do this week action (Phase 1b)")
+check("def _share_bar_html" in _insp9.getsource(agent)
+      and "def _email_capture_html" in _insp9.getsource(agent),
+      "P1-17 share bar and email capture are shared helpers, not copied HTML")
+
+# Builder: schema, QA gate, rebuilt #029.
+sys.path.insert(0, _os16.path.join(_os16.path.dirname(_os16.path.abspath(__file__)), "tools"))
+import build_issue as _bi17
+_valid17 = {
+    "issue_number": "030", "date": "2026-11-30",
+    "take": "AI is now infrastructure.",
+    "take_approved": True,
+    "thirty_seconds": {"bullets": [
+        {"text": "Nvidia doubled revenue.", "story_link": "https://example.com/a"},
+        {"text": "Anthropic raised record funds.", "story_link": "https://example.com/b"},
+        {"text": "Washington rewrote chip rules.", "story_link": "https://example.com/c"},
+        {"text": "HUMAIN shipped Arabic voice.", "story_link": "https://example.com/m"},
+        {"text": "Neon brings frontier smarts cheaply.", "story_link": "https://example.com/e"}]},
+    "number_of_week": {"figure": "$119.5B", "context": "raised by Anthropic in total",
+                       "story_link": "https://example.com/b"},
+    "lead": {"tag": "Enterprise", "headline": "Nvidia doubled revenue",
+             "so_what": "Why.", "bullets": ["Nvidia doubled revenue.",
+             "Data Center grew fast."], "do_this_week": "Ask your team.",
+             "link": "https://example.com/a",
+             "source": "Example", "sources": []},
+    "strategic": [
+        {"tag": "Funding", "headline": "Anthropic raised $119.5B",
+         "so_what": "Why.", "bullets": ["Anthropic raised $119.5B in total.",
+         "Shares began trading this week."], "do_this_week": "Check contracts.",
+         "link": "https://example.com/b",
+         "source": "Example", "sources": []},
+        {"tag": "Regulation", "headline": "Washington rewrote chip rules",
+         "so_what": "Why.", "bullets": ["Washington rewrote the rules.",
+         "Licences now apply more widely."], "do_this_week": "Get legal to re-check.",
+         "link": "https://example.com/c",
+         "source": "Example", "sources": []}],
+    "region": [
+        {"tag": "Gulf", "headline": "HUMAIN shipped Arabic voice",
+         "so_what": "Why.", "bullets": ["HUMAIN shipped voice AI.",
+         "It supports Saudi dialects."], "do_this_week": "Test it.",
+         "link": "https://example.com/m",
+         "source": "Example", "sources": []}],
+    "gulf_watch": {"ksa": [{"title": "SDAIA launches Year of AI",
+                            "link": "https://example.com/ksa",
+                            "source": "Example",
+                            "summary": "SDAIA brings AI to Saudi universities."}],
+                   "uae": [{"title": "du launches sovereign AI",
+                            "link": "https://example.com/uae",
+                            "source": "Example",
+                            "summary": "du launched sovereign AI for the UAE."}]},
+    "consumer": [
+        {"tag": "Product", "headline": "Neon brings frontier smarts cheaply",
+         "so_what": "Why.", "bullets": ["Neon is fast and cheap.",
+         "It launched this week."], "do_this_week": "Benchmark it.",
+         "link": "https://example.com/e",
+         "source": "Example", "sources": []}],
+    "tip": {"title": "Use Projects", "what": "Keep a project per client.",
+            "try_this": "Open a project and add a note.",
+            "link_url": "https://notebooklm.google.com", "link_label": "NotebookLM"},
+}
+try:
+    _bi17.validate_content(_valid17)
+    _schema_ok17 = True
+except Exception:
+    _schema_ok17 = False
+check(_schema_ok17, "P1-17 the schema accepts a valid content file")
+_bad17 = dict(_valid17)
+del _bad17["take"]
+try:
+    _bi17.validate_content(_bad17)
+    _schema_bad17 = False
+except Exception:
+    _schema_bad17 = True
+check(_schema_bad17, "P1-17 the schema rejects a content file missing a field")
+_p17 = _os16.path.join(_tmp16, "content_2026_11_30.json")
+open(_p17, "w", encoding="utf-8").write(json.dumps(_valid17))
+_web17 = _os16.path.join(_tmp16, "newsletter_2026_11_30.html")
+_mail17 = _os16.path.join(_tmp16, "newsletter_2026_11_30_email.html")
+try:
+    _bi17.build_issue(_p17, _web17, _mail17, link_status_fn=lambda url: 200)
+    _built17 = _os16.path.exists(_web17) and _os16.path.exists(_mail17)
+except Exception as _e17:
+    print(f"    (build error: {_e17})")
+    _built17 = False
+check(_built17, "P1-17 the builder writes web and email output for valid content")
+if _built17:
+    _ok17, _c17 = _qa16.check_issue(_web17, link_status_fn=lambda url: 200)
+    check(_ok17, "P1-17 the builder output passes qa_issue.py")
+    check(not any("Card elements out of order" in m for s, m in _c17
+                  if s == "FAIL"),
+          "P1-17 the consumer card order check matches the consumer layout")
+
+# Regression tests for bugs P1-17 found in earlier tasks.
+check(any(l == "lead" for l, _ in agent._story_block_texts(
+    agent.render_viral_block(_art17, _data17, anchor="story-0"))),
+      "P1-17 word-count blocks find anchored story cards (P1-4 anchors)")
+check(not any("fonts.googleapis.com" in m for _, m in
+              agent.check_issue_links(
+                  '<link rel="preconnect" href="https://fonts.googleapis.com">'
+                  '<a href="https://example.com/">x</a>',
+                  status_fn=lambda u: 404 if "fonts.g" in u else 200)),
+      "P1-17 the link checker skips <link> tags (font preconnects)")
+_big17 = json.loads(json.dumps(_valid17))
+_big17["lead"]["bullets"] = ["Word. " * 400] * 4
+_p17b = _os16.path.join(_tmp16, "content_big.json")
+open(_p17b, "w", encoding="utf-8").write(json.dumps(_big17))
+_web17b = _os16.path.join(_tmp16, "big.html")
+_raised17 = False
+try:
+    _bi17.build_issue(_p17b, _web17b, _mail17 + ".big",
+                      link_status_fn=lambda url: 200)
+except SystemExit:
+    _raised17 = True
+check(_raised17 and not _os16.path.exists(_web17b),
+      "P1-17 the builder refuses to write on a QA FAIL")
+if (_os16.path.exists("issues/content_2026_11_23.json")
+        and _os16.path.exists("audit/029_rebuilt.html")):
+    _ok17c, _c17c = _qa16.check_issue("audit/029_rebuilt.html",
+                                      link_status_fn=lambda url: 200)
+    check(_ok17c and not any(s == "FAIL" for s, _ in _c17c),
+          "P1-17 the rebuilt #029 passes qa_issue.py")
+
+banner("Phase 1 / Stage 4 — verification-found fix: escaped take placeholder")
+# _check_rendered_layout looked for the RAW placeholder string, but the take
+# is HTML-escaped by render_take_block (R7), so the check failed on every
+# render since P1-11a. The check must accept the escaped form too.
+_web17f = agent.render_take_block(agent.HASAN_TAKE_PLACEHOLDER, "")
+_mail17f = agent.build_email_html("030", "2026-11-30",
+                                  take_text=agent.HASAN_TAKE_PLACEHOLDER)
+_lay17f = agent._check_rendered_layout(_web17f, _mail17f)
+check(any(s == "PASS" and "HASAN'S TAKE" in m and "web" in m
+          for s, m in _lay17f),
+      "Stage 4 the layout check accepts the escaped take placeholder (web)")
+check(any(s == "PASS" and "HASAN'S TAKE" in m and "email" in m
+          for s, m in _lay17f),
+      "Stage 4 the layout check accepts the escaped take placeholder (email)")
+
+
+# ─── Phase 1b — Five-part story format, tighter budgets, mobile fixes ────────
+banner("Phase 1b — Five-part story format, tighter budgets, mobile fixes")
+
+def _try1b(name, *a, **k):
+    """Call a Phase 1b function if it exists yet; None otherwise (so the
+    new tests FAIL cleanly before the fix instead of crashing the suite)."""
+    fn = getattr(agent, name, None)
+    if fn is None:
+        return None
+    try:
+        return fn(*a, **k)
+    except Exception:
+        return None
+
+def _css1b(style, selector):
+    """The CSS rule body for `selector`, or "" when the selector is absent."""
+    parts = style.split(selector)
+    if len(parts) < 2:
+        return ""
+    return parts[1].split("}")[0]
+
+# B: new word budgets (replace the P1-3 budgets and the D5 1,400/1,200 thresholds).
+check(agent.WORD_BUDGETS == {"take": 60, "thirty_seconds_row": 14,
+                             "number_context": 15, "lead": 130,
+                             "strategic": 80, "region": 80, "consumer": 60,
+                             "gulf_watch_line": 20, "tip": 70,
+                             "reading_area_total": 1100,
+                             "reading_area_warn": 950},
+      "Phase 1b WORD_BUDGETS are take 60, 30s row 14, number ctx 15, lead 130, "
+      "strat/region 80, consumer 60, gw 20, tip 70, area 1100/950")
+# A 1,200-word issue FAILs; a 1,000-word issue WARNs (over 950) but does not FAIL.
+_qa_1b, _qc_1b = agent.run_qa_checks(
+    None, {"business": [], "everyday": [], "middle_east": []},
+    {"title": "T"}, [], rendered_html=_words_html(5, 1180, 5))
+check(any(st == "FAIL" and "Reading area has 1200 words; limit 1100" in m
+          for st, m in _qc_1b),
+      "Phase 1b a 1,200-word issue FAILs the 1,100-word reading-area cap")
+_qa_1b2, _qc_1b2 = agent.run_qa_checks(
+    None, {"business": [], "everyday": [], "middle_east": []},
+    {"title": "T"}, [], rendered_html=_words_html(5, 980, 5))
+check(any(st == "WARN" and "Reading area has 1000 words" in m for st, m in _qc_1b2)
+      and not any(st == "FAIL" and "Reading area" in m for st, m in _qc_1b2),
+      "Phase 1b a 1,000-word issue WARNs (over 950) but does not FAIL")
+# A 90-word Strategic story WARNs against its 80-word budget (headline 10 + body 80).
+_fx_1b_strat = ('<div class="hasan-take">' + _w * 5 + '</div>'
+               '<div class="card viral"><div class="card-title">' + _w * 10 + '</div>'
+               '<p class="card-body">' + _w * 10 + '</p></div>'
+               '<div class="card strategic"><div class="card-title">' + _w * 10 + '</div>'
+               '<p class="card-body">' + _w * 80 + '</p></div>'
+               '<div class="tip-block">' + _w * 5 + '</div>')
+_qa_1b3, _qc_1b3 = agent.run_qa_checks(
+    None, {"business": [], "everyday": [], "middle_east": []},
+    {"title": "T"}, [], rendered_html=_fx_1b_strat)
+check(any(st == "WARN" and "Block strategic has 90 words; budget 80" in m
+          for st, m in _qc_1b3),
+      "Phase 1b a 90-word Strategic story WARNs against its 80-word budget")
+
+# B: the five-part format validator.
+_p1b_good = {"headline": "Nvidia doubles revenue",
+             "so_what": "Nvidia lost its founder-CEO and doubled revenue in the same week.",
+             "bullets": ["Q3 revenue was $115.8B, up 103% year over year.",
+                         "Data Center revenue was $107.6B."],
+             "do_this_week": "Ask your team which AI suppliers are still founder-led bets.",
+             "tag": "Infrastructure",
+             "sources": [{"name": "Nvidia", "url": "https://example.com/n"}]}
+_v1b = _try1b("validate_story_format", _p1b_good, _art9, kind="lead")
+check(_v1b is not None and all(st == "PASS" for st, _ in _v1b),
+      "Phase 1b a valid five-part story passes format validation")
+def _fails1b(data, kind="lead", article=None):
+    v = _try1b("validate_story_format", data, article or _art9, kind=kind)
+    return v if v is not None else []
+check(any(st == "FAIL" and "headline" in m.lower() for st, m in _fails1b(
+    dict(_p1b_good, headline="One two three four five six seven eight nine ten eleven"))),
+    "Phase 1b FAIL when the headline is over 10 words")
+check(any(st == "FAIL" and "So what" in m for st, m in _fails1b(
+    dict(_p1b_good, so_what="word " * 31))),
+    "Phase 1b FAIL when So what is over 30 words")
+check(any(st == "FAIL" and "restates" in m for st, m in _fails1b(
+    dict(_p1b_good, so_what="Nvidia doubles revenue again."))),
+    "Phase 1b FAIL when So what repeats the headline's fact")
+check(any(st == "FAIL" and "bullets" in m for st, m in _fails1b(
+    dict(_p1b_good, bullets=["Only one bullet here."]))),
+    "Phase 1b FAIL when a story has fewer than 2 bullets")
+check(any(st == "FAIL" and "bullet" in m.lower() for st, m in _fails1b(
+    dict(_p1b_good, bullets=["word " * 19, "Short bullet."]))),
+    "Phase 1b FAIL when a bullet is over 18 words")
+check(any(st == "FAIL" and "bullets" in m for st, m in _fails1b(
+    dict(_p1b_good, bullets=["One.", "Two.", "Three.", "Four.", "Five."]))),
+    "Phase 1b FAIL when a Lead has more than 4 bullets")
+check(any(st == "FAIL" and "Do this week" in m for st, m in _fails1b(
+    dict(_p1b_good, do_this_week="word " * 16))),
+    "Phase 1b FAIL when Do this week is over 15 words")
+check(any(st == "FAIL" and "figures" in m for st, m in _fails1b(
+    dict(_p1b_good, bullets=["$1B and $2B and 3% and 4%.", "Plain bullet."]))),
+    "Phase 1b FAIL when a story has more than 3 figures")
+check(any(st == "FAIL" and "For Gulf buyers" in m for st, m in _fails1b(
+    dict(_p1b_good, so_what="For Gulf buyers, cheaper models cut costs."))),
+    "Phase 1b FAIL when a sentence starts with 'For Gulf buyers'")
+_art_1b_nosrc = {"title": "T", "link": "", "source": "", "summary": ""}
+check(any(st == "FAIL" and "source" in m.lower() for st, m in _fails1b(
+    dict(_p1b_good, sources=[]), kind="lead", article=_art_1b_nosrc)),
+    "Phase 1b FAIL when a story has no source line")
+# The canonicalizer maps the pipeline's legacy fields onto the five parts.
+_leg_1b = {"headline": "Nvidia cuts chip prices",
+           "why_you_care": "Cheaper chips mean lower costs",
+           "what_happened": "Prices fall this week. Demand stays strong.",
+           "leader_action": "Watch prices", "gulf_lens": "", "tag": "Enterprise"}
+_canon_1b = _try1b("_five_part", _leg_1b, _art9, "business")
+check(_canon_1b is not None
+      and _canon_1b["so_what"] == "Cheaper chips mean lower costs"
+      and _canon_1b["bullets"] == ["Prices fall this week.", "Demand stays strong."]
+      and _canon_1b["do_this_week"] == "Watch prices",
+      "Phase 1b legacy fields map onto So what / bullets / Do this week")
+# A valid Gulf lens folds into So what (one sentence, never starting with
+# "For Gulf buyers"), when the combined line stays within 30 words.
+_canon_1b_lens = _try1b("_five_part", dict(_leg_1b, gulf_lens="For Gulf buyers, cheaper models cut costs"), _art9, "business")
+check(_canon_1b_lens is not None
+      and "for Gulf buyers, cheaper models cut costs" in _canon_1b_lens["so_what"]
+      and not _canon_1b_lens["so_what"].startswith("For Gulf buyers"),
+      "Phase 1b a valid Gulf lens folds into So what mid-sentence")
+
+# B: renderers produce exactly the five parts, in order, with no "Read full story".
+def _order1b(html, markers):
+    """Marker positions in order, or None when a marker is missing."""
+    try:
+        pos = [html.index(m) for m in markers]
+    except ValueError:
+        return None
+    return pos
+_r1b = agent.render_business_card(_art9, dict(_p1b_good, tag="Infrastructure"))
+_i1b = _order1b(_r1b, ("tag-chip", "card-title", "card-sowhat",
+                       "card-bullets", "card-action", "sources-line"))
+check(_i1b is not None and _i1b == sorted(_i1b) and "So what:" in _r1b
+      and "Do this week:" in _r1b and "Source:" in _r1b
+      and "Read full story" not in _r1b,
+      "Phase 1b business card order: chip, headline, So what, bullets, Do this week, Source")
+check("Source:" in _r1b and "Nvidia &rarr;" in _r1b
+      and 'href="https://example.com/n"' in _r1b,
+      "Phase 1b the source line links the publication with an arrow")
+_r1b_lead = agent.render_viral_block(_art9, dict(_p1b_good, tag="Infrastructure"))
+check("card-sowhat" in _r1b_lead and "card-bullets" in _r1b_lead
+      and "Read full story" not in _r1b_lead,
+      "Phase 1b the Lead renders the same five parts")
+_r1b_eve = agent.render_everyday_card(
+    _art9, {"tag": "Product", "headline": "H", "tldr": "Friendly summary here.",
+            "in_plain_english": "Plain English here.", "why_you_care": "Why it matters.",
+            "what_to_do": "Try it.", "gulf_lens": "", "sources": []})
+_i1b_eve = _order1b(_r1b_eve, ("tag-chip", "card-title", "card-sowhat",
+                               "card-bullets", "card-action", "sources-line"))
+check(_i1b_eve is not None and _i1b_eve == sorted(_i1b_eve)
+      and "Read full story" not in _r1b_eve,
+      "Phase 1b the consumer card uses the same five-part order (D9)")
+_r1b_me = agent.render_middle_east_block(
+    [({"title": "H", "link": "https://example.com/m", "source": "Example",
+       "summary": "S."},
+      {"headline": "H", "tldr": "Why it matters for the region.",
+       "what_happened": "First fact here. Second fact here.",
+       "leader_action": "Do X", "sources": []})], [])
+check("card-sowhat" in _r1b_me and "card-bullets" in _r1b_me
+      and "card-action" in _r1b_me and "Read more" not in _r1b_me
+      and "Read full story" not in _r1b_me,
+      "Phase 1b a Region item renders the same five parts, no Read-more link")
+# The email card renders the same five parts, with the source line as the link.
+try:
+    _e1b = agent._email_card(
+        "H", [("So what", "Why it matters."), ("Do this week", "Try it today.")],
+        link="https://example.com/a", source="Example",
+        bullets=["First fact here.", "Second fact here."],
+        sources=[{"name": "Reuters", "url": "https://example.com/r"}])
+except TypeError:
+    _e1b = ""
+check("So what:" in _e1b and "Do this week:" in _e1b and "Source:" in _e1b
+      and "Read full story" not in _e1b and "First fact here." in _e1b,
+      "Phase 1b the email card renders So what, bullets, Do this week, Source")
+
+# B: 30-second rows are 14 words max now; the number context is 15.
+_bad_1b_ts = _copy4.deepcopy(_thirty)
+_bad_1b_ts["bullets"][0]["text"] = "word " * 15
+check(any(st == "FAIL" and "14 words" in m for st, m in
+          agent.validate_thirty_seconds(_bad_1b_ts, _fields4)),
+      "Phase 1b FAIL when a 30-second bullet is over 14 words")
+check("14 words or fewer" in _insp9.getsource(agent.build_thirty_seconds),
+      "Phase 1b the 30-second builder asks for 14-word bullets")
+# Duplication WARN: a figure in more than two story blocks.
+_dup_1b = ('<div class="card viral"><h3 class="card-title">A</h3>'
+           '<p class="card-bullets"><li>$9B deal lands.</li></p></div>'
+           '<div class="card strategic"><h3 class="card-title">B</h3>'
+           '<p class="card-bullets"><li>$9B deal lands.</li></p></div>'
+           '<div class="card strategic"><h3 class="card-title">C</h3>'
+           '<p class="card-bullets"><li>$9B deal lands.</li></p></div>')
+_cfmt_1b = _try1b("check_issue_format", _dup_1b)
+check(_cfmt_1b is not None
+      and any(st == "WARN" and "$9B" in m for st, m in _cfmt_1b),
+      "Phase 1b WARN when a figure appears in more than two story blocks")
+# Number of the week must not be the figure already in the Lead's 30-second row.
+_num_1b = ('<div class="thirty-seconds">'
+           '<a class="ts-row" href="#story-0">Lead story with $7B inside.</a></div>'
+           '<div class="number-card"><p class="number-figure">$7B</p></div>'
+           '<div class="card viral" id="story-0"></div>')
+_cfmt_1b2 = _try1b("check_issue_format", _num_1b)
+check(_cfmt_1b2 is not None
+      and any(st == "WARN" and "$7B" in m for st, m in _cfmt_1b2),
+      "Phase 1b WARN when the Number of the week repeats the Lead 30-second figure")
+
+# A1: JetBrains Mono allow-list — only section numbers, the issue/date line,
+# tag chips and the mono labels may use it.
+_mono_1b = _try1b("mono_allowlist_violations",
+                  agent.HTML_TEMPLATE.split("<style>")[1].split("</style>")[0])
+check(_mono_1b is not None and _mono_1b == [],
+      "Phase 1b V5: the template uses JetBrains Mono only on the allow-list")
+_bad_mono_1b = (".card .source-link { font-family: \"JetBrains Mono\", monospace; } "
+               ".tag-chip { font-family: \"JetBrains Mono\", monospace; }")
+_mono_1b2 = _try1b("mono_allowlist_violations", _bad_mono_1b)
+check(_mono_1b2 is not None and ".card .source-link" in _mono_1b2,
+      "Phase 1b V5: Mono on a source link is a violation")
+check(_mono_1b2 is not None and ".tag-chip" not in _mono_1b2,
+      "Phase 1b V5: Mono on a tag chip is allowed")
+
+# A3: link checker — 10s timeout, 1 retry after 3s, FAIL only if both fail.
+import inspect as _insp1b
+check(_insp1b.signature(agent._link_status).parameters["timeout"].default == 10,
+      "Phase 1b the link checker uses a 10-second timeout")
+_calls_1b = {"n": 0}
+def _flaky_1b(url, timeout=10):
+    _calls_1b["n"] += 1
+    return 0 if _calls_1b["n"] == 1 else 200
+if hasattr(agent, "time") and hasattr(agent, "LINK_CHECK_RETRY_DELAY"):
+    _orig_sleep_1b = agent.time.sleep
+    agent.time.sleep = lambda s: None
+    try:
+        agent.LINK_CHECK_RETRY_DELAY = 0
+        _r_1b = agent.check_issue_links('<a href="https://x.com/a">A</a>',
+                                        status_fn=_flaky_1b)
+        check(_calls_1b["n"] == 2 and not any(st == "FAIL" for st, m in _r_1b),
+              "Phase 1b retry: first attempt fails, second succeeds, no FAIL")
+        _r_1b2 = agent.check_issue_links('<a href="https://x.com/a">A</a>',
+                                         status_fn=lambda url, timeout=10: 0)
+        check(any(st == "FAIL" for st, m in _r_1b2),
+              "Phase 1b double failure: both attempts fail, FAIL")
+    finally:
+        agent.time.sleep = _orig_sleep_1b
+        agent.LINK_CHECK_RETRY_DELAY = 3
+else:
+    check(False, "Phase 1b retry: first attempt fails, second succeeds, no FAIL")
+    check(False, "Phase 1b double failure: both attempts fail, FAIL")
+
+# A2: the dry run makes no live network calls — fixture links are plausible
+# news URLs (no httpbin.org), and link resolution is stubbed in dryrun.py.
+_dry_src_1b = open(os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                "audit", "dryrun.py"), encoding="utf-8").read()
+check("httpbin.org" not in _dry_src_1b,
+      "Phase 1b the dry-run fixture has no httpbin.org links")
+check("_link_status" in _dry_src_1b and "lambda url" in _dry_src_1b,
+      "Phase 1b the dry run stubs link resolution")
+
+# D3: the header meta line parses ISO dates too.
+check(agent._date_short_display("2026-11-23") == "23 NOV 2026",
+      "Phase 1b the meta line shows 23 NOV 2026 for an ISO date")
+check(agent._date_short_display("November 23, 2026") == "23 NOV 2026",
+      "Phase 1b the meta line still shows 23 NOV 2026 for a long date")
+
+# D: design fixes in the web template.
+_style_1b = agent.HTML_TEMPLATE.split("<style>")[1].split("</style>")[0]
+check("radial-gradient" not in _style_1b,
+      "Phase 1b D1: no radial background gradients anywhere")
+_mob_1b = _style_1b.split("@media (max-width: 600px)")[1].split("@media")[0]
+_mob_body_1b = _mob_1b.split("body")[1].split("}")[0]
+check("padding: 0" in _mob_body_1b,
+      "Phase 1b D1: mobile body padding is 0")
+check("border: none" in _mob_1b and "box-shadow: none" in _mob_1b
+      and "border-radius: 0" in _mob_1b,
+      "Phase 1b D1: mobile .wrap has no border, shadow or radius")
+check("margin-left: 20px" in _mob_1b and "margin-right: 20px" in _mob_1b,
+      "Phase 1b D1: mobile take / 30-seconds / number-card side margins are 20px")
+check("background:" not in _css1b(_style_1b, ".card .card-title")
+      and "display: inline-block" not in _css1b(_style_1b, ".card .card-title"),
+      "Phase 1b D4: story headlines are plain text, no background box")
+check("font-size: 20px" in _css1b(_style_1b, ".card.viral .card-title"),
+      "Phase 1b D4: the Lead headline is 20px")
+check("font-size: 17px" in _css1b(_style_1b, ".card .card-title"),
+      "Phase 1b D4: other story headlines are 17px")
+_src_1b = _css1b(_style_1b, ".sources-line")
+check("font-size: 12px" in _src_1b and "color: var(--sg-muted)" in _src_1b,
+      "Phase 1b D5: the source line is 12px, muted")
+_src_a_1b = _css1b(_style_1b, ".sources-line a")
+check("text-decoration: none" in _src_a_1b
+      and "color: var(--sg-accent)" in _src_a_1b,
+      "Phase 1b D5: the source link is accent, no underline")
+check("The AI stories that matter, in five minutes flat." in agent.HTML_TEMPLATE
+      and "Curated for leaders" in agent.HTML_TEMPLATE
+      and "Every Monday" in agent.HTML_TEMPLATE
+      and "Dubai 08:00 GST" in agent.HTML_TEMPLATE,
+      "Phase 1b D8: the footer carries the tagline and the curated line")
+check("--sg-tip-bg" in _style_1b.split("@media (prefers-color-scheme: dark)")[1]
+      and "--sg-tip-rule" in _style_1b.split("@media (prefers-color-scheme: dark)")[1],
+      "Phase 1b D10: the tip block uses dark tokens in dark mode")
+# D2: the byline headshot renders from the repo asset by default.
+check(agent.AUTHOR_PHOTO_URL.startswith("https://")
+      and "hasan-headshot.jpg" in agent.AUTHOR_PHOTO_URL,
+      "Phase 1b D2: the headshot defaults to the repo asset URL")
+_ph_1b = agent._author_context()["author_photo_html"]
+check('alt="Hasan Jad"' in _ph_1b and 'width="32"' in _ph_1b
+      and 'height="32"' in _ph_1b,
+      "Phase 1b D2: the byline headshot is 32px round, alt Hasan Jad")
+# D6: an empty HASAN'S ANGLE renders nothing; D7: subscribe boxes.
+check(agent.HASAN_ANGLE_PLACEHOLDER not in agent.HTML_TEMPLATE,
+      "Phase 1b D6: the web template carries no angle placeholder")
+check(agent.HASAN_ANGLE_PLACEHOLDER not in
+      agent.build_email_html("020", "September 28, 2026",
+                             viral=_v, viral_data=_vd),
+      "Phase 1b D6: the email renders no angle placeholder when empty")
+_cap_1b = agent._email_capture_html()
+check("Get SIGNAL every Monday" in _cap_1b and ">Subscribe<" in _cap_1b
+      and "ec-sub" not in _cap_1b,
+      "Phase 1b D7: subscribe boxes say Get SIGNAL every Monday / Subscribe, no sub-line")
+# D3 meta line: the rebuilt #029 carries the real number, date and reading time.
+if os.path.exists("audit/029_rebuilt.html"):
+    _rb_1b = open("audit/029_rebuilt.html", encoding="utf-8").read()
+    check("ISSUE #029" in _rb_1b and "23 NOV 2026" in _rb_1b
+          and "-MIN READ" in _rb_1b,
+          "Phase 1b D3: the rebuilt #029 meta line is ISSUE #029, 23 NOV 2026, N-MIN READ")
+    check('<p class="hasan-angle">' not in _rb_1b and "HASAN'S ANGLE" not in _rb_1b,
+          "Phase 1b D6: the rebuilt #029 renders no angle block")
+    check("$119.5B" not in _rb_1b and "$93.5B" in _rb_1b,
+          "Phase 1b C: the rebuilt #029 uses $93.5B IPO, never $119.5B")
+
+# C: the #029 demo content uses $93.5B IPO everywhere, placement in a bullet.
+# (The file's "note" field documents the fix and names the old figure, so
+# the everywhere-check scopes to the story fields, not the note.)
+_c29_1b = json.load(open("issues/content_2026_11_23.json", encoding="utf-8"))
+_c29_str_1b = json.dumps(_c29_1b)
+_c29_nonnote_1b = {k: v for k, v in _c29_1b.items() if k != "note"}
+check("$119.5B" not in json.dumps(_c29_nonnote_1b) and "$93.5B" in _c29_str_1b,
+      "Phase 1b C: the #029 demo uses $93.5B IPO everywhere")
+check(_c29_1b["lead"]["tag"] == "Infrastructure",
+      "Phase 1b C: the Nvidia story is tagged Infrastructure")
+check(any("$26.0B" in b for b in _c29_1b["strategic"][0].get("bullets", [])),
+      "Phase 1b C: the private placement (~$26.0B) is in a bullet, not the headline")
+# E: the rebuilt #029 passes qa_issue.py and stays within the new budgets.
+if os.path.exists("audit/029_rebuilt.html"):
+    _ok_1b, _c_1b = _qa16.check_issue("audit/029_rebuilt.html",
+                                      link_status_fn=lambda url: 200)
+    check(_ok_1b and not any(s == "FAIL" for s, _ in _c_1b),
+          "Phase 1b E: the rebuilt #029 passes qa_issue.py")
+    _words_1b = agent.count_reading_words(_rb_1b)
+    check(_words_1b <= 950,
+          f"Phase 1b E: the rebuilt #029 reading area is {_words_1b} words (target <= 950)")
+
+
+banner("Phase 1c — take_approved gate for the weekly rhythm")
+# The take is published only after Hasan approves it in his weekly-rhythm
+# reply. The schema requires take_approved (boolean, never defaulting to
+# true). A content file missing it is rejected by validation; one with it
+# false passes validation but the builder gate refuses to write.
+_c1c = json.loads(json.dumps(_valid17))
+_c1c["take_approved"] = True
+try:
+    _bi17.validate_content(_c1c)
+    _ok1c = True
+except Exception:
+    _ok1c = False
+check(_ok1c, "Phase 1c the schema accepts a content file with take_approved true")
+_c1c_missing = json.loads(json.dumps(_valid17))
+del _c1c_missing["take_approved"]
+try:
+    _bi17.validate_content(_c1c_missing)
+    _bad1c = False
+except Exception:
+    _bad1c = True
+check(_bad1c, "Phase 1c the schema rejects a content file missing take_approved")
+_c1c_false = json.loads(json.dumps(_valid17))
+_c1c_false["take_approved"] = False
+try:
+    _bi17.validate_content(_c1c_false)
+    _ok1c_false = True
+except Exception:
+    _ok1c_false = False
+check(_ok1c_false,
+      "Phase 1c the schema accepts take_approved false (the builder gate refuses it)")
+_p1c = _os16.path.join(_tmp16, "content_take_unapproved.json")
+open(_p1c, "w", encoding="utf-8").write(json.dumps(_c1c_false))
+_web1c = _os16.path.join(_tmp16, "unapproved.html")
+_mail1c = _os16.path.join(_tmp16, "unapproved_email.html")
+_raised1c = False
+try:
+    _bi17.build_issue(_p1c, _web1c, _mail1c, link_status_fn=lambda url: 200)
+except SystemExit:
+    _raised1c = True
+check(_raised1c and not _os16.path.exists(_web1c)
+      and not _os16.path.exists(_mail1c),
+      "Phase 1c the builder refuses to write when take_approved is false")
+_p1c_ok = _os16.path.join(_tmp16, "content_take_approved.json")
+open(_p1c_ok, "w", encoding="utf-8").write(json.dumps(_c1c))
+_web1c_ok = _os16.path.join(_tmp16, "approved.html")
+_mail1c_ok = _os16.path.join(_tmp16, "approved_email.html")
+try:
+    _bi17.build_issue(_p1c_ok, _web1c_ok, _mail1c_ok,
+                      link_status_fn=lambda url: 200)
+    _built1c = _os16.path.exists(_web1c_ok) and _os16.path.exists(_mail1c_ok)
+except Exception as _e1c:
+    print(f"    (build error: {_e1c})")
+    _built1c = False
+check(_built1c, "Phase 1c the builder writes when take_approved is true")
+
+
+banner("Phase 1c part 3 — clearer section headers")
+# New headers replace the "NN //" + title + long hairline: a 28x28 number
+# tab, a title, a purpose line (<=8 words) and a short accent bar. The
+# Gulf section uses the orange accent, sits on a #FFF8F2 band, and its
+# Gulf Watch is a plain list (KSA then UAE) after the region cards.
+import re as _re1c3
+_expected1c3 = [
+    ("01", "The Lead", "The one story to know this week"),
+    ("02", "Strategy", "Moves that change your AI decisions"),
+    ("03", "The Gulf", "What moved in Saudi Arabia and the UAE"),
+    ("04", "Consumer", "What your customers will use next"),
+    ("05", "Tip of the week", "One thing to try this week"),
+]
+try:
+    _headers1c3 = agent.SECTION_HEADERS
+except Exception:
+    _headers1c3 = None
+check(_headers1c3 is not None and list(_headers1c3) == list(_expected1c3),
+      "Phase 1c part 3 SECTION_HEADERS has the five exact names and purpose lines")
+for _num, _title, _purpose in (_headers1c3 or []):
+    _w1c3 = len(str(_purpose).split())
+    check(_w1c3 <= 8,
+          f"Phase 1c part 3 purpose line for {_title} is {_w1c3} words (max 8)")
+# Build a full issue from the fixture content and check the rendered web
+# HTML and email HTML end to end.
+_p1c3 = _os16.path.join(_tmp16, "content_030_part3.json")
+open(_p1c3, "w", encoding="utf-8").write(json.dumps(_valid17))
+_web1c3 = _os16.path.join(_tmp16, "newsletter_030_part3.html")
+_mail1c3 = _os16.path.join(_tmp16, "newsletter_030_part3_email.html")
+try:
+    _bi17.build_issue(_p1c3, _web1c3, _mail1c3,
+                      link_status_fn=lambda url: 200)
+    _built1c3 = _os16.path.exists(_web1c3) and _os16.path.exists(_mail1c3)
+except Exception as _e1c3:
+    print(f"    (build error: {_e1c3})")
+    _built1c3 = False
+check(_built1c3, "Phase 1c part 3 the fixture issue builds (web + email)")
+_html1c3 = open(_web1c3, encoding="utf-8").read() if _built1c3 else ""
+_mail_html1c3 = open(_mail1c3, encoding="utf-8").read() if _built1c3 else ""
+for _num, _title, _purpose in _expected1c3:
+    check(f'<span class="section-tab">{_num}</span>' in _html1c3
+          and f"<h2>{_title}</h2>" in _html1c3
+          and f'<p class="section-purpose">{_purpose}</p>' in _html1c3,
+          f"Phase 1c part 3 web header {_num} {_title} has tab, title and purpose line")
+check('class="index"' not in _html1c3 and 'class="rule"' not in _html1c3,
+      "Phase 1c part 3 the old 'NN //' index and long hairline are gone")
+check('class="section-header section-header-gulf"' in _html1c3,
+      "Phase 1c part 3 the Gulf header carries the orange section-header-gulf class")
+check('class="gulf-band"' in _html1c3,
+      "Phase 1c part 3 the Gulf section sits in a gulf-band wrapper")
+check('class="card region"' in _html1c3 and 'class="me-item"' not in _html1c3
+      and 'class="me-headline"' not in _html1c3 and 'class="me-block"' not in _html1c3,
+      "Phase 1c part 3 region stories are normal .card cards; the grey .me-block is gone")
+check("Also this week in the Gulf" in _html1c3,
+      "Phase 1c part 3 Gulf Watch is titled 'Also this week in the Gulf'")
+_ksa1c3 = _html1c3.find("https://example.com/ksa")
+_uae1c3 = _html1c3.find("https://example.com/uae")
+check(0 < _ksa1c3 < _uae1c3,
+      "Phase 1c part 3 Gulf Watch lists KSA items before UAE items")
+for _link, _label in (("https://example.com/ksa", "KSA"),
+                      ("https://example.com/uae", "UAE")):
+    _m1c3 = _re1c3.search(r'<a class="gulf-item"[^>]*href="' + _re1c3.escape(_link) +
+                          r'"[^>]*>(.*?)</a>', _html1c3, re.S)
+    _ok1c3 = bool(_m1c3 and "gulf-headline" in _m1c3.group(1)
+                   and "gulf-summary" in _m1c3.group(1)
+                   and "gulf-source" in _m1c3.group(1))
+    check(_ok1c3,
+          f"Phase 1c part 3 Gulf Watch {_label} item has headline, summary and source")
+# CSS tokens: the tab, Gulf tab, band and Gulf accent are tokens, and the
+# Gulf tab/bar resolve to #9A3412.
+_style1c3 = agent.HTML_TEMPLATE.split("<style>")[1].split("</style>")[0]
+_root1c3 = _re1c3.search(r":root\s*\{([^}]*)\}", _style1c3).group(1)
+for _tok, _val in [("--sg-tab-bg", "#0B1220"), ("--sg-tab-fg", "#22D3EE"),
+                   ("--sg-gulf-tab-bg", "#9A3412"),
+                   ("--sg-gulf-tab-fg", "#FFFFFF"),
+                   ("--sg-gulf-band", "#FFF8F2"),
+                   ("--sg-gulf-accent", "#9A3412")]:
+    check(f"{_tok}: {_val}" in _root1c3,
+          f"Phase 1c part 3 token {_tok} is {_val}")
+_dark1c3 = _style1c3.split("@media (prefers-color-scheme: dark)")[1]
+for _tok, _val in [("--sg-tab-bg", "#22D3EE"), ("--sg-tab-fg", "#0B1220"),
+                   ("--sg-gulf-tab-bg", "#FDF0E6"),
+                   ("--sg-gulf-tab-fg", "#9A3412"),
+                   ("--sg-gulf-band", "#1A1410")]:
+    check(f"{_tok}: {_val}" in _dark1c3,
+          f"Phase 1c part 3 dark token {_tok} is {_val}")
+check(".section-header-gulf .section-tab" in _style1c3
+      and "var(--sg-gulf-tab-bg)" in _style1c3,
+      "Phase 1c part 3 the Gulf tab uses the orange token")
+check(".section-header-gulf .section-bar" in _style1c3
+      and "var(--sg-gulf-accent)" in _style1c3,
+      "Phase 1c part 3 the Gulf accent bar uses the orange token")
+check(".section-tab" in agent.MONO_ALLOWLIST,
+      "Phase 1c part 3 the number tab is in the JetBrains Mono allow-list")
+_mono1c3 = agent.mono_allowlist_violations(_style1c3)
+check(_mono1c3 == [],
+      f"Phase 1c part 3 no JetBrains Mono outside the allow-list ({_mono1c3})")
+# Dark-mode contrast (4.5:1) for every new text/background pair.
+for _fg, _bg, _label in [
+        ("#22D3EE", "#0B1220", "tab number on tab (light)"),
+        ("#FFFFFF", "#9A3412", "Gulf tab number on Gulf tab (light)"),
+        ("#111827", "#FFF8F2", "Gulf title on band (light)"),
+        ("#4A5468", "#FFF8F2", "Gulf purpose on band (light)"),
+        ("#0B1220", "#22D3EE", "tab number on tab (dark)"),
+        ("#9A3412", "#FDF0E6", "Gulf tab number on Gulf tab (dark)"),
+        ("#E6EAF2", "#1A1410", "Gulf title on band (dark)"),
+        ("#9AA4B8", "#1A1410", "Gulf purpose on band (dark)")]:
+    _r1c3 = contrast_ratio(_fg, _bg)
+    check(_r1c3 >= 4.5,
+          f"Phase 1c part 3 contrast {_label} reaches 4.5:1 ({_r1c3:.2f}:1)")
+# Email headers: table cells, inline styles, Arial, no var()/flex/<style>.
+try:
+    _es1c3 = agent._email_section("01", "The Lead",
+                                  "The one story to know this week")
+    _esg1c3 = agent._email_section("03", "The Gulf",
+                                   "What moved in Saudi Arabia and the UAE",
+                                   gulf=True)
+except Exception:
+    _es1c3 = ""
+    _esg1c3 = ""
+check("28px" in _es1c3 and "background:#0b1220" in _es1c3.replace(" ", "")
+      and ">01<" in _es1c3 and "The Lead" in _es1c3
+      and "The one story to know this week" in _es1c3,
+      "Phase 1c part 3 email header has a 28px tab, title and purpose line")
+check("width:32px" in _es1c3.replace(" ", "") and "#0e7490" in _es1c3,
+      "Phase 1c part 3 email header has a 32px accent bar")
+check("#9a3412" in _esg1c3 and "The Gulf" in _esg1c3,
+      "Phase 1c part 3 email Gulf header uses the orange tab and bar")
+check("var(" not in _mail_html1c3 and "display:flex" not in _mail_html1c3
+      and "<style>" not in _mail_html1c3,
+      "Phase 1c part 3 the email has no var(), flex or <style> block")
+check("The one story to know this week" in _mail_html1c3
+      and "What moved in Saudi Arabia and the UAE" in _mail_html1c3
+      and "Also this week in the Gulf" in _mail_html1c3,
+      "Phase 1c part 3 the built email carries the purpose lines and Gulf list title")
+# V13: the 5th "30 seconds" row bottom at 375x844 must be 820px or less.
+# The header changes sit below the 30-seconds block, so this is a guard:
+# it must keep passing. Measured on the real #029 demo content.
+import os as _os1c3
+sys.path.insert(0, _os1c3.path.join(_os1c3.path.dirname(_os1c3.path.abspath(__file__)), "audit"))
+try:
+    import measure_first_screen as _mfs1c3
+    _demo1c3 = json.loads(open("issues/content_2026_11_23.json",
+                               encoding="utf-8").read())
+    _demo1c3["take_approved"] = True
+    _p1c3d = _os16.path.join(_tmp16, "content_029_part3.json")
+    open(_p1c3d, "w", encoding="utf-8").write(json.dumps(_demo1c3))
+    _web1c3d = _os16.path.join(_tmp16, "newsletter_029_part3.html")
+    _mail1c3d = _os16.path.join(_tmp16, "newsletter_029_part3_email.html")
+    _bi17.build_issue(_p1c3d, _web1c3d, _mail1c3d,
+                      link_status_fn=lambda url: 200)
+    _rows1c3, _fifth1c3 = _mfs1c3.measure(path=_web1c3d)
+    # qa_issue.py must count the Gulf header's compound class
+    # (section-header section-header-gulf) as a section header, so the
+    # one-h2-per-section check still passes on a built issue.
+    _ok1c3h, _c1c3h = _qa16.check_issue(_web1c3d, link_status_fn=lambda url: 200)
+    check(any(s == "PASS" and "One h2 per section" in m for s, m in _c1c3h),
+          "Phase 1c part 3 qa_issue.py counts the Gulf header (compound class) as a section header")
+except BaseException as _e1c3:
+    # SystemExit (the builder refusing to write on a QA FAIL) is a
+    # BaseException, not an Exception — catch it so a failed build fails
+    # this check instead of killing the whole suite.
+    print(f"    (V13 measure error: {_e1c3})")
+    _fifth1c3 = None
+check(_fifth1c3 is not None and _fifth1c3 <= 820,
+      f"Phase 1c part 3 V13 5th 30-seconds row bottom is {_fifth1c3}px at 375x844 (max 820)")
+
+# Phase 1c part 2: the mobile cascade fix. No selector in the mobile
+# @media (max-width: 600px) block may also have a base rule (same
+# selector, outside any media query) that appears AFTER the mobile block
+# in the emitted CSS — same specificity means the later base rule wins
+# and keeps desktop margins on phones (real render: 5th 30-seconds row
+# bottom 854px at 375x844; must be 820 or less). Parse the final
+# rendered CSS from the builder output, not the template source.
+def _css_top_rules_1c2(css):
+    """Yield (selector, body_start, body_end, rule_end) for each top-level
+    rule in `css`. @media blocks are yielded as a single rule (their
+    inner rules are NOT yielded); comments are skipped."""
+    i, n = 0, len(css)
+    while i < n:
+        if css.startswith("/*", i):
+            _end1c2 = css.find("*/", i + 2)
+            i = n if _end1c2 == -1 else _end1c2 + 2
+            continue
+        if css[i].isspace():
+            i += 1
+            continue
+        _brace1c2 = css.find("{", i)
+        if _brace1c2 == -1:
+            break
+        _sel1c2 = css[i:_brace1c2].strip()
+        _depth1c2, _j1c2 = 1, _brace1c2 + 1
+        while _j1c2 < n and _depth1c2:
+            if css[_j1c2] == "{":
+                _depth1c2 += 1
+            elif css[_j1c2] == "}":
+                _depth1c2 -= 1
+            _j1c2 += 1
+        yield (_sel1c2, _brace1c2 + 1, _j1c2 - 1, _j1c2)
+        i = _j1c2
+
+try:
+    _demo1c2 = json.loads(open("issues/content_2026_11_23.json",
+                               encoding="utf-8").read())
+    _demo1c2["take_approved"] = True
+    _p1c2 = _os16.path.join(_tmp16, "content_029_part2.json")
+    open(_p1c2, "w", encoding="utf-8").write(json.dumps(_demo1c2))
+    _web1c2 = _os16.path.join(_tmp16, "newsletter_029_part2.html")
+    _mail1c2 = _os16.path.join(_tmp16, "newsletter_029_part2_email.html")
+    _bi17.build_issue(_p1c2, _web1c2, _mail1c2,
+                      link_status_fn=lambda url: 200)
+    _html1c2 = open(_web1c2, encoding="utf-8").read()
+    _css1c2 = _html1c2.split("<style>")[1].split("</style>")[0]
+    _rules1c2 = list(_css_top_rules_1c2(_css1c2))
+    _mob1c2 = next((r for r in _rules1c2
+                    if r[0].startswith("@media (max-width: 600px)")), None)
+    _dark1c2 = next((r for r in _rules1c2
+                     if r[0].startswith("@media (prefers-color-scheme: dark)")),
+                    None)
+    _mob_end1c2 = _mob1c2[3] if _mob1c2 else None
+    _mob_sel1c2 = set()
+    if _mob1c2 is not None:
+        _inner1c2 = _css1c2[_mob1c2[1]:_mob1c2[2]]
+        for _s1c2, _b1c2, _e1c2, _r1c2 in _css_top_rules_1c2(_inner1c2):
+            for _part1c2 in _s1c2.split(","):
+                _mob_sel1c2.add(_part1c2.strip())
+    _late1c2 = []
+    if _mob_end1c2 is not None:
+        for _s1c2, _b1c2, _e1c2, _r1c2 in _rules1c2:
+            if _r1c2 <= _mob_end1c2 or _s1c2.startswith("@media"):
+                continue
+            for _part1c2 in _s1c2.split(","):
+                if _part1c2.strip() in _mob_sel1c2:
+                    _late1c2.append(_part1c2.strip())
+    _late1c2 = sorted(set(_late1c2))
+except BaseException as _e1c2:
+    print(f"    (Phase 1c part 2 CSS-order error: {_e1c2})")
+    _late1c2 = None
+    _dark1c2 = None
+    _mob_end1c2 = None
+check(_late1c2 is not None and not _late1c2,
+      "Phase 1c part 2 no mobile-block selector has a base rule after the "
+      f"mobile block (late base rules: {_late1c2})")
+check(_dark1c2 is not None and _mob_end1c2 is not None
+      and _dark1c2[3] > _mob_end1c2,
+      "Phase 1c part 2 the dark-mode block comes after the mobile block "
+      "(CSS order base, mobile, dark mode)")
 
 
 # ─── SUMMARY ─────────────────────────────────────────────────────────────────

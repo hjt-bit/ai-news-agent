@@ -1,6 +1,6 @@
 # SIGNAL — Weekly AI Intelligence Briefing
 
-An autonomous agent that fetches the week's AI news from trusted sources, picks the most important stories for two audiences (business leaders and everyday users), and publishes a polished HTML newsletter every Monday.
+An autonomous agent that fetches the week's AI news from trusted sources, picks the most important stories for two audiences (business leaders and everyday users), and generates a review bundle every Sunday evening (17:00 GST) for a Monday 08:00 GST issue. Publishing is manual — the agent never publishes.
 
 Built as a learning project for the **MIT Applied Agentic** course.
 
@@ -11,7 +11,7 @@ Built as a learning project for the **MIT Applied Agentic** course.
 The agent is a four-step pipeline:
 
 1. **Fetcher** — Pulls RSS feeds from MIT Tech Review, OpenAI, AI News, VentureBeat, TechCrunch, The Verge, and Wired.
-2. **Editor** — Asks the LLM to pick 3 stories for business leaders and 3 stories for everyday users from the past 7 days.
+2. **Editor** — Asks the LLM to pick 2 stories for business leaders, 2 stories for everyday users, and 2 regional stories from the past 7 days.
 3. **Writer** — Asks the LLM for a structured JSON summary of each story (headline, TL;DR, four labeled points).
 4. **Publisher** — Renders the JSON into a clean HTML newsletter using a fixed design template.
 
@@ -29,7 +29,7 @@ python3 agent.py
 
 ## Autonomous mode
 
-A GitHub Action (`.github/workflows/weekly-newsletter.yml`) runs the agent every Monday at 08:00 UTC and commits the new HTML into `newsletters/` in this repo.
+A GitHub Action (`.github/workflows/weekly-newsletter.yml`) runs the agent every Sunday at 13:00 UTC (17:00 GST) and prepares a review bundle for the Monday 08:00 GST issue. Scheduled runs do not commit.
 
 ## Configuration
 
@@ -39,15 +39,15 @@ All knobs at the top of `agent.py`:
 |---|---|---|
 | `MODEL` | `gpt-4o-mini` | OpenAI model |
 | `TEMPERATURE` | `0.3` | Predictability vs. creativity |
-| `TOP_BUSINESS` | `3` | Business stories per issue |
-| `TOP_EVERYDAY` | `3` | Consumer stories per issue |
+| `TOP_BUSINESS` | `2` | Business stories per issue |
+| `TOP_EVERYDAY` | `2` | Consumer stories per issue |
 | `LOOKBACK_DAYS` | `7` | News window |
-| `SIGNUP_URL` | `"#"` | Subscribe-button destination |
+| `SIGNUP_URL` | `"https://www.linkedin.com/newsletters/signal-7459465103449468928/"` | Subscribe-button destination |
 | `SOURCES` | dict | RSS feeds |
 
 ## Cost
 
-About $0.01 per weekly run with `gpt-4o-mini`.
+Cost per weekly run is not currently measured. The model is `gpt-4o-mini`.
 
 ## License
 

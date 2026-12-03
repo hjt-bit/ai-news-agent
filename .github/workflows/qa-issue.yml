@@ -1,0 +1,37 @@
+name: QA finished issues
+
+# Phase 1 / P1-16: report-only. Runs tools/qa_issue.py on every newsletter
+# file a push or PR touches. It never commits, publishes, or edits anything.
+on:
+  push:
+    paths:
+      - "newsletters/newsletter_*.html"
+  pull_request:
+    paths:
+      - "newsletters/newsletter_*.html"
+
+jobs:
+  qa-issue:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+      - name: Run qa_issue.py on changed issues
+        run: |
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            base="${{ github.event.pull_request.base.sha }}"
+          else
+            base="${{ github.event.before }}"
+          fi
+          files=$(git diff --name-only "$base" "${{ github.sha }}" -- 'newsletters/newsletter_*.html' || true)
+          if [ -z "$files" ]; then
+            echo "No newsletter files changed."
+            exit 0
+          fi
+          echo "$files" | while read -r f; do python tools/qa_issue.py "$f"; done

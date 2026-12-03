@@ -19,10 +19,11 @@ import os
 import sys
 import json
 import re
+import time
 import urllib.request
 import urllib.error
 import urllib.parse
-from html import escape as _h
+from html import escape as _h, unescape as _html_unescape
 from collections import Counter
 from datetime import datetime, date, timedelta, timezone
 from time import mktime
@@ -80,14 +81,13 @@ EXPORT_THREADS = True
 # newsletter masthead and footer (HTML-escaped).
 AUTHOR_NAME = "Hasan Jad"
 AUTHOR_ROLE = "AI, decoded for MENA leaders"
-AUTHOR_PHOTO_URL = os.environ.get("AUTHOR_PHOTO_URL", "")  # TODO: https://... URL of your headshot (empty = photo hidden, no broken image)
-AUTHOR_TAGLINE = "I build production AI agents with the region's biggest companies."
-SOCIAL_LINKS = {
-    # TODO(Hasan): fill in your real profile URLs (only http(s) values are rendered).
-    "LinkedIn": "TODO: https://www.linkedin.com/in/...",
-    "Instagram": "TODO: https://www.instagram.com/...",
-    "X": "TODO: https://x.com/...",
-}
+AUTHOR_PHOTO_URL = os.environ.get("AUTHOR_PHOTO_URL", "") or \
+    f"{PAGES_BASE_URL}/assets/hasan-headshot.jpg"  # Phase 1b / D2: the repo
+# headshot asset is the default; the env var still overrides it.
+AUTHOR_TAGLINE = "I help the region's biggest brands put AI to work."  # D2
+# Phase 1 / P1-8: SOCIAL_LINKS entries whose value starts with TODO are
+# removed (only http(s) values are rendered). Add real profile URLs here.
+SOCIAL_LINKS = {}
 
 # ── v11: review-gated integrations ────────────────────────────────────────────
 # Follow the existing secrets pattern: GitHub Secrets -> env vars in CI, never
@@ -345,6 +345,7 @@ TIP_URL_ALLOWLIST_DOMAINS = (
     "learnprompting.org", "deeplearning.ai", "github.com", "elevenlabs.io",
     "suno.com", "perplexity.ai", "gemini.google.com", "claude.ai",
     "huggingface.co", "platform.openai.com", "signalweekly.beehiiv.com",
+    "blog.google", "androidauthority.com",
 )
 TIP_URL_FALLBACK = "https://hjt-bit.github.io/ai-news-agent"
 
@@ -596,8 +597,73 @@ GULF_UAE_KEYWORDS = (
     "united arab emirates", "uae", "emirati", "dubai", "abu dhabi", "sharjah",
     "ajman", "mgx", "g42", "mubadala", "mbzuai", "hub71", "adnoc",
 )
-# v12.14 rule 4: bigger Middle East section — up to 3 one-liners per country.
-GULF_WATCH_PER_COUNTRY = 3
+# Phase 1 / P1-2 (Hasan's decision): Gulf Watch — at most 2 one-liners per country.
+GULF_WATCH_PER_COUNTRY = 2
+
+# Phase 1 / P1-2: story limits, enforced on the rendered HTML (and on the
+# picks when no rendered HTML is available). Lead 1, Strategic 2, Region 2,
+# Consumer 2, Gulf Watch at most 2 per country.
+STORY_LIMITS = {"Lead": 1, "Strategic": 2, "Region": 2, "Consumer": 2,
+                "Gulf Watch KSA": 2, "Gulf Watch UAE": 2}
+
+# Phase 1c part 3: clearer section headers — (number, title, purpose line).
+# The purpose line is 8 words or fewer and sits under the title, above a
+# short accent bar. The Gulf section (03) uses the orange accent.
+SECTION_HEADERS = (
+    ("01", "The Lead", "The one story to know this week"),
+    ("02", "Strategy", "Moves that change your AI decisions"),
+    ("03", "The Gulf", "What moved in Saudi Arabia and the UAE"),
+    ("04", "Consumer", "What your customers will use next"),
+    ("05", "Tip of the week", "One thing to try this week"),
+)
+
+# Phase 1b: five-part story format limits (Hasan's decision, Nov 28 2026).
+# Every story: tag chip + headline, "So what", 2-3 fact bullets, "Do this
+# week", one source line. The Lead may have up to 4 bullets. A Gulf angle
+# goes inside "So what" only when specific; at most 3 stories per issue
+# carry one; never start a sentence with "For Gulf buyers".
+FORMAT_HEADLINE_MAX = 10
+FORMAT_SO_WHAT_MAX = 30
+FORMAT_BULLET_MAX = 18
+FORMAT_BULLETS_MIN = 2
+FORMAT_BULLETS_MAX = 3
+FORMAT_LEAD_BULLETS_MAX = 4
+FORMAT_ACTION_MAX = 15
+FORMAT_MAX_GULF_ANGLES = 3
+
+# Phase 1b: word budgets (Hasan's decision, Nov 28 2026 — replaces the P1-3
+# budgets and the D5 1,400/1,200 thresholds). A block's word count covers
+# headline, So what, bullets and Do this week; it EXCLUDES the source line.
+# Reading area over 1,100 words FAILs; over 950 WARNs.
+WORD_BUDGETS = {"take": 60, "thirty_seconds_row": 14, "number_context": 15,
+                "lead": 130, "strategic": 80, "region": 80, "consumer": 60,
+                "gulf_watch_line": 20, "tip": 70,
+                "reading_area_total": 1100, "reading_area_warn": 950}
+
+# Phase 1 / P1-6: style sheet and language lint.
+STYLE_CASING = {"NVIDIA": "Nvidia", "Open AI": "OpenAI", "Humain": "HUMAIN",
+                "Sdaia": "SDAIA", "Mbzuai": "MBZUAI"}
+STYLE_JARGON = ["Country Group D:5", "interim final rule", "GAAP",
+                "inference", "frontier model"]
+STYLE_PERSONAL_TERMS = ["affair", "infidelity", "unfaithful", "mistress",
+                        "relationship with"]
+MAX_FIGURES_PER_STORY = 3
+MAX_SAME_ACTION_VERB = 2
+
+# Phase 1 / P1-7: link domain and typo checks (Hasan's Q7 rules).
+OFFICIAL_DOMAINS = {"thefederalregister.org": "federalregister.gov"}
+URL_TYPO_WORDS = {"novemebr": "november", "janurary": "january",
+                  "febuary": "february", "goverment": "government"}
+
+# Phase 1 / P1-9: Gulf organisations a Gulf lens may name (only when the
+# story's source text names them).
+GULF_ENTITIES = ["HUMAIN", "SDAIA", "PIF", "G42", "DEWA", "MGX", "NEOM",
+                 "MBZUAI", "Aramco", "stc", "du", "e&", "ADNOC", "TDRA"]
+
+# Phase 1 / P1-11: topic tags (D10) and reading speed (D12: words / 230).
+TOPIC_TAGS = ["Funding", "Regulation", "Infrastructure", "Product",
+              "Enterprise", "Gulf", "Research"]
+READING_WPM = 230
 
 # =========================================================
 # v12.14 EDITORIAL RULES — Hasan's standing rules, code-enforced
@@ -673,6 +739,31 @@ def classify_gulf_country(article):
         return None
     return "KSA" if ksa >= uae else "UAE"
 
+def gulf_watch_summary(article):
+    """Phase 1 / P1-5: a Gulf Watch item's one-line summary, 25 words or fewer,
+    written from its title and source snippet only. The first sentence of the
+    source snippet is the summary; anything longer, or an empty snippet, has
+    no valid summary and the item is dropped. Returns the summary or None."""
+    snippet = (article or {}).get("summary") or ""
+    first = re.split(r"[.!?](?:\s|$)", snippet.strip(), maxsplit=1)[0].strip()
+    if not first:
+        return None
+    if _count_words(first) > WORD_BUDGETS["gulf_watch_line"]:
+        return None
+    return first
+
+
+def gulf_watch_items(gulf_watch):
+    """Phase 1 / P1-5: [(article, summary)] for the Gulf Watch items that
+    have a valid summary. Items without one are dropped — never shown bare."""
+    out = []
+    for art in gulf_watch or []:
+        summary = gulf_watch_summary(art)
+        if summary is not None:
+            out.append((art, summary))
+    return out
+
+
 def _select_gulf_watch(me_candidates, used_links):
     """v12.8: pick Gulf Watch one-liners from the wider regional pool.
 
@@ -687,6 +778,8 @@ def _select_gulf_watch(me_candidates, used_links):
         country = classify_gulf_country(art)
         if country is None:
             continue
+        if gulf_watch_summary(art) is None:
+            continue  # Phase 1 / P1-5: no valid summary — never picked bare
         art["_gulf_country"] = country
         picked.append(art)
         used_links.add(art["link"])
@@ -720,6 +813,9 @@ PREVIOUS_LEADS = [
     "anthropic fable",   # #006 + #007 lead — do not lead on Fable again
     "fable",
     "mythos",
+    "nvidia",            # #028 + #029 lead — do not lead on Nvidia again (Phase 1 / P1-1)
+    "jensen",            # #028 + #029 lead — Jensen Huang
+    "huang",             # #028 + #029 lead — Jensen Huang
 ]
 
 # =========================================================
@@ -2066,6 +2162,12 @@ def detect_viral_story(articles, force_lead=None):
             threshold = 1 if n_kw == 1 else max(2, (n_kw + 1) // 2)
             if best_score >= threshold:
                 print(f"  → Forced viral lead: {candidates[0]['title'][:80]}")
+                # Phase 1 / P1-1: --force-lead may pick an excluded subject;
+                # allow it, but flag the framing WARN for the review bundle.
+                if _is_stale_lead(candidates[0]):
+                    RUN_FLAGS["forced_overrides"].append(
+                        "Repeat lead: frame as what changed since last week, 150 words max")
+                    print("  ⚠ Repeat lead (forced): frame as what changed since last week, 150 words max")
                 return candidates[0], list(forced_keywords)
             else:
                 print(f"  ✗ No strong match for '{force_lead}' (best={best_score}, need={threshold})")
@@ -2108,18 +2210,87 @@ def detect_viral_story(articles, force_lead=None):
     return None, []
 
 
+def _issue_number_from_datestr(datestr):
+    """Mirror build_index._issue_number_from_date: issue #001 = week of 2026-05-10."""
+    try:
+        issue_001 = datetime(2026, 5, 10).date()
+        d = datetime.strptime(datestr, "%Y_%m_%d").date()
+        return max(1, ((d - issue_001).days + 3) // 7 + 1)
+    except ValueError:
+        return None
+
+
+def _lead_headline_from_html(raw):
+    """Lead headline of a stored issue: the viral card title, else the first card title."""
+    m = re.search(r'<div class="card viral"(?:\s[^>]*)?>\s*<(?:div|h3) class="card-title">(.*?)</(?:div|h3)>', raw, re.S)
+    if not m:
+        m = re.search(r'<(?:div|h3) class="card-title">(.*?)</(?:div|h3)>', raw, re.S)
+    if not m:
+        return None
+    return _html_unescape(re.sub(r"<[^>]+>", "", m.group(1))).strip() or None
+
+
+_RECENT_LEAD_SUBJECTS_CACHE = {}
+
+
+def recent_lead_subjects(n=4, newsletters_dir=None):
+    """Primary entities of the Lead headline of the newest `n` real issues.
+
+    D3 decides which files are real: for each issue number the latest-dated
+    file is the real issue; duplicates are ignored. Returns a set of
+    lowercase strings (the same vocabulary as _primary_entities).
+    """
+    import glob
+    if newsletters_dir is None:
+        newsletters_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                       "newsletters")
+    cache_key = (str(newsletters_dir), n)
+    if cache_key in _RECENT_LEAD_SUBJECTS_CACHE:
+        return set(_RECENT_LEAD_SUBJECTS_CACHE[cache_key])
+    files = sorted(glob.glob(os.path.join(newsletters_dir, "newsletter_*.html")),
+                   reverse=True)
+    by_number = {}
+    for path in files:
+        m = re.search(r"newsletter_(\d{4}_\d{2}_\d{2})\.html$", path)
+        if not m:
+            continue
+        datestr = m.group(1)
+        try:
+            raw = open(path, encoding="utf-8", errors="replace").read()
+        except OSError:
+            continue
+        num_m = re.search(r'<meta name="signal:issue" content="(\d+)"', raw)
+        num = int(num_m.group(1)) if num_m else _issue_number_from_datestr(datestr)
+        if num is None:
+            continue
+        # Files are newest-first: the first file seen per number is the real issue (D3).
+        if num not in by_number:
+            by_number[num] = raw
+    subjects = set()
+    for num in sorted(by_number, reverse=True)[:n]:
+        headline = _lead_headline_from_html(by_number[num])
+        if headline:
+            subjects |= _primary_entities({"title": headline, "summary": ""})
+    _RECENT_LEAD_SUBJECTS_CACHE[cache_key] = subjects
+    return set(subjects)
+
+
 def _is_stale_lead(article):
     """True if the article's subject overlaps a recent issue's Viral Lead.
 
     Compares the article's primary entities against PREVIOUS_LEADS keywords so the
     newsletter never leads two consecutive weeks on the same company/product.
     """
-    if not PREVIOUS_LEADS:
-        return False
     entities = _primary_entities(article)
     text = f"{article.get('title', '')} {article.get('summary', '')}".lower()
-    for prev in PREVIOUS_LEADS:
-        prev = prev.strip().lower()
+    # Phase 1 / P1-1: PREVIOUS_LEADS plus the Lead subjects of the newest
+    # real issues (D3). Only "strong" entities (len > 3) count, so generic
+    # capitalised words in a headline cannot stale a fresh story.
+    excluded = {p.strip().lower() for p in PREVIOUS_LEADS if p.strip()}
+    excluded |= {e for e in recent_lead_subjects() if len(e) > 3}
+    if not excluded:
+        return False
+    for prev in excluded:
         if not prev:
             continue
         # Match if any previous-lead keyword appears as a primary entity, or as a
@@ -2528,7 +2699,7 @@ def _check_gulf_watch(picks):
     """v12.14 QA (rule 4): Gulf Watch needs >=1 KSA AND >=1 UAE item from
     different outlets — never duplicating the main regional list. Honest-empty
     is allowed but raises a WARN so the editor confirms nothing qualified."""
-    gw = picks.get("gulf_watch", []) or []
+    gw = [a for a, _ in gulf_watch_items(picks.get("gulf_watch", []) or [])]
     if not gw:
         return ("WARN", "Gulf Watch empty — honest-empty note renders (confirm no KSA/UAE stories qualified)")
     me_links = {a.get("link") for a in picks.get("middle_east", [])}
@@ -2551,8 +2722,290 @@ def _check_gulf_watch(picks):
     return ("PASS", f"Gulf Watch OK ({len(ksa)} KSA + {len(uae)} UAE, {len(outlets)} outlets, no dupes)")
 
 
+def _count_words(text):
+    """Words in a text/HTML fragment: tokens with at least one alphanumeric char."""
+    s = re.sub(r"<[^>]+>", " ", text or "")
+    s = _html_unescape(s)
+    return len([t for t in s.split() if re.search(r"[A-Za-z0-9]", t)])
+
+
+def _strip_source_lines(html):
+    """Remove the lines a word budget EXCLUDES: 'Read full story' links,
+    tip links and Gulf Watch source attributions."""
+    html = re.sub(r'<a class="source-link"[^>]*>.*?</a>', " ", html, flags=re.S)
+    html = re.sub(r'<a class="me-link"[^>]*>.*?</a>', " ", html, flags=re.S)
+    html = re.sub(r'<a class="tip-link"[^>]*>.*?</a>', " ", html, flags=re.S)
+    html = re.sub(r'<span class="gulf-source">.*?</span>', " ", html, flags=re.S)
+    html = re.sub(r'<p class="sources-line">.*?</p>', " ", html, flags=re.S)
+    return html
+
+
+def _balanced_div_end(raw, start):
+    """Index just past the </div> matching the <div ...> at start."""
+    depth = 0
+    i = start
+    while i < len(raw):
+        m = re.search(r"<div\b[^>]*>|</div>", raw[i:])
+        if not m:
+            return len(raw)
+        tag = m.group(0)
+        if tag.startswith("</"):
+            depth -= 1
+            if depth == 0:
+                return i + m.end()
+        else:
+            depth += 1
+        i += m.end()
+    return len(raw)
+
+
+def _take_start(html):
+    """Start of the Take block: new id="take" block, else the legacy hasan-take div."""
+    m = re.search(r'<div[^>]*\bid="take"', html)
+    if m:
+        return m.start()
+    m = re.search(r'<div class="hasan-take">', html)
+    return m.start() if m else -1
+
+
+def count_reading_words(html):
+    """Phase 1 / P1-3: words in the reading area — from Hasan's take to the
+    end of the Tip of the Week. Excludes masthead, bio, subscribe blocks,
+    share buttons and footer, and the 'Read full story' lines."""
+    start = _take_start(html)
+    if start == -1:
+        return 0
+    tip_m = re.search(r'<div class="tip-block">', html)
+    if not tip_m:
+        return 0
+    tip_end = _balanced_div_end(html, tip_m.start())
+    return _count_words(_strip_source_lines(html[start:tip_end]))
+
+
+def _story_block_texts(html):
+    """(label, block-html) for every story block in rendered HTML.
+    Shared by the word budgets (P1-3) and the style lint (P1-6)."""
+    blocks = []
+    ts = _take_start(html)
+    if ts != -1:
+        blocks.append(("take", html[ts:_balanced_div_end(html, ts)]))
+    # Phase 1 / P1-17: cards carry an id anchor (story-N, added in P1-4), so
+    # the opening tag may have attributes after the class.
+    for label, pat in (("lead", r'<div class="card viral"(?:\s[^>]*)?>'),
+                       ("strategic", r'<div class="card strategic"(?:\s[^>]*)?>'),
+                       ("consumer", r'<div class="card consumer"(?:\s[^>]*)?>')):
+        for m in re.finditer(pat, html):
+            end = _balanced_div_end(html, m.start())
+            blocks.append((label, html[m.start():end]))
+    for m in re.finditer(r'<div class="card region"(?:\s[^>]*)?>', html):
+        end = _balanced_div_end(html, m.start())
+        blocks.append(("region", html[m.start():end]))
+    for m in re.finditer(r'<a class="gulf-item"[^>]*>.*?</a>', html, re.S):
+        blocks.append(("gulf_watch_line", m.group(0)))
+    tm = re.search(r'<div class="tip-block">', html)
+    if tm:
+        blocks.append(("tip", html[tm.start():_balanced_div_end(html, tm.start())]))
+    return blocks
+
+
+def _block_word_counts(html):
+    """Phase 1 / P1-3: (label, words) for every story block in rendered HTML."""
+    return [(label, _count_words(_strip_source_lines(text)))
+            for label, text in _story_block_texts(html)]
+
+
+def _block_words_for_pair(data, audience):
+    """Words in one analysis dict, over the fields the budget covers.
+    Phase 1b: counts the canonical five-part fields (headline + So what +
+    bullets + Do this week) via _five_part, so the budget counts what the
+    reader actually sees."""
+    five = _five_part(data, None, audience)
+    return _count_words(" ".join([five["headline"], five["so_what"]]
+                                 + list(five["bullets"])
+                                 + [five["do_this_week"]]))
+
+
+def _block_word_counts_from_pairs(viral_article, picks, tip, analysis_pairs,
+                                  take_text=""):
+    """Phase 1 / P1-3: (label, words) per block, computed from analysis dicts
+    (used when no rendered HTML is available)."""
+    blocks = []
+    if take_text:
+        blocks.append(("take", _count_words(take_text)))
+    data_by_link = {a.get("link"): d for a, d in (analysis_pairs or []) if a}
+    if viral_article:
+        d = data_by_link.get(viral_article.get("link"))
+        if isinstance(d, dict):
+            blocks.append(("lead", _block_words_for_pair(d, "viral")))
+    for a in picks.get("business", []):
+        d = data_by_link.get(a.get("link"))
+        if isinstance(d, dict):
+            blocks.append(("strategic", _block_words_for_pair(d, "business")))
+    for a in picks.get("middle_east", []):
+        d = data_by_link.get(a.get("link"))
+        if isinstance(d, dict):
+            blocks.append(("region", _block_words_for_pair(d, "middle_east")))
+    for a in picks.get("everyday", []):
+        d = data_by_link.get(a.get("link"))
+        if isinstance(d, dict):
+            blocks.append(("consumer", _block_words_for_pair(d, "everyday")))
+    for a in picks.get("gulf_watch", []) or []:
+        blocks.append(("gulf_watch_line",
+                       _count_words(f"{a.get('title', '')} {a.get('summary', '')}")))
+    if isinstance(tip, dict) and tip:
+        blocks.append(("tip", _count_words(" ".join(str(tip.get(f) or "") for f in
+                                                    ("title", "what", "try_this")))))
+    return blocks
+
+
+def _visible_text(html):
+    """Visible text of an HTML page (tags stripped, entities unescaped)."""
+    return _html_unescape(re.sub(r"<[^>]+>", " ", html or ""))
+
+
+def _unquoted_text_segments(html):
+    """Visible-text segments split into (text, inside_double_quotes).
+    Tags are skipped entirely, so URLs and href values are never touched."""
+    for part in re.split(r"(<[^>]+>)", html or ""):
+        if not part or part.startswith("<"):
+            continue
+        for m in re.finditer(r'"[^"]*"|[^"]+', part):
+            seg = m.group(0)
+            yield seg, seg.startswith('"')
+
+
+def _fix_casing(html):
+    """Phase 1 / P1-6: apply STYLE_CASING to rendered text nodes only.
+    Never changes text inside tags (URLs, href values) or inside quotation
+    marks — a direct quote is never altered."""
+    out = []
+    for part in re.split(r"(<[^>]+>)", html or ""):
+        if not part or part.startswith("<"):
+            out.append(part)
+            continue
+        fixed = []
+        for m in re.finditer(r'"[^"]*"|[^"]+', part):
+            seg = m.group(0)
+            if seg.startswith('"'):
+                fixed.append(seg)
+                continue
+            for wrong, right in STYLE_CASING.items():
+                seg = re.sub(r"\b" + re.escape(wrong) + r"\b", right, seg)
+            fixed.append(seg)
+        out.append("".join(fixed))
+    return "".join(out)
+
+
+def _figure_tokens(text):
+    """Figure tokens in visible text: tokens containing $, %, or a number
+    followed by B, M, bn, GW or MW. Dates and years do not count."""
+    out = []
+    for tok in (text or "").split():
+        clean = tok.strip(",.;:()[]")
+        if re.fullmatch(r"(19|20)\d\d", clean):
+            continue
+        if "$" in tok or "%" in tok:
+            out.append(clean)
+        elif re.search(r"\d+(?:\.\d+)?\s*(?:B|M|bn|GW|MW)\b", tok):
+            out.append(clean)
+    return out
+
+
+def _count_figures(text):
+    """Figure tokens in visible text: tokens containing $, %, or a number
+    followed by B, M, bn, GW or MW. Dates and years do not count."""
+    return len(_figure_tokens(text))
+
+
+def lint_issue(html):
+    """Phase 1 / P1-6: style sheet + language lint on rendered HTML.
+    Returns a list of WARN strings: casing fixes (applied by _fix_casing),
+    unexplained jargon, stories over the figure cap, personal-life terms
+    (whole word only, WARN only — never block or delete), and repeated
+    Leader-action verbs."""
+    warns = []
+    # Casing: wrong forms in unquoted text nodes only.
+    for wrong, right in STYLE_CASING.items():
+        pat = re.compile(r"\b" + re.escape(wrong) + r"\b")
+        for seg, quoted in _unquoted_text_segments(html):
+            if not quoted and pat.search(seg):
+                warns.append(f"Style casing: '{wrong}' should be '{right}'")
+                break
+    # Jargon: a listed term with no explanation (parenthesis or dash clause)
+    # in the same sentence.
+    text = _visible_text(html)
+    sentences = re.split(r"(?<=[.!?])\s+", text)
+    for term in STYLE_JARGON:
+        for sent in sentences:
+            low = sent.lower()
+            idx = low.find(term.lower())
+            if idx == -1:
+                continue
+            after = sent[idx + len(term):]
+            if "(" in after or "\u2014" in after or " - " in after:
+                break
+            warns.append(f"Style jargon: '{term}' used without an explanation")
+            break
+    # Figures: more than MAX_FIGURES_PER_STORY in one story block.
+    for label, block in _story_block_texts(html):
+        n = _count_figures(_visible_text(block))
+        if n > MAX_FIGURES_PER_STORY:
+            head = _visible_text(block).strip().split("\n")[0][:45]
+            warns.append(f"Story '{head}' has {n} figures "
+                         f"(max {MAX_FIGURES_PER_STORY})")
+    # Personal terms: whole word, case-insensitive; WARN with the sentence.
+    for term in STYLE_PERSONAL_TERMS:
+        pat = re.compile(r"\b" + re.escape(term) + r"\b", re.I)
+        for sent in sentences:
+            if pat.search(sent):
+                warns.append(f"Style personal term: '{term}' in "
+                             f"\"{sent.strip()[:120]}\"")
+                break
+    # Action verbs: more than MAX_SAME_ACTION_VERB Leader actions starting
+    # with the same first word.
+    verbs = []
+    for m in re.finditer(r'class="card-action"[^>]*>(.*?)</p>', html or "", re.S):
+        action = _visible_text(m.group(1))
+        if ":" in action:
+            action = action.split(":", 1)[1]
+        words = action.strip().split()
+        if words:
+            verbs.append(words[0].lower().strip(",.;:"))
+    from collections import Counter as _Counter
+    for verb, count in _Counter(verbs).items():
+        if count > MAX_SAME_ACTION_VERB:
+            warns.append(f"Leader actions: {count} start with '{verb}' "
+                         f"(max {MAX_SAME_ACTION_VERB})")
+    return warns
+
+
+def _count_rendered_stories(html):
+    """Phase 1 / P1-2: count stories in rendered HTML by their card classes.
+
+    Returns {"Lead": n, "Strategic": n, "Region": n, "Consumer": n,
+    "Gulf Watch KSA": n, "Gulf Watch UAE": n}. Gulf Watch items are counted
+    per country from the column header that precedes each item.
+    """
+    counts = {"Lead": len(re.findall(r'class="card viral"', html)),
+              "Strategic": len(re.findall(r'class="card strategic"', html)),
+              "Region": len(re.findall(r'class="card region"', html)),
+              "Consumer": len(re.findall(r'class="card consumer"', html)),
+              "Gulf Watch KSA": 0, "Gulf Watch UAE": 0}
+    current = None
+    for m in re.finditer(r'<p class="gulf-country">([^<]*)</p>|<a class="gulf-item"', html):
+        if m.group(1) is not None:
+            header = m.group(1)
+            current = ("KSA" if "Saudi" in header else
+                       "UAE" if "UAE" in header else None)
+        elif current in ("KSA", "UAE"):
+            counts["Gulf Watch " + current] += 1
+    return counts
+
+
 def run_qa_checks(viral_article, picks, tip, podcast_report, cull_report=None,
-                  analysis_pairs=None, publish=False):
+                  analysis_pairs=None, publish=False, rendered_html=None,
+                  take_text="", thirty_seconds=None, thirty_fields=None,
+                  thirty_omitted=False, check_links=False, link_status_fn=None):
     """
     Automated pre-publish QA. Validates the assembled issue against a checklist
     and writes qa_report.md. Returns (passed, checks) where `checks` is a list of
@@ -2618,6 +3071,110 @@ def run_qa_checks(viral_article, picks, tip, podcast_report, cull_report=None,
     checks.append(_section_status("Consumer Signals", eve, "everyday", TOP_EVERYDAY,
                                  "Consumer Signals is empty"))
 
+    # 2b) Phase 1 / P1-2: over-limit FAILs. Counted from the rendered HTML
+    # when available (card classes), otherwise from the picks. Same limits,
+    # same message either way.
+    if rendered_html is not None:
+        _rendered_counts = _count_rendered_stories(rendered_html)
+    else:
+        _gw = picks.get("gulf_watch", []) or []
+        _rendered_counts = {
+            "Lead": 1 if viral_article else 0,
+            "Strategic": len(biz), "Region": len(me), "Consumer": len(eve),
+            "Gulf Watch KSA": sum(1 for a in _gw if a.get("_gulf_country") == "KSA"),
+            "Gulf Watch UAE": sum(1 for a in _gw if a.get("_gulf_country") == "UAE"),
+        }
+    for _name, _limit in STORY_LIMITS.items():
+        _n = _rendered_counts.get(_name, 0)
+        if _n > _limit:
+            checks.append(("FAIL", f"Section {_name} has {_n} stories; limit {_limit}"))
+
+    # 2c) Phase 1 / P1-3: word budgets (Hasan D5). From the rendered HTML when
+    # it carries a Take block, otherwise from the analysis pairs.
+    _word_blocks = None
+    _word_total = None
+    if rendered_html is not None and ('id="take"' in rendered_html
+                                      or 'class="hasan-take"' in rendered_html):
+        _word_total = count_reading_words(rendered_html)
+        _word_blocks = _block_word_counts(rendered_html)
+    elif analysis_pairs:
+        _word_blocks = _block_word_counts_from_pairs(
+            viral_article, picks, tip, analysis_pairs, take_text=take_text)
+        _word_total = sum(w for _, w in _word_blocks)
+    if _word_total is not None:
+        if _word_total > WORD_BUDGETS["reading_area_total"]:
+            checks.append(("FAIL", f"Reading area has {_word_total} words; "
+                           f"limit {WORD_BUDGETS['reading_area_total']}"))
+        elif _word_total > WORD_BUDGETS["reading_area_warn"]:
+            checks.append(("WARN", f"Reading area has {_word_total} words; over the "
+                           f"{WORD_BUDGETS['reading_area_warn']}-word warn threshold"))
+        else:
+            checks.append(("PASS", f"Reading area has {_word_total} words "
+                           f"(limit {WORD_BUDGETS['reading_area_total']})"))
+        for _label, _n in _word_blocks:
+            _budget = WORD_BUDGETS.get(_label)
+            if _budget and _n > _budget:
+                checks.append(("WARN", f"Block {_label} has {_n} words; budget {_budget}"))
+
+    # 2d) Phase 1 / P1-4: 30-second summary + number of the week.
+    if thirty_omitted:
+        checks.append(("WARN", "30-second summary / Number of the week omitted "
+                       "(LLM call failed)"))
+    elif thirty_seconds is not None:
+        checks += validate_thirty_seconds(thirty_seconds, thirty_fields or {})
+
+    # 2e) Phase 1 / P1-7: link domain and typo checks on the rendered HTML.
+    if check_links and rendered_html is not None:
+        checks += check_issue_links(rendered_html, status_fn=link_status_fn)
+
+    # 2f) Phase 1b: the five-part story format (WARN in the pipeline — the
+    # finished-issue gate tools/qa_issue.py FAILs on violations).
+    if analysis_pairs:
+        _me_links = {a.get("link") for a in me}
+        _eve_links = {a.get("link") for a in eve}
+        _viral_link = viral_article.get("link") if viral_article else None
+        _gulf_angles = 0
+        _fig_counts = Counter()
+        for art, data in analysis_pairs:
+            if not isinstance(data, dict) or data.get("_analysis_failed"):
+                continue
+            _link = art.get("link")
+            _aud = ("middle_east" if _link in _me_links else
+                    "everyday" if _link in _eve_links else "business")
+            kind = ("lead" if _link == _viral_link else
+                    "region" if _aud == "middle_east" else
+                    "consumer" if _aud == "everyday" else "strategic")
+            for st, msg in validate_story_format(data, art, kind=kind):
+                if st == "FAIL":
+                    checks.append(("WARN",
+                                   f"Five-part format ({(art or {}).get('title', '')[:40]}): {msg}"))
+            _five = _five_part(data, art, _aud)
+            if _aud != "middle_east" and _so_what_has_gulf_angle(_five["so_what"]):
+                _gulf_angles += 1
+            _fig_counts.update(_figure_tokens(
+                " ".join([_five["headline"], _five["so_what"]]
+                         + list(_five["bullets"]) + [_five["do_this_week"]])))
+        if _gulf_angles > FORMAT_MAX_GULF_ANGLES:
+            checks.append(("WARN",
+                           f"{_gulf_angles} stories carry a Gulf angle "
+                           f"(max {FORMAT_MAX_GULF_ANGLES})"))
+        for fig, n in sorted(_fig_counts.items()):
+            if n > 2:
+                checks.append(("WARN",
+                               f"Figure {fig} appears {n} times in the issue (max 2)"))
+        # The Number of the week must not be the Lead's 30-second figure.
+        if thirty_seconds and viral_article:
+            _num = (thirty_seconds.get("number") or {}).get("figure", "")
+            _lead_row = ""
+            for b in (thirty_seconds.get("bullets") or []):
+                if b.get("story_link") == _viral_link:
+                    _lead_row = b.get("text", "")
+                    break
+            if _num and _num in _lead_row:
+                checks.append(("WARN",
+                               f"Number of the week ({_num}) is already the "
+                               f"Lead's 30-second figure"))
+
     # 3) No duplicate links
     links = [a["link"] for a in all_stories]
     if len(links) == len(set(links)):
@@ -2667,6 +3224,11 @@ def run_qa_checks(viral_article, picks, tip, podcast_report, cull_report=None,
     else:
         checks.append(("PASS", "All 'From the Region' stories are genuinely regional"))
     checks.append(_check_gulf_watch(picks))
+    # Phase 1 / P1-5: every dropped Gulf Watch item is named in a WARN.
+    for _gw_art in picks.get("gulf_watch", []) or []:
+        if gulf_watch_summary(_gw_art) is None:
+            checks.append(("WARN", f"Gulf Watch item dropped (no valid summary "
+                           f"\u226425 words): {_gw_art.get('title', '')[:45]}"))
 
     # 7) Tip not a repeat of a previously used tip
     tip_name = (tip or {}).get("title", "") if isinstance(tip, dict) else str(tip)
@@ -2718,7 +3280,12 @@ def run_qa_checks(viral_article, picks, tip, podcast_report, cull_report=None,
             checks.append(("FAIL", f"Non-article link in {label} ('{title}'): {link}"))
 
     # 10) Viral lead must not repeat a recent issue's subject (freshness guard).
-    if viral_article and _is_stale_lead(viral_article):
+    # Phase 1 / P1-1: a forced repeat lead carries its own WARN text.
+    repeat_warns = [m for m in RUN_FLAGS.get("forced_overrides", [])
+                    if m.startswith("Repeat lead:")]
+    if viral_article and repeat_warns:
+        checks.append(("WARN", repeat_warns[0]))
+    elif viral_article and _is_stale_lead(viral_article):
         checks.append(("WARN", f"Viral lead may repeat a recent issue's subject: {viral_article['title'][:50]}"))
     elif viral_article:
         checks.append(("PASS", "Viral lead is a fresh subject (not a repeat of a recent issue)"))
@@ -2870,6 +3437,35 @@ def run_qa_checks(viral_article, picks, tip, podcast_report, cull_report=None,
             opener_text = (data.get("why_you_care") or "").lower()
             if any(n in opener_text for n in ABSTRACT_OPENER_NOUNS):
                 abstract_hits.append(f"{title}… [abstract opener]")
+        # 24) Phase 1 / P1-9: Gulf lens — every non-Region story's lens
+        # must pass validate_gulf_lens; a breaking lens is dropped + WARNed.
+        me_links = {a.get("link") for a in picks.get("middle_east", [])}
+        for art, data in analysis_pairs:
+            if not isinstance(data, dict):
+                continue
+            if art.get("link") in me_links:
+                continue  # From the Region stories get no Gulf lens line
+            lens = (data.get("gulf_lens") or "").strip()
+            if not lens:
+                continue
+            source_text = " ".join(str(data.get(f) or "") for f in
+                                   ("headline", "why_you_care", "what_happened",
+                                    "tldr"))
+            source_text += " " + (art.get("title") or "") + " " + \
+                (art.get("summary") or "")
+            _clean, _warns = validate_gulf_lens(lens, source_text)
+            for _st, _msg in _warns:
+                checks.append(("WARN", f"Gulf lens dropped "
+                              f"({(art.get('title') or '')[:50]}...): {_msg}"))
+        # Phase 1 / P1-11: a tag outside the D10 list is dropped + WARNed.
+        for art, data in analysis_pairs:
+            if not isinstance(data, dict):
+                continue
+            tag = (data.get("tag") or "").strip()
+            if tag and tag not in TOPIC_TAGS:
+                checks.append(("WARN", f"Story tag dropped (not one of "
+                              f"{', '.join(TOPIC_TAGS)}): '{tag}' "
+                              f"({(art.get('title') or '')[:50]}...)"))
         if banned_hits:
             checks.append(("FAIL", f"v12.1 Editorial: {len(banned_hits)} banned phrase(s): " +
                            "; ".join(banned_hits[:3])))
@@ -2959,13 +3555,15 @@ def analyze_article(article, audience="business"):
     if audience == "business" or audience == "viral":
         schema_hint = """{
   "headline": "punchy 6-10 word news headline (no period) -- WHAT happened",
-  "why_you_care": "ONE bold opener line, max 24 words, no period -- WHY THE READER SHOULD CARE. "
+  "why_you_care": "ONE bold opener line, max 30 words, one sentence, no period -- WHY THE READER SHOULD CARE. "
                  "Formula: [what changed] means [specific consequence] for [named actor]. MUST contain a "
                  "concrete anchor: a dollar figure, a named company/country/customer group, or a specific "
                  "cost/revenue/risk -- never bare abstract nouns (landscape, ecosystem, positioning, paradigm) "
                  "as the payload. Give the 'so what', never the 'what'; must NOT restate the headline",
-  "what_happened": "18-26 words of concrete details NOT already in the headline -- terms, numbers, timeline, context. No period",
-  "leader_action": "max 16 words, action verb first, no period -- MUST be SPECIFIC and UNIQUE to THIS story"
+  "what_happened": "2-3 short sentences of concrete details NOT already in the headline -- terms, numbers, timeline, context. Each sentence max 18 words. No period",
+  "leader_action": "max 15 words, action verb first, no period -- MUST be SPECIFIC and UNIQUE to THIS story",
+  "gulf_lens": "one line, max 25 words, no digits, phrased as an implication for Gulf buyers (never start a sentence with 'For Gulf buyers'), naming a Gulf organisation only if it appears in the article; empty string if there is no clear Gulf implication",
+  "tag": "one of: Funding, Regulation, Infrastructure, Product, Enterprise, Gulf, Research — the single best fit for this story"
 }"""
         rules = ("Audience: senior business leaders. No jargon. No acronyms unless universally known. "
                  "Every field must be concrete and answer 'so what for my business?' "
@@ -2988,6 +3586,14 @@ def analyze_article(article, audience="business"):
                  "LEADER-ACTION OPENERS (never start leader_action with): Assess, Explore, Consider, Monitor, "
                  "'Stay informed', 'Keep an eye on', 'Evaluate opportunities' — start with a decisive verb naming a "
                  "concrete first step. "
+                 "WORD BUDGETS (v12.19): the whole story (headline + So what + bullets + Do this week) "
+                 "is max 80 words for a Strategic story and max 130 words for the Lead. So what is one "
+                 "sentence, max 30 words. 2-3 fact bullets, max 18 words each. Do this week is one "
+                 "action, max 15 words. "
+                 "Use at most 3 figures. Explain any listed jargon term in a short clause the first time it appears. "                  "Start the Leader action with a verb other than Ask when possible. If there is no realistic action, "                  "start with Watch:. "
+                 "Vary sentence length. Join closely related facts into one sentence. Never write three short sentences in a row. "
+                 "Use plain words a busy executive reads on a phone. Don't restate a figure you already gave. "
+                 "Gulf lens: one line, max 25 words, no digits, phrased as an implication for Gulf buyers (never start a sentence with 'For Gulf buyers'), naming a Gulf organisation only if it appears in the article; empty string if there is no clear Gulf implication. "
                  "STATUS PRECISION (critical): use the exact status the source supports — 'in talks' for "
                  "unconfirmed negotiations, 'reportedly considering' for single-source reports, 'announced' for "
                  "company statements, 'launched' for available products, 'confirmed' for verified facts, 'rumored' "
@@ -3013,7 +3619,10 @@ def analyze_article(article, audience="business"):
     elif audience == "middle_east":
         schema_hint = """{
   "headline": "punchy 6-10 word headline (no period)",
-  "tldr": "ONE sentence, max 26 words, that names the country/company AND ends with a concrete 'so what for a regional business leader' takeaway"
+  "tldr": "ONE sentence, max 30 words, that names the country/company AND ends with a concrete 'so what for a regional business leader' takeaway",
+  "bullets": ["2-3 short fact bullets, each max 18 words, concrete details NOT already in the headline"],
+  "do_this_week": "one concrete action a leader can take this week, max 15 words",
+  "tag": "one of: Funding, Regulation, Infrastructure, Product, Enterprise, Gulf, Research — the single best fit for this story"
 }"""
         rules = ("Audience: regional business leaders in the GCC/MENA. "
                  "Mention the country or company by name. The sentence must convey what is practical or actionable -- "
@@ -3026,16 +3635,28 @@ def analyze_article(article, audience="business"):
                  "V12.14: prefer government announcements, major deals, regulation, funding, and enterprise "
                  "adoption. NEVER vendor-written features, sponsored content, or press releases dressed as news. "
                  "Name the country or company and end with a concrete 'so what for a Gulf business leader' "
-                 "takeaway.")
+                 "takeaway. WORD BUDGETS (v12.19): the whole story (headline + So what + bullets + Do this week) "
+                 "is max 80 words. So what is one sentence, max 30 words. 2-3 fact bullets, max 18 words each. "
+                 "Do this week is one action, max 15 words. " \
+                 "Use at most 3 figures. Explain any listed jargon term in a short clause the first time it appears.")
     else:  # everyday
         schema_hint = """{
   "headline": "fun 6-10 word headline (no period)",
-  "tldr": "ONE friendly sentence summary, max 22 words",
-  "in_plain_english": "max 14 words, no period",
-  "why_you_care": "max 14 words, no period",
-  "what_to_do": "max 14 words, action verb first, no period"
+  "tldr": "ONE friendly sentence summary, max 30 words",
+  "in_plain_english": "the story in 2-3 short sentences a non-technical reader can follow. Each sentence max 18 words. No period",
+  "why_you_care": "ONE bold opener line, max 30 words, no period",
+  "bullets": ["2-3 short fact bullets, each max 18 words, concrete details NOT already in the headline"],
+  "what_to_do": "max 15 words, action verb first, no period",
+  "gulf_lens": "one line, max 25 words, no digits, phrased as an implication for Gulf buyers (never start a sentence with 'For Gulf buyers'); empty string if there is no clear Gulf implication",
+  "tag": "one of: Funding, Regulation, Infrastructure, Product, Enterprise, Gulf, Research — the single best fit for this story"
 }"""
-        rules = "Audience: everyday users. Friendly tone. Zero jargon."
+        rules = ("Audience: everyday users. Friendly tone. Zero jargon. "
+                 "WORD BUDGETS (v12.19): the whole story is max 60 words. So what is one sentence, max 30 "
+                 "words. 2-3 fact bullets, max 18 words each. Do this week is one action, max 15 words. "
+                 "Use at most 3 figures. "
+                 "Vary sentence length. Join closely related facts into one sentence. Never write three short sentences in a row. "
+                 "Use plain words a busy executive reads on a phone. Don't restate a figure you already gave. "
+                 "Gulf lens: one line, max 25 words, no digits, phrased as an implication for Gulf buyers (never start a sentence with 'For Gulf buyers'); empty string if there is no clear Gulf implication.")
 
     prompt = f"""You write tight, scannable newsletter cards.
 
@@ -3098,8 +3719,8 @@ def rewrite_opener(article, data):
         f"Why it was rejected: {'; '.join(violations)}\n"
         "Rewrite ONLY the opener. Formula: [what changed] means [specific consequence] "
         "for [named actor]. It MUST contain a concrete anchor: a dollar figure, a named "
-        "company/country/customer group, or a specific cost/revenue/risk. Max 24 words, "
-        "no period. Never restate the headline. Never use these phrases: "
+        "company/country/customer group, or a specific cost/revenue/risk. Max 30 words, "
+        "one sentence, no period. Never restate the headline. Never use these phrases: "
         + ", ".join(f"'{p}'" for p in BANNED_OPENER_PHRASES) + ".\n"
         'Return JSON: {"why_you_care": "..."}'
     )
@@ -3180,8 +3801,9 @@ https://huggingface.co/spaces). If unsure a URL exists, use one of the above ins
 Return ONLY a JSON object with EXACTLY these keys:
 {{
   "title": "short 4-7 word title, title case, no period -- intriguing, not generic",
-  "what": "2 sentences, max 45 words. Sentence 1: what the tip is. Sentence 2: why it's useful or surprising.",
-  "try_this": "one concrete action in 1-2 short steps, max 50 words. Be specific.",
+  "what": "2 sentences, max 30 words. Sentence 1: what the tip is. Sentence 2: why it's useful or surprising.",
+  "try_this": "one concrete action in 1-2 short steps, max 25 words. Be specific.",
+  "WORD BUDGETS (v12.19): the whole tip (title + what + try this) is max 70 words.",
   "link_url": "a real working URL from the list above or a comparably well-known one",
   "link_label": "3-6 word call to action describing the link, e.g. 'Open NotebookLM' or 'See the prompt library'"
 }}
@@ -3213,8 +3835,12 @@ HTML_TEMPLATE = """<!DOCTYPE html>
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
 <title>SIGNAL // AI Intelligence Briefing - Issue #{issue_number} - {date}</title>
 <meta name="description" content="SIGNAL Issue #{issue_number} — The AI stories that matter, in five minutes flat.">
+<meta name="signal:issue" content="{issue_number}">
+<meta name="signal:tags" content="{issue_tags}">
+<meta name="signal:lead" content="{issue_lead}">
 <meta property="og:type" content="article">
 <meta property="og:title" content="SIGNAL #{issue_number} — AI Intelligence Briefing">
 <meta property="og:description" content="The AI stories that matter this week, in five minutes flat. Curated for leaders and curious minds.">
@@ -3230,403 +3856,489 @@ HTML_TEMPLATE = """<!DOCTYPE html>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
   :root {{
-    --bg: #eef1f7;
-    --paper: #ffffff;
-    --panel: #f3f6fb;
-    --line: #d9dfe9;
-    --line-bright: #b6bfd0;
-    --ink: #050d1f;
-    --ink-2: #1a2438;
-    --muted: #4a5468;
-    --muted-2: #7b859a;
-    --cyan: #0e7490;
-    --cyan-bright: #0891b2;
-    --violet: #6d28d9;
-    --highlight: #fff3a3;
-    --brand-navy: #0E1A2B;
-    --brand-navy-2: #16243a;
-    --title-band: #E8EEF7;
-    --tip-bg: #FDF6E3;
-    --tip-rule: #C49A2C;
+    --sg-bg: #FFFFFF;
+    --sg-surface: #F3F6FB;
+    --sg-text: #111827;
+    --sg-text-2: #374151;
+    --sg-muted: #4A5468;
+    --sg-accent: #0E7490;
+    --sg-decor: #00D4FF;
+    --sg-line: #E5E9F0;
+    --sg-header: #0B1220;
+    --sg-header-accent: #22D3EE;
+    --sg-header-muted: #9AA4B8;
+    --sg-on-dark: #FFFFFF;
+    --sg-chip: #0B5566;
+    --sg-chip-bg: #E6F4F7;
+    --sg-chip-gulf: #9A3412;
+    --sg-chip-gulf-bg: #FDF0E6;
+    --sg-tip-bg: #FDF6E3;
+    --sg-tip-rule: #C49A2C;
+    --sg-tip-try-bg: rgba(255,255,255,0.7);
+    /* Phase 1c part 3: section-header number tab, Gulf accent and band. */
+    --sg-tab-bg: #0B1220;
+    --sg-tab-fg: #22D3EE;
+    --sg-gulf-tab-bg: #9A3412;
+    --sg-gulf-tab-fg: #FFFFFF;
+    --sg-gulf-band: #FFF8F2;
+    --sg-gulf-accent: #9A3412;
   }}
+  /* D13 (Phase 1b / V5): JetBrains Mono ONLY on section numbers, the
+     issue/date line, tag chips and the mono labels (THE WEEK IN ONE LINE,
+     THIS WEEK IN 30 SECONDS, NUMBER OF THE WEEK). */
+  .take-label, .site-meta, .section-tab,
+  .thirty-label, .tag-chip, .number-label {{ font-family: "JetBrains Mono", monospace; }}
+  /* Phase 1 / P1-11a (design C): dark header, thesis-first take. */
+  .site-header {{
+    background: var(--sg-header); padding: 20px 44px 16px;
+  }}
+  .site-header-top {{
+    display: flex; justify-content: space-between; align-items: center;
+  }}
+  .site-wordmark {{
+    font-family: "Space Grotesk", sans-serif; font-size: 24px; font-weight: 700;
+    color: var(--sg-on-dark); letter-spacing: -0.5px; margin: 0;
+  }}
+  .site-wordmark .accent {{ color: var(--sg-header-accent); }}
+  .header-subscribe {{
+    font-size: 13px; font-weight: 600; color: var(--sg-header-accent);
+    text-decoration: none; min-height: 44px; display: inline-flex; align-items: center;
+  }}
+  .site-meta {{
+    font-size: 11px; color: var(--sg-header-muted); margin: 10px 0 0; letter-spacing: 1px;
+  }}
+  .take-block {{ margin: 24px 44px 0; }}
+  .take-label {{
+    font-size: 11px; letter-spacing: 2.4px; text-transform: uppercase;
+    color: var(--sg-accent); margin: 0 0 8px 0;
+  }}
+  .take-headline {{
+    font-family: "Space Grotesk", sans-serif; font-size: 26px; font-weight: 600;
+    line-height: 1.18; color: var(--sg-text); margin: 0 0 10px;
+  }}
+  .take-rest {{ font-size: 14.5px; line-height: 1.6; color: var(--sg-text-2); margin: 0 0 12px; }}
+  .take-byline {{
+    display: flex; align-items: center; gap: 8px;
+    font-size: 13px; color: var(--sg-muted);
+  }}
+  .take-byline img {{ width: 32px; height: 32px; border-radius: 50%; object-fit: cover; }}
   * {{ box-sizing: border-box; }}
   html, body {{ margin: 0; padding: 0; }}
   body {{
     font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-    background: var(--bg);
-    background-image:
-      radial-gradient(800px 400px at 50% -180px, rgba(14,116,144,0.10), transparent 60%),
-      radial-gradient(600px 350px at 95% 5%, rgba(109,40,217,0.06), transparent 65%);
-    color: var(--ink);
+    background: var(--sg-bg);
+    color: var(--sg-text);
     padding: 40px 16px;
     line-height: 1.6;
-    font-size: 15px;
+    font-size: 17px;
     font-weight: 400;
     -webkit-font-smoothing: antialiased;
   }}
   .wrap {{
-    max-width: 700px;
+    max-width: 640px;
     margin: 0 auto;
-    background: var(--paper);
-    border: 1px solid var(--line-bright);
+    background: var(--sg-bg);
+    border: 1px solid var(--sg-line);
     border-radius: 6px;
     overflow: hidden;
     box-shadow: 0 1px 3px rgba(5,13,31,0.05), 0 16px 50px rgba(5,13,31,0.10);
   }}
-  .masthead {{
-    padding: 38px 44px 30px;
-    border-bottom: 3px solid #00D4FF;
-    background: linear-gradient(180deg, var(--brand-navy) 0%, var(--brand-navy-2) 100%);
-    color: #ffffff;
-    position: relative;
-  }}
-  .masthead::before {{
-    content: ""; position: absolute; inset: 0;
-    background:
-      radial-gradient(600px 220px at 80% -40px, rgba(0,212,255,0.18), transparent 60%),
-      radial-gradient(420px 180px at 0% 100%, rgba(109,40,217,0.14), transparent 70%);
-    pointer-events: none;
-  }}
-  .masthead > * {{ position: relative; z-index: 1; }}
-  .masthead-top {{
-    display: flex; justify-content: space-between; align-items: center;
-    font-family: "JetBrains Mono", monospace;
-    font-size: 10px; letter-spacing: 2.4px;
-    color: rgba(255,255,255,0.62);
-    text-transform: uppercase; margin-bottom: 26px;
-  }}
-  .masthead-top .dot {{
-    display: inline-block; width: 7px; height: 7px; border-radius: 50%;
-    background: #00D4FF; margin-right: 8px; vertical-align: middle;
-    box-shadow: 0 0 10px rgba(0,212,255,0.8);
-  }}
-  .masthead h1 {{
-    font-family: "Space Grotesk", sans-serif;
-    font-weight: 700; font-size: 54px; line-height: 1; letter-spacing: -1.8px;
-    margin: 0 0 14px; color: #ffffff;
-  }}
-  .masthead h1 .accent {{ color: #00D4FF; }}
-  .masthead .tagline {{
-    font-size: 15.5px; color: rgba(255,255,255,0.92); font-weight: 500;
-    line-height: 1.45;
-  }}
-  .masthead .promise {{
-    margin-top: 10px;
-    font-size: 12.5px; color: rgba(255,255,255,0.62);
-    letter-spacing: 0.2px;
-  }}
-  .hasan-take {{
-    margin: 18px 44px 0; padding: 14px 18px;
-    border: 1px dashed var(--line); border-radius: 8px;
-    background: rgba(0,212,255,0.04);
-  }}
-  .hasan-take-label {{
-    font-family: "JetBrains Mono", monospace; font-size: 10px;
-    letter-spacing: 2.4px; text-transform: uppercase; color: var(--cyan);
-    margin: 0 0 6px 0;
-  }}
-  .hasan-take-text {{ margin: 0; font-size: 14px; color: var(--ink-2); font-style: italic; }}
   .hasan-angle {{
     margin: 0 44px; padding: 10px 14px;
-    border-left: 3px solid var(--cyan);
-    font-size: 13px; color: var(--ink-2); font-style: italic;
+    border-left: 3px solid var(--sg-accent);
+    font-size: 13px; color: var(--sg-text-2); font-style: italic;
     background: rgba(0,212,255,0.04);
   }}
   .gulf-empty-note {{
-    font-size: 12.5px; color: var(--muted); font-style: italic;
+    font-size: 12.5px; color: var(--sg-muted); font-style: italic;
     padding: 0 18px 14px; margin: 0;
   }}
+  /* Phase 1c part 3: clearer section headers — a 28x28 number tab, a
+     title, a purpose line and a short accent bar. No long hairline.
+     Spacing: 32px above the header, 14px below it. */
   .section-header {{
-    display: flex; align-items: center; gap: 14px;
-    padding: 28px 44px 10px; border-top: 1px solid var(--line);
+    padding: 32px 44px 14px;
   }}
-  .section-header .index {{
-    font-family: "JetBrains Mono", monospace;
-    font-size: 10px; letter-spacing: 2.4px; color: var(--cyan);
-    text-transform: uppercase; white-space: nowrap;
+  .section-head-row {{
+    display: flex; align-items: center; gap: 12px;
+  }}
+  .section-tab {{
+    display: inline-flex; align-items: center; justify-content: center;
+    flex: none; width: 28px; height: 28px; border-radius: 6px;
+    background: var(--sg-tab-bg); color: var(--sg-tab-fg);
+    font-size: 12px;
   }}
   .section-header h2 {{
     font-family: "Space Grotesk", sans-serif;
-    font-size: 20px; font-weight: 700; margin: 0; color: var(--ink);
+    font-size: 22px; font-weight: 700; margin: 0; color: var(--sg-text);
     letter-spacing: -0.3px;
   }}
-  .section-header .rule {{
-    flex: 1; height: 1px; background: var(--line);
+  .section-purpose {{
+    font-size: 14px; color: var(--sg-muted);
+    margin: 8px 0 0 40px;
+  }}
+  .section-bar {{
+    display: block; width: 32px; height: 2px;
+    background: var(--sg-accent); margin: 10px 0 0 40px;
+  }}
+  /* Phase 1c part 3: the Gulf section uses the orange accent. */
+  .section-header-gulf .section-tab {{
+    background: var(--sg-gulf-tab-bg); color: var(--sg-gulf-tab-fg);
+  }}
+  .section-header-gulf .section-bar {{
+    background: var(--sg-gulf-accent);
+  }}
+  /* Phase 1c part 3: the Gulf section sits on the --sg-gulf-band. */
+  .gulf-band {{
+    background: var(--sg-gulf-band);
+    padding-bottom: 22px;
   }}
   .card {{
     margin: 0 44px 22px; padding: 22px 26px;
-    border: 1px solid var(--line); border-radius: 5px;
-    background: var(--paper);
+    border: 1px solid var(--sg-line); border-radius: 5px;
+    background: var(--sg-bg);
     transition: box-shadow 0.15s ease, border-color 0.15s ease;
   }}
   .card:hover {{
-    border-color: var(--line-bright);
+    border-color: var(--sg-line);
     box-shadow: 0 2px 12px rgba(14,116,144,0.08);
   }}
   .card .card-title {{
     font-family: "Space Grotesk", sans-serif;
-    font-size: 17px; font-weight: 700; color: var(--ink);
+    font-size: 17px; font-weight: 700; color: var(--sg-text);
     margin: 0 0 10px; line-height: 1.3; letter-spacing: -0.2px;
-    padding: 4px 8px; margin-left: -8px;
-    background: var(--title-band); border-radius: 3px;
-    display: inline-block;
   }}
   .card .card-tldr {{
-    font-size: 14.5px; color: var(--ink); margin: 0 0 10px;
+    font-size: 14.5px; color: var(--sg-text); margin: 0 0 10px;
     line-height: 1.5; font-weight: 400;
   }}
   .card .card-angle {{
-    font-size: 14.5px; color: var(--ink); margin: 0 0 10px;
+    font-size: 14.5px; color: var(--sg-text); margin: 0 0 10px;
     line-height: 1.5; font-weight: 400;
   }}
   .card .card-body {{
-    font-size: 13.5px; color: var(--ink-2); margin: 0 0 10px; line-height: 1.6;
+    font-size: 13.5px; color: var(--sg-text-2); margin: 0 0 10px; line-height: 1.6;
   }}
-  .card .card-action {{
-    font-size: 13px; line-height: 1.6; margin: 0 0 8px; color: var(--ink);
+  .card-action {{
+    font-size: 13px; line-height: 1.6; margin: 0 0 12px; color: var(--sg-text);
+    border-left: 3px solid var(--sg-accent); background: var(--sg-surface);
+    padding: 10px 12px; border-radius: 0 3px 3px 0;
   }}
-  .card .card-action {{ margin-bottom: 12px; }}
+  /* Phase 1b: the five-part story format. */
+  .card-sowhat {{
+    font-size: 14.5px; color: var(--sg-text); margin: 0 0 10px;
+    line-height: 1.5; font-weight: 400;
+  }}
+  .card-bullets {{
+    font-size: 13.5px; color: var(--sg-text-2); margin: 0 0 10px; line-height: 1.6;
+    padding-left: 18px;
+  }}
+  .card-bullets li {{ margin-bottom: 4px; }}
+  .sources-line {{
+    font-size: 12px; color: var(--sg-muted); margin: 0;
+  }}
+  .sources-line a {{ color: var(--sg-accent); text-decoration: none; }}
+  .card > .tag-chip {{ margin-bottom: 8px; }}
   .card .meta-grid {{
     display: grid; grid-template-columns: auto 1fr; gap: 4px 12px;
     font-size: 12.5px; line-height: 1.6;
   }}
   .card .meta-grid .label {{
-    font-family: "JetBrains Mono", monospace;
+    
     font-size: 10.5px; letter-spacing: 1.2px; text-transform: uppercase;
-    color: var(--muted); font-weight: 700; padding-top: 2px;
+    color: var(--sg-muted); font-weight: 700; padding-top: 2px;
   }}
-  .card .meta-grid .value {{ color: var(--ink-2); }}
+  .card .meta-grid .value {{ color: var(--sg-text-2); }}
   .card .source-link {{
     display: inline-block; margin-top: 12px;
-    font-family: "JetBrains Mono", monospace;
+    
     font-size: 10px; letter-spacing: 1px; text-transform: uppercase;
-    color: var(--cyan); text-decoration: none;
-    border-bottom: 1px dashed var(--cyan);
+    color: var(--sg-accent); text-decoration: none;
+    border-bottom: 1px dashed var(--sg-accent);
     padding-bottom: 1px;
   }}
-  .card .source-link:hover {{ color: var(--violet); border-color: var(--violet); }}
+  .card .source-link:hover {{ color: var(--sg-accent); border-color: var(--sg-accent); }}
   /* Viral lead special styling */
   .card.viral {{
-    border: 2px solid var(--brand-navy);
-    background: linear-gradient(135deg, #f8faff 0%, #ffffff 100%);
+    border: 2px solid var(--sg-header);
+    background: var(--sg-bg);
     box-shadow: 0 4px 20px rgba(14,26,43,0.10);
   }}
   .card.viral .card-title {{
     font-size: 20px;
-    background: var(--brand-navy); color: #ffffff;
-    padding: 6px 12px; border-radius: 3px;
   }}
-  /* Middle East section */
-  .me-block {{
-    margin: 0 44px 22px; padding: 18px 24px;
-    border: 1px solid var(--line); border-radius: 5px;
-    background: var(--panel);
+  /* Phase 1c part 3: Gulf Watch is a plain list under the region cards,
+     titled "Also this week in the Gulf", KSA items then UAE items. */
+  .gulf-watch-list {{
+    margin: 0 44px 22px;
   }}
-  .me-block .me-item {{
-    margin-bottom: 14px; padding-bottom: 14px;
-    border-bottom: 1px solid var(--line);
-  }}
-  .me-block .me-item:last-child {{ margin-bottom: 0; padding-bottom: 0; border-bottom: none; }}
-  .me-block .me-headline {{
+  .gulf-list-title {{
     font-family: "Space Grotesk", sans-serif;
-    font-size: 15px; font-weight: 600; color: var(--ink); margin: 0 0 4px;
+    font-size: 15px; font-weight: 700; color: var(--sg-text);
+    margin: 0 0 12px;
   }}
-  .me-block .me-tldr {{
-    font-size: 13.5px; color: var(--ink-2); line-height: 1.5; margin: 0;
-  }}
-  .me-block .me-link {{
-    display: inline-block; margin-top: 6px;
-    font-family: "JetBrains Mono", monospace;
-    font-size: 9.5px; letter-spacing: 1px; text-transform: uppercase;
-    color: var(--cyan); text-decoration: none;
-  }}
-  /* v12.8 Gulf Watch strip */
-  .gulf-watch {{
-    margin: 0 0 18px; padding: 14px 16px;
-    border: 1px solid var(--line); border-radius: 5px;
-    background: rgba(0, 212, 255, 0.04);
-  }}
-  .gulf-watch-title {{
-    font-family: "Space Grotesk", sans-serif;
-    font-size: 13px; font-weight: 700; letter-spacing: 0.5px;
-    color: var(--ink); margin: 0 0 10px;
-  }}
-  .gulf-watch-title span {{ color: var(--muted); font-weight: 400; }}
-  .gulf-cols {{ display: flex; gap: 18px; }}
-  .gulf-col {{ flex: 1; min-width: 0; }}
-  .gulf-country {{ font-size: 12px; font-weight: 700; color: var(--ink); margin: 0 0 6px; }}
+  .gulf-country {{ font-size: 12px; font-weight: 700; color: var(--sg-text); margin: 0 0 6px; }}
   .gulf-item {{ display: block; margin-bottom: 9px; text-decoration: none; }}
   .gulf-item:last-child {{ margin-bottom: 0; }}
-  .gulf-headline {{ display: block; font-size: 13px; line-height: 1.45; color: var(--ink-2); }}
-  .gulf-item:hover .gulf-headline {{ color: var(--cyan); }}
+  .gulf-headline {{ display: block; font-size: 13px; line-height: 1.45; color: var(--sg-text-2); }}
+  .gulf-item:hover .gulf-headline {{ color: var(--sg-accent); }}
   .gulf-source {{
-    font-family: "JetBrains Mono", monospace;
-    font-size: 9px; letter-spacing: 1px; text-transform: uppercase; color: var(--muted);
+    font-size: 9px; letter-spacing: 1px; text-transform: uppercase; color: var(--sg-muted);
   }}
+  .gulf-summary {{
+    display: block; font-size: 12.5px; line-height: 1.5; color: var(--sg-muted);
+    margin: 2px 0 4px;
+  }}
+  .gulf-lens {{
+    margin: 6px 0 0; font-size: 14px; line-height: 1.55; color: var(--sg-muted);
+  }}
+  .gulf-lens strong {{ color: var(--sg-text); }}
   /* Tip of the Week */
   .tip-block {{
     margin: 0 44px 22px; padding: 22px 26px;
-    border: 1px solid var(--tip-rule); border-radius: 5px;
-    background: var(--tip-bg);
-    border-left: 4px solid var(--tip-rule);
+    border: 1px solid var(--sg-tip-rule); border-radius: 5px;
+    background: var(--sg-tip-bg);
+    border-left: 4px solid var(--sg-tip-rule);
   }}
   .tip-block .tip-title {{
     font-family: "Space Grotesk", sans-serif;
-    font-size: 16px; font-weight: 700; color: var(--ink); margin: 0 0 8px;
+    font-size: 16px; font-weight: 700; color: var(--sg-text); margin: 0 0 8px;
   }}
   .tip-block .tip-what {{
-    font-size: 14px; color: var(--ink-2); margin-bottom: 10px; line-height: 1.5;
+    font-size: 14px; color: var(--sg-text-2); margin-bottom: 10px; line-height: 1.5;
   }}
   .tip-block .tip-try {{
-    font-size: 13px; color: var(--muted); margin-bottom: 10px;
-    padding: 8px 12px; background: rgba(255,255,255,0.7); border-radius: 3px;
+    font-size: 13px; color: var(--sg-muted); margin-bottom: 10px;
+    padding: 8px 12px; background: var(--sg-tip-try-bg); border-radius: 3px;
   }}
-  .tip-block .tip-try strong {{ color: var(--ink-2); }}
+  .tip-block .tip-try strong {{ color: var(--sg-text-2); }}
   .tip-block .tip-link {{
     display: inline-block;
-    font-family: "JetBrains Mono", monospace;
+    
     font-size: 10px; letter-spacing: 1px; text-transform: uppercase;
-    color: var(--tip-rule); text-decoration: none;
-    border-bottom: 1px dashed var(--tip-rule);
+    color: var(--sg-tip-rule); text-decoration: none;
+    border-bottom: 1px dashed var(--sg-tip-rule);
   }}
   /* CTA */
   .cta-section {{
     text-align: center; padding: 36px 44px;
-    border-top: 1px solid var(--line);
-    background: var(--panel);
+    border-top: 1px solid var(--sg-line);
+    background: var(--sg-surface);
   }}
   .cta-section .cta-text {{
-    font-size: 14px; color: var(--muted); margin-bottom: 16px;
+    font-size: 14px; color: var(--sg-muted); margin-bottom: 16px;
   }}
   .cta-section .button {{
-    display: inline-block;
-    font-family: "JetBrains Mono", monospace;
+    display: inline-block; min-height: 44px;
+    
     font-size: 11px; letter-spacing: 2px; text-transform: uppercase;
-    color: #ffffff; background: var(--ink);
+    color: var(--sg-on-dark); background: var(--sg-text);
     padding: 14px 28px; border-radius: 3px; text-decoration: none;
     transition: background 0.15s ease, transform 0.15s ease;
     margin: 4px;
   }}
-  .cta-section .button:hover {{ background: var(--cyan); transform: translateY(-1px); }}
+  .cta-section .button:hover {{ background: var(--sg-accent); transform: translateY(-1px); }}
   .cta-section .button.alt {{
-    background: var(--cyan);
+    background: var(--sg-accent);
   }}
-  .cta-section .button.alt:hover {{ background: var(--violet); }}
+  .cta-section .button.alt:hover {{ background: var(--sg-accent); }}
   /* Footer */
   .footer {{
     padding: 24px 44px; text-align: center;
-    font-size: 11px; color: var(--muted-2);
-    border-top: 1px solid var(--line);
+    font-size: 11px; color: var(--sg-muted);
+    border-top: 1px solid var(--sg-line);
   }}
-  .footer a {{ color: var(--cyan); text-decoration: none; }}
+  .footer .footer-tagline {{
+    font-family: "Space Grotesk", sans-serif;
+    font-size: 13px; font-weight: 600; color: var(--sg-text); margin: 0 0 4px;
+  }}
+  .footer .footer-curated {{
+    font-size: 11px; color: var(--sg-muted); margin: 0 0 12px;
+  }}
+  .footer a {{ color: var(--sg-accent); text-decoration: none; }}
   /* Share buttons */
   .share-bar {{
     display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
     padding: 16px 44px;
-    border-top: 1px solid var(--line);
-    background: var(--panel);
+    border-top: 1px solid var(--sg-line);
+    background: var(--sg-surface);
   }}
   .share-bar .share-label {{
-    font-family: "JetBrains Mono", monospace;
+    
     font-size: 10px; letter-spacing: 1.5px; text-transform: uppercase;
-    color: var(--muted-2); margin-right: 8px;
+    color: var(--sg-muted); margin-right: 8px;
   }}
   .share-bar a.share-btn {{
-    display: inline-flex; align-items: center; gap: 6px;
-    font-size: 12px; font-weight: 500; color: var(--ink-2);
+    display: inline-flex; align-items: center; gap: 6px; min-height: 44px;
+    font-size: 12px; font-weight: 500; color: var(--sg-text-2);
     text-decoration: none; padding: 7px 14px;
-    border: 1px solid var(--line); border-radius: 4px;
-    background: var(--paper);
+    border: 1px solid var(--sg-line); border-radius: 4px;
+    background: var(--sg-bg);
     transition: border-color 0.15s ease, background 0.15s ease;
   }}
   .share-bar a.share-btn:hover {{
-    border-color: var(--cyan); background: rgba(14,116,144,0.04);
+    border-color: var(--sg-accent); background: rgba(14,116,144,0.04);
   }}
   .share-bar a.share-btn svg {{ width: 14px; height: 14px; fill: currentColor; }}
   /* Email subscribe box (prominent) */
   .email-capture {{
     margin: 28px 44px; padding: 28px 30px;
-    border: 2px solid var(--cyan); border-radius: 6px;
-    background: linear-gradient(135deg, #f0fafb 0%, #ffffff 100%);
+    border: 2px solid var(--sg-accent); border-radius: 6px;
+    background: var(--sg-surface);
     text-align: center;
   }}
   .email-capture .ec-headline {{
     font-family: "Space Grotesk", sans-serif;
-    font-size: 18px; font-weight: 700; color: var(--ink);
+    font-size: 18px; font-weight: 700; color: var(--sg-text);
     margin: 0 0 8px;
   }}
   .email-capture .ec-sub {{
-    font-size: 14px; color: var(--muted); margin: 0 0 18px; line-height: 1.5;
+    font-size: 14px; color: var(--sg-muted); margin: 0 0 18px; line-height: 1.5;
   }}
   .email-capture a.ec-button {{
-    display: inline-block;
-    font-family: "JetBrains Mono", monospace;
+    display: inline-block; min-height: 44px;
+    
     font-size: 12px; letter-spacing: 1.5px; text-transform: uppercase;
-    color: #ffffff; background: var(--cyan);
+    color: var(--sg-on-dark); background: var(--sg-accent);
     padding: 14px 32px; border-radius: 4px; text-decoration: none;
     transition: background 0.15s ease, transform 0.15s ease;
   }}
-  .email-capture a.ec-button:hover {{ background: var(--violet); transform: translateY(-1px); }}
+  .email-capture a.ec-button:hover {{ background: var(--sg-accent); transform: translateY(-1px); }}
+  .thirty-seconds {{
+    margin: 18px 44px 0;
+    border-top: 1px solid var(--sg-line); padding-top: 16px;
+  }}
+  .thirty-label {{
+     font-size: 11px;
+    letter-spacing: 2.4px; text-transform: uppercase; color: var(--sg-accent);
+    margin: 0 0 10px 0;
+  }}
+  .ts-row {{
+    display: block; font-size: 15px; line-height: 1.4; color: var(--sg-text);
+    text-decoration: none; margin: 0 0 8px; min-height: 44px;
+  }}
+  .tag-chip {{
+    display: inline-block; 
+    font-size: 10px; letter-spacing: 1px; text-transform: uppercase;
+    color: var(--sg-chip); background: var(--sg-chip-bg); padding: 2px 7px; border-radius: 3px;
+    margin-right: 8px; vertical-align: 1px;
+  }}
+  .tag-chip.tag-gulf {{ color: var(--sg-chip-gulf); background: var(--sg-chip-gulf-bg); }}
+  .number-card {{
+    margin: 18px 44px 0; background: var(--sg-surface);
+    border-radius: 12px; padding: 14px 18px;
+  }}
+  .number-label {{
+     font-size: 11px;
+    letter-spacing: 2.4px; text-transform: uppercase; color: var(--sg-accent);
+    margin: 0 0 6px 0;
+  }}
+  .number-figure {{
+    font-family: "Space Grotesk", sans-serif; font-size: 36px; font-weight: 700;
+    color: var(--sg-text); margin: 0; line-height: 1.1;
+  }}
+  .number-context {{ font-size: 14px; color: var(--sg-text-2); margin: 6px 0 0; }}
+  .number-link {{
+    display: inline-block; margin-top: 8px; font-size: 12px;
+    color: var(--sg-accent); text-decoration: none;
+  }}
   @media (max-width: 600px) {{
-    body {{ padding: 16px 4px; }}
-    .masthead, .section-header, .card, .me-block, .tip-block, .cta-section, .footer, .share-bar {{
+    body {{ padding: 0; }}
+    .wrap {{ border: none; box-shadow: none; border-radius: 0; }}
+    .site-header, .section-header, .card, .tip-block, .cta-section, .footer, .share-bar {{
       padding-left: 20px; padding-right: 20px;
+    }}
+    .take-block, .thirty-seconds, .number-card {{
+      margin-left: 20px; margin-right: 20px;
     }}
     .email-capture {{ margin-left: 12px; margin-right: 12px; }}
     .card {{ margin-left: 12px; margin-right: 12px; }}
-    .me-block {{ margin-left: 12px; margin-right: 12px; }}
-    .gulf-cols {{ flex-direction: column; }}
+    .gulf-watch-list {{ margin-left: 20px; margin-right: 20px; }}
     .tip-block {{ margin-left: 12px; margin-right: 12px; }}
-    .masthead h1 {{ font-size: 38px; }}
   }}
-  .byline {{ text-align: center; color: var(--muted); font-size: 14px; margin: 8px 0 0; }}
-  .byline-photo {{ width: 44px; height: 44px; object-fit: cover; border-radius: 50%; vertical-align: middle; margin-right: 8px; }}
-  .byline-name {{ white-space: nowrap; }}
-  .byline-brand {{ display: block; font-weight: 600; color: var(--text); font-size: 15px; margin-top: 4px; white-space: nowrap; }}
-  .byline-tag {{ display: block; font-size: 12.5px; margin-top: 2px; }}
-  .social-links {{ text-align: center; font-size: 13px; margin: 8px 0 0; }}
-  .social-links a {{ color: #00D4FF; margin: 0 6px; text-decoration: none; }}
+  @media (min-width: 601px) {{
+    body {{ font-size: 18px; }}
+  }}
+  /* Phase 1 / P1-12: dark mode — D11 dark values. The header band is
+     already dark in light mode, so it keeps its colour; the tag chips are
+     self-contained light surfaces and keep their colours. */
+  @media (prefers-color-scheme: dark) {{
+    :root {{
+      --sg-bg: #0B1220;
+      --sg-surface: #131B2E;
+      --sg-text: #E6EAF2;
+      --sg-text-2: #E6EAF2;
+      --sg-muted: #9AA4B8;
+      --sg-accent: #22D3EE;
+      --sg-line: #24334D;
+      /* Phase 1b / D10: the tip block uses dark tokens too. */
+      --sg-tip-bg: #131B2E;
+      --sg-tip-rule: #D9A441;
+      --sg-tip-try-bg: rgba(255,255,255,0.08);
+      /* Phase 1c part 3: the number tab inverts; the Gulf tab is a light
+         chip on the dark band, and the Gulf accent bar stays #9A3412. */
+      --sg-tab-bg: #22D3EE;
+      --sg-tab-fg: #0B1220;
+      --sg-gulf-tab-bg: #FDF0E6;
+      --sg-gulf-tab-fg: #9A3412;
+      --sg-gulf-band: #1A1410;
+    }}
+  }}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <div class="masthead">
-    <div class="masthead-top">
-      <span><span class="dot"></span>Issue #{issue_number}</span>
-      <span>{date}</span>
+  <header class="site-header">
+    <div class="site-header-top">
+      <h1 class="site-wordmark">SIGN<span class="accent">AL</span></h1>
+      <a class="header-subscribe" href="{signup_url}">Get it every Monday →</a>
     </div>
-    <h1>SIGN<span class="accent">A</span>L</h1>
-    <p class="tagline">The AI stories that matter, in five minutes flat.</p>
-    <p class="promise">Curated for leaders &amp; curious minds · Every Monday · Dubai 08:00 GST</p>
-    <p class="byline">{author_photo_html}<span class="byline-name">By <strong>{author_name}</strong></span><span class="byline-brand">{author_role}</span><span class="byline-tag">{author_tagline}</span></p>
-    <p class="social-links">{social_links_html}</p>
-  </div>
-  <!-- v12.14 rule 8: subscribe block 1 of 2 (after the intro) -->
-  {email_capture_top}
-  <!-- v12.14 rule 7: Hasan's voice at the top (filled at review, never by the agent) -->
-  <div class="hasan-take">
-    <p class="hasan-take-label">Hasan's take</p>
-    <p class="hasan-take-text">[HASAN'S TAKE: 2–3 sentences on the week's theme]</p>
+    <p class="site-meta">ISSUE #{issue_number} · {date_short} · {reading_time}</p>
+  </header>
+  {take_block}
+  {thirty_seconds_block}
+  {number_block}
+  <div class="section-header" id="lead">
+    <div class="section-head-row">
+      <span class="section-tab">01</span>
+      <h2>The Lead</h2>
+    </div>
+    <p class="section-purpose">The one story to know this week</p>
+    <span class="section-bar"></span>
   </div>
   {viral_block}
-  <!-- v12.14 rule 7: Hasan's voice under the lead (filled at review, never by the agent) -->
-  <p class="hasan-angle">[HASAN'S ANGLE: optional 1 line]</p>
-  <div class="section-header">
-    <span class="index">02 //</span>
-    <h2>Strategic Briefing</h2>
-    <span class="rule"></span>
+  <!-- v12.14 rule 7 / Phase 1b D6: Hasan's voice under the lead (filled at
+       review, never by the agent). An empty angle renders nothing. -->
+  {hasan_angle}
+  <!-- Phase 1 / P1-11a (rule 8): one subscribe box after the Lead -->
+  {email_capture_top}
+  <div class="section-header" id="strategy">
+    <div class="section-head-row">
+      <span class="section-tab">02</span>
+      <h2>Strategy</h2>
+    </div>
+    <p class="section-purpose">Moves that change your AI decisions</p>
+    <span class="section-bar"></span>
   </div>
   {business_cards}
-  <div class="section-header">
-    <span class="index">03 //</span>
-    <h2>From the Region</h2>
-    <span class="rule"></span>
+  <div class="gulf-band">
+    <div class="section-header section-header-gulf" id="region">
+      <div class="section-head-row">
+        <span class="section-tab">03</span>
+        <h2>The Gulf</h2>
+      </div>
+      <p class="section-purpose">What moved in Saudi Arabia and the UAE</p>
+      <span class="section-bar"></span>
+    </div>
+    {middle_east_block}
   </div>
-  {middle_east_block}
-  <div class="section-header">
-    <span class="index">04 //</span>
-    <h2>Consumer Signals</h2>
-    <span class="rule"></span>
+  <div class="section-header" id="consumer">
+    <div class="section-head-row">
+      <span class="section-tab">04</span>
+      <h2>Consumer</h2>
+    </div>
+    <p class="section-purpose">What your customers will use next</p>
+    <span class="section-bar"></span>
   </div>
   {everyday_cards}
   {tip_block}
@@ -3638,6 +4350,8 @@ HTML_TEMPLATE = """<!DOCTYPE html>
     {share_bar}
   </div>
   <div class="footer">
+    <p class="footer-tagline">The AI stories that matter, in five minutes flat.</p>
+    <p class="footer-curated">Curated for leaders &amp; curious minds &middot; Every Monday &middot; Dubai 08:00 GST</p>
     {author_footer_html}<br>
     <em>Represents my own views and not that of my employer.</em><br><br>
     {social_links_html}
@@ -3647,90 +4361,300 @@ HTML_TEMPLATE = """<!DOCTYPE html>
 </html>"""
 
 
-def render_viral_block(article, data):
-    """Render the viral lead card. v10: all interpolated content is HTML-escaped."""
+def _split_first_sentence(text):
+    """Split text into (first sentence, rest). No terminator -> (text, "")."""
+    m = re.match(r"(.*?[.!?])(\s+|$)(.*)", (text or "").strip(), re.S)
+    if not m:
+        return (text or "").strip(), ""
+    return m.group(1).strip(), m.group(3).strip()
+
+
+def _date_short_display(today_str):
+    """'November 30, 2026' -> '30 NOV 2026' for the header meta line.
+    Phase 1b / D3: ISO dates ('2026-11-23') parse too."""
+    for fmt in ("%B %d, %Y", "%Y-%m-%d"):
+        try:
+            return datetime.strptime(today_str, fmt).strftime("%d %b %Y").upper()
+        except Exception:
+            continue
+    return today_str
+
+
+def _hasan_angle_html(angle_text):
+    """Phase 1b / D6: the HASAN'S ANGLE block renders only when there is
+    real angle text. An empty angle (or the placeholder itself) renders
+    nothing — no empty block, no placeholder text."""
+    text = (angle_text or "").strip()
+    if not text or text == HASAN_ANGLE_PLACEHOLDER:
+        return ""
+    return f'  <p class="hasan-angle">{_h(text)}</p>'
+
+
+def render_take_block(take_text, photo_html=""):
+    """Phase 1 / P1-11a (design C): Hasan's take, thesis-first. The first
+    sentence is the headline; the rest sits below; byline with headshot."""
+    first, rest = _split_first_sentence(take_text)
+    rest_html = (f'    <p class="take-rest">{_h(rest)}</p>' if rest else "")
+    byline = (f'    <div class="take-byline">{photo_html}'
+              f'<span>Hasan Jad&#8217;s take &middot; AI, decoded for MENA leaders</span></div>')
+    return (f'  <div class="take-block" id="take">\n'
+            f'    <p class="take-label">THE WEEK IN ONE LINE</p>\n'
+            f'    <p class="take-headline">{_h(first)}</p>\n'
+            f'{rest_html}\n'
+            f'{byline}\n'
+            f'  </div>')
+
+
+def validate_thirty_seconds(thirty, story_fields):
+    """Phase 1 / P1-4: check a 30-second summary + number of the week against
+    the issue's stories. story_fields maps story link -> analysis dict.
+    Returns a list of (status, message) checks; empty of FAILs means valid."""
+    checks = []
+    if not isinstance(thirty, dict):
+        return [("FAIL", "30-second summary is missing")]
+    bullets = thirty.get("bullets") or []
+    if len(bullets) != 5:
+        checks.append(("FAIL", f"30-second summary has {len(bullets)} bullets; expected 5"))
+    else:
+        checks.append(("PASS", "30-second summary has exactly 5 bullets"))
+    fields = story_fields or {}
+    for b in bullets:
+        text = (b or {}).get("text", "")
+        link = (b or {}).get("story_link", "")
+        if _count_words(text) > WORD_BUDGETS["thirty_seconds_row"]:
+            checks.append(("FAIL", f"30-second bullet over "
+                           f"{WORD_BUDGETS['thirty_seconds_row']} words "
+                           f"({_count_words(text)}): {text[:40]}"))
+        if link not in fields:
+            checks.append(("FAIL", f"30-second bullet story_link not in the issue: {link}"))
+    if bullets and not any(f"over {WORD_BUDGETS['thirty_seconds_row']} words" in m
+                           for _, m in checks):
+        checks.append(("PASS", f"All 30-second bullets are "
+                       f"{WORD_BUDGETS['thirty_seconds_row']} words or fewer"))
+    if bullets and all((b or {}).get("story_link") in fields for b in bullets):
+        checks.append(("PASS", "Every 30-second bullet links to a story in the issue"))
+    number = thirty.get("number") or {}
+    figure = number.get("figure", "")
+    nlink = number.get("story_link", "")
+    context = number.get("context", "")
+    if nlink and nlink in fields:
+        f = fields[nlink]
+        parts = [str(f.get(k) or "") for k in
+                 ("headline", "so_what", "why_you_care", "what_happened", "tldr")]
+        parts.extend(str(b) for b in (f.get("bullets") or []))
+        hay = " ".join(parts)
+        if figure and figure in hay:
+            checks.append(("PASS", "Number of the week figure appears in its story"))
+        else:
+            checks.append(("FAIL", f"Number of the week figure {figure!r} not found in its story"))
+    else:
+        checks.append(("FAIL", f"Number of the week story_link not in the issue: {nlink}"))
+    if _count_words(context) > WORD_BUDGETS["number_context"]:
+        checks.append(("FAIL", f"Number of the week context over "
+                       f"{WORD_BUDGETS['number_context']} words "
+                       f"({_count_words(context)})"))
+    else:
+        checks.append(("PASS", f"Number of the week context is "
+                       f"{WORD_BUDGETS['number_context']} words or fewer"))
+    return checks
+
+
+def build_thirty_seconds(story_pairs):
+    """Phase 1 / P1-4: 'This week in 30 seconds' + 'Number of the week'.
+
+    One LLM call through the system guard. Input: only the verified analysis
+    fields (headline, why_you_care) of the first 5 stories in reading order.
+    Returns (thirty_dict, warns). On LLM failure or a failed validation the
+    blocks are left out and a WARN is returned — never placeholder text.
+    """
+    pairs = list(story_pairs or [])[:5]
+    if len(pairs) < 5:
+        return None, ["30-second summary / Number of the week omitted: fewer than 5 stories"]
+    fields = [{"headline": (data or {}).get("headline", art.get("title", "")),
+               "why_you_care": (data or {}).get("why_you_care", ""),
+               "link": art.get("link", "")} for art, data in pairs]
+    prompt = (
+        "You write the 'This week in 30 seconds' summary and the 'Number of the week' "
+        "for SIGNAL, a weekly AI newsletter.\n\n"
+        "Rules:\n"
+        "- Exactly 5 bullets, one per story below, in the order given.\n"
+        "- Each bullet is 14 words or fewer and restates that story's headline.\n"
+        "- Each bullet's story_link must equal that story's link exactly.\n"
+        "- The number's figure must appear EXACTLY as written in that story's "
+        "headline or why_you_care below. Do not reformat or round it.\n"
+        "- The number's context is 15 words or fewer.\n"
+        "- The number's story_link must equal that story's link exactly.\n\n"
+        'Return ONLY a JSON object: {"bullets": [{"text": "...", "story_link": "..."}], '
+        '"number": {"figure": "...", "context": "...", "story_link": "..."}}\n\n'
+        "Stories (verified analysis fields only):\n"
+        + json.dumps(fields)
+    )
+    try:
+        resp = _guarded_chat(prompt, TEMPERATURE)
+        thirty = json.loads(resp.choices[0].message.content)
+    except Exception as e:
+        print(f"  ✗ 30-second summary failed: {e}")
+        return None, ["30-second summary / Number of the week omitted (LLM call failed)"]
+    story_fields = {art.get("link"): (data or {}) for art, data in pairs}
+    problems = [m for st, m in validate_thirty_seconds(thirty, story_fields)
+                if st == "FAIL"]
+    if problems:
+        print("  ✗ 30-second summary failed validation: " + "; ".join(problems))
+        return None, ["30-second summary / Number of the week omitted "
+                      "(validation failed: " + "; ".join(problems) + ")"]
+    return thirty, []
+
+
+def render_thirty_seconds(thirty, stories):
+    """Phase 1 / P1-4: render the 'This week in 30 seconds' block for the web.
+    stories: [{link, tag, anchor}] in reading order. Empty input renders nothing."""
+    if not thirty or not (thirty.get("bullets") or []):
+        return ""
+    by_link = {s.get("link"): s for s in (stories or [])}
+    rows = []
+    for b in thirty["bullets"]:
+        link = b.get("story_link", "")
+        info = by_link.get(link, {})
+        tag = info.get("tag") or ""
+        anchor = info.get("anchor") or ""
+        href = f"#{anchor}" if anchor else _h(link, quote=True)
+        chip = (f'<span class="tag-chip{" tag-gulf" if tag == "Gulf" else ""}">'
+                f"{_h(tag)}</span>") if tag else ""
+        rows.append(f'<a class="ts-row" href="{href}">{chip}{_h(b.get("text", ""))}</a>')
+    return ('<div class="thirty-seconds">'
+            '<p class="thirty-label mono-label">This week in 30 seconds</p>'
+            + "".join(rows) + "</div>")
+
+
+def render_number_block(number, anchor=None):
+    """Phase 1 / P1-4: render the 'Number of the week' card for the web.
+    Empty input renders nothing. Figure is 36px (P1-11a design C)."""
+    if not number:
+        return ""
+    link = number.get("story_link", "")
+    href = f"#{anchor}" if anchor else link
+    link_html = ""
+    if href:
+        link_html = (f'<a class="number-link" href="{_h(href, quote=True)}"'
+                     f' target="_blank" rel="noopener">Read the story &rarr;</a>')
+    return ('<div class="number-card">'
+            '<p class="number-label mono-label">Number of the week</p>'
+            f'<p class="number-figure">{_h(str(number.get("figure", "")))}</p>'
+            f'<p class="number-context">{_h(str(number.get("context", "")))}</p>'
+            + link_html + "</div>")
+
+
+def _five_part_html(five):
+    """Phase 1b: the five story parts as HTML (So what, bullets, Do this
+    week). Empty parts render nothing — QA flags the missing part."""
+    out = ""
+    if five["so_what"]:
+        out += (f'      <p class="card-sowhat"><strong>So what:</strong> '
+                f'{_h(five["so_what"])}</p>\n')
+    if five["bullets"]:
+        items = "".join(f"<li>{_h(b)}</li>" for b in five["bullets"])
+        out += f'      <ul class="card-bullets">{items}</ul>\n'
+    if five["do_this_week"]:
+        out += (f'      <p class="card-action"><strong>Do this week:</strong> '
+                f'{_h(five["do_this_week"])}</p>\n')
+    return out
+
+
+def render_viral_block(article, data, anchor=None):
+    """Render the viral lead card. v10: all interpolated content is HTML-escaped.
+    Phase 1b: the five-part format (tag, headline, So what, bullets,
+    Do this week, Source)."""
     if not data or data.get("_analysis_failed"):
         return ""
+    five = _five_part(data, article, "business")
+    _anchor = f' id="{_h(anchor, quote=True)}"' if anchor else ""
     return f"""
-    <div class="card viral">
-      <div class="card-title">{_h(str(data.get('headline', article['title'])))}</div>
-      <p class="card-angle"><strong>Why you care:</strong> {_h(str(data.get('why_you_care', '')))}</p>
-      <p class="card-body">{_h(str(data.get('what_happened', '')))}</p>
-      <p class="card-action"><strong>Leader action:</strong> {_h(str(data.get('leader_action', '')))}</p>
-      <a class="source-link" href="{_h(article['link'], quote=True)}" target="_blank" rel="noopener">Read full story → {_h(article['source'])}</a>
+    <div class="card viral"{_anchor}>
+      {_tag_chip_html(data)}
+      <h3 class="card-title">{_h(five['headline'])}</h3>
+{_five_part_html(five)}      {_sources_html(data, article)}
     </div>"""
 
 
-def render_business_card(article, data):
-    """Render a business card. v10: all interpolated content is HTML-escaped."""
+def render_business_card(article, data, anchor=None):
+    """Render a business card. v10: all interpolated content is HTML-escaped.
+    Phase 1b: the five-part format."""
     if not data or data.get("_analysis_failed"):
         return ""
+    five = _five_part(data, article, "business")
+    _anchor = f' id="{_h(anchor, quote=True)}"' if anchor else ""
     return f"""
-    <div class="card">
-      <div class="card-title">{_h(str(data.get('headline', article['title'])))}</div>
-      <p class="card-angle"><strong>Why you care:</strong> {_h(str(data.get('why_you_care', '')))}</p>
-      <p class="card-body">{_h(str(data.get('what_happened', '')))}</p>
-      <p class="card-action"><strong>Leader action:</strong> {_h(str(data.get('leader_action', '')))}</p>
-      <a class="source-link" href="{_h(article['link'], quote=True)}" target="_blank" rel="noopener">Read full story → {_h(article['source'])}</a>
+    <div class="card strategic"{_anchor}>
+      {_tag_chip_html(data)}
+      <h3 class="card-title">{_h(five['headline'])}</h3>
+{_five_part_html(five)}      {_sources_html(data, article)}
     </div>"""
 
 
-def render_everyday_card(article, data):
-    """Render an everyday/consumer card. v10: all interpolated content is HTML-escaped."""
+def render_everyday_card(article, data, anchor=None):
+    """Render an everyday/consumer card. v10: all interpolated content is HTML-escaped.
+    Phase 1b: the same five-part order as every other story (D9)."""
     if not data or data.get("_analysis_failed"):
         return ""
+    five = _five_part(data, article, "everyday")
+    _anchor = f' id="{_h(anchor, quote=True)}"' if anchor else ""
     return f"""
-    <div class="card">
-      <div class="card-title">{_h(str(data.get('headline', article['title'])))}</div>
-      <p class="card-tldr"><strong>{_h(str(data.get('tldr', '')))}</strong></p>
-      <p class="card-body">{_h(str(data.get('in_plain_english', '')))}</p>
-      <p class="card-stake"><strong>Why you care:</strong> {_h(str(data.get('why_you_care', '')))}</p>
-      <p class="card-action"><strong>What to do:</strong> {_h(str(data.get('what_to_do', '')))}</p>
-      <a class="source-link" href="{_h(article['link'], quote=True)}" target="_blank" rel="noopener">Read full story → {_h(article['source'])}</a>
+    <div class="card consumer"{_anchor}>
+      {_tag_chip_html(data)}
+      <h3 class="card-title">{_h(five['headline'])}</h3>
+{_five_part_html(five)}      {_sources_html(data, article)}
     </div>"""
 
 
-def render_middle_east_block(me_items, gulf_watch=None):
-    """Render the Middle East section, with the v12.14 Gulf Watch strip on top."""
+def render_middle_east_block(me_items, gulf_watch=None, anchors=None):
+    """Render the Gulf section (Phase 1c part 3): the 2 region stories as
+    normal cards, then Gulf Watch as a plain list titled "Also this week in
+    the Gulf" — KSA items, then UAE items. No .me-block wrapper; the
+    section sits on the .gulf-band in the template."""
     gulf_watch = gulf_watch or []
-    ksa = [a for a in gulf_watch if a.get("_gulf_country") == "KSA"]
-    uae = [a for a in gulf_watch if a.get("_gulf_country") == "UAE"]
+    _gw_valid = [a for a, _ in gulf_watch_items(gulf_watch)]
+    ksa = [a for a in _gw_valid if a.get("_gulf_country") == "KSA"]
+    uae = [a for a in _gw_valid if a.get("_gulf_country") == "UAE"]
     has_gulf = bool(ksa or uae)
+    _gw_summaries = {a["link"]: sm for a, sm in gulf_watch_items(gulf_watch)}
+    def _gulf_list(country, arts):
+        items = "".join(
+            f'<a class="gulf-item" href="{_h(a["link"], quote=True)}" target="_blank" rel="noopener">'
+            f'<span class="gulf-headline">{_h(a["title"])}</span>'
+            f'<span class="gulf-summary">{_h(_gw_summaries.get(a["link"], ""))}</span>'
+            f'<span class="gulf-source">{_h(a["source"])}</span></a>'
+            for a in arts)
+        return f'<p class="gulf-country">{country}</p>{items}' if arts else ""
     if has_gulf:
-        def _gulf_col(flag, name, arts):
-            items = "".join(
-                f'<a class="gulf-item" href="{_h(a["link"], quote=True)}" target="_blank" rel="noopener">'
-                f'<span class="gulf-headline">{_h(a["title"])}</span>'
-                f'<span class="gulf-source">{_h(a["source"])}</span></a>'
-                for a in arts)
-            return f'<div class="gulf-col"><p class="gulf-country">{flag} {name}</p>{items}</div>'
         gulf_html = (
-            '<div class="gulf-watch">'
-            '<p class="gulf-watch-title">Gulf Watch <span>&mdash; KSA &amp; UAE at a glance</span></p>'
-            '<div class="gulf-cols">'
-            + (_gulf_col("&#x1f1f8;&#x1f1e6;", "Saudi Arabia", ksa) if ksa else "")
-            + (_gulf_col("&#x1f1e6;&#x1f1ea;", "UAE", uae) if uae else "")
-            + '</div></div>')
+            '<div class="gulf-watch-list">'
+            '<p class="gulf-list-title">Also this week in the Gulf</p>'
+            + _gulf_list("Saudi Arabia", ksa)
+            + _gulf_list("UAE", uae)
+            + '</div>')
     else:
         # v12.14 rule 4: honest-empty — say so rather than padding.
         gulf_html = (
-            '<div class="gulf-watch gulf-empty">'
-            '<p class="gulf-watch-title">Gulf Watch <span>&mdash; KSA &amp; UAE at a glance</span></p>'
+            '<div class="gulf-watch-list">'
+            '<p class="gulf-list-title">Also this week in the Gulf</p>'
             '<p class="gulf-empty-note">No qualifying KSA/UAE stories this week &mdash; nothing padded.</p>'
             '</div>')
     items_html = ""
     for art, data in me_items:
         if not data or data.get("_analysis_failed"):
             continue
+        five = _five_part(data, art, "middle_east")
+        _anchor = (anchors or {}).get(art.get("link", ""))
+        _id = f' id="{_h(_anchor, quote=True)}"' if _anchor else ""
         items_html += f"""
-        <div class="me-item">
-          <p class="me-headline">{_h(str(data.get('headline', art['title'])))}</p>
-          <p class="me-tldr">{_h(str(data.get('tldr', '')))}</p>
-          <a class="me-link" href="{_h(art['link'], quote=True)}" target="_blank" rel="noopener">Read more → {_h(art['source'])}</a>
+        <div class="card region"{_id}>
+          {_tag_chip_html(data)}
+          <h3 class="card-title">{_h(five['headline'])}</h3>
+{_five_part_html(five)}          {_sources_html(data, art)}
         </div>"""
     if not has_gulf and not items_html.strip():
-        return '<div class="me-block"><p style="color:var(--muted);font-size:13px;">No major Middle East AI stories this week.</p></div>'
-    return f'<div class="me-block">{gulf_html}{items_html}</div>'
+        return '<p class="gulf-empty-note">No major Middle East AI stories this week.</p>'
+    return f'{items_html}{gulf_html}'
 
 
 # =========================================================
@@ -3743,195 +4667,342 @@ def render_middle_east_block(me_items, gulf_watch=None):
 # Same content and section order as the web issue.
 _EMAIL_FONT = "Arial,Helvetica,sans-serif"
 
-def _email_section(num, title):
+def _email_section(num, title, purpose=None, gulf=False):
+    """Phase 1c part 3: the same clearer header as the web page, built as
+    table cells — a 28x28 number tab, the title, a purpose line and a short
+    accent bar. Inline styles, Arial. The Gulf header uses the orange tab
+    and bar, and the whole Gulf section sits on a #fff8f2 band."""
+    tab_bg = "#9a3412" if gulf else "#0b1220"
+    tab_fg = "#ffffff" if gulf else "#22d3ee"
+    bar = "#9a3412" if gulf else "#0e7490"
+    band = "background:#fff8f2;" if gulf else ""
+    purpose_html = ""
+    if purpose:
+        purpose_html = (
+            f'<p style="margin:8px 0 0 40px;font-family:{_EMAIL_FONT};'
+            f'font-size:14px;color:#4a5468;">{_h(purpose)}</p>')
     return (
-        f'<tr><td style="padding:26px 28px 4px 28px;">'
-        f'<p style="margin:0;font-family:{_EMAIL_FONT};font-size:11px;letter-spacing:2px;'
-        f'color:#0e7490;font-weight:bold;">{num} //</p>'
-        f'<p style="margin:2px 0 0 0;font-family:{_EMAIL_FONT};font-size:20px;'
-        f'font-weight:bold;color:#050d1f;">{_h(title)}</p>'
+        f'<tr><td style="padding:32px 28px 14px 28px;{band}">'
+        f'<table width="100%" cellpadding="0" cellspacing="0"><tr>'
+        f'<td width="28" height="28" align="center" valign="middle" '
+        f'style="width:28px;height:28px;background:{tab_bg};border-radius:6px;'
+        f'text-align:center;vertical-align:middle;">'
+        f'<span style="font-family:{_EMAIL_FONT};font-size:12px;'
+        f'font-weight:bold;color:{tab_fg};">{num}</span></td>'
+        f'<td style="padding-left:12px;vertical-align:middle;">'
+        f'<span style="font-family:{_EMAIL_FONT};font-size:22px;'
+        f'font-weight:bold;color:#111827;">{_h(title)}</span></td>'
+        f'</tr></table>'
+        f'{purpose_html}'
+        f'<table cellpadding="0" cellspacing="0" style="margin:10px 0 0 40px;">'
+        f'<tr><td width="32" height="2" '
+        f'style="width:32px;height:2px;background:{bar};"></td></tr></table>'
         f'</td></tr>')
 
-def _email_card(headline, body_rows, link=None, source=None):
-    rows = "".join(
+def _email_card_row(label, text):
+    """Phase 1 / P1-13: one email card row. The Do this week row is a
+    callout box: a one-cell table with a 3px accent left border on the
+    surface colour. Empty rows render nothing."""
+    if not text:
+        return ""
+    if label in ("Leader action", "What to do", "Do this week"):
+        return (
+            f'<table width="100%" cellpadding="0" cellspacing="0" '
+            f'style="background:#f3f6fb;border-left:3px solid #0e7490;margin:0 0 10px 0;">'
+            f'<tr><td style="padding:10px 12px;">'
+            f'<p style="margin:0;font-family:{_EMAIL_FONT};font-size:14px;line-height:1.6;'
+            f'color:#1a2438;"><strong style="color:#050d1f;">{_h(label)}:</strong> '
+            f'{_h(str(text))}</p></td></tr></table>')
+    return (
         f'<p style="margin:0 0 10px 0;font-family:{_EMAIL_FONT};font-size:14px;'
         f'line-height:1.6;color:#1a2438;">'
-        f'<strong style="color:#050d1f;">{_h(label)}:</strong> {_h(str(text))}</p>'
-        for label, text in body_rows if text)
-    link_html = ""
-    if link:
-        link_html = (
-            f'<p style="margin:8px 0 0 0;">'
+        f'<strong style="color:#050d1f;">{_h(label)}:</strong> {_h(str(text))}</p>')
+
+
+def _email_card(headline, body_rows, link=None, source=None, tag=None,
+                sources=None, bullets=None, headline_size=17, band=False):
+    """Phase 1b: the five-part email card — tag chip, headline, So what,
+    bullets, Do this week (callout), one source line. The source line is
+    the link: "Source: <Publication> →" (two sources: "Sources: A · B");
+    with no named sources the article link + source name is the line.
+    The old "Read full story" link is gone. Phase 1c part 3: band=True puts
+    the card on the Gulf section's #fff8f2 band."""
+    rows = ""
+    if body_rows:
+        rows += _email_card_row(body_rows[0][0], body_rows[0][1])
+        for b in (bullets or []):
+            rows += (
+                f'<p style="margin:0 0 6px 0;font-family:{_EMAIL_FONT};font-size:14px;'
+                f'line-height:1.6;color:#1a2438;">&bull; {_h(str(b))}</p>')
+        rows += "".join(_email_card_row(label, text)
+                        for label, text in body_rows[1:])
+    named = [(str(s.get("name", "")), s.get("url", ""))
+             for s in (sources or []) if s.get("url") and s.get("name")]
+    if named:
+        _links = " &middot; ".join(
+            f'<a href="{_h(url, quote=True)}" '
+            f'style="color:#0e7490;text-decoration:none;">'
+            f'{_h(name)} &rarr;</a>' for name, url in named)
+        label = "Source" if len(named) == 1 else "Sources"
+        sources_html = (
+            f'<p style="margin:0 0 10px 0;font-family:{_EMAIL_FONT};font-size:12px;'
+            f'color:#4a5468;"><strong style="color:#050d1f;">{label}:</strong> '
+            f'{_links}</p>')
+    elif link and source:
+        sources_html = (
+            f'<p style="margin:0 0 10px 0;font-family:{_EMAIL_FONT};font-size:12px;'
+            f'color:#4a5468;"><strong style="color:#050d1f;">Source:</strong> '
             f'<a href="{_h(link, quote=True)}" '
-            f'style="font-family:{_EMAIL_FONT};font-size:12px;font-weight:bold;'
-            f'color:#0e7490;text-decoration:none;">'
-            f'Read full story &rarr; {_h(source or "Source")}</a></p>')
+            f'style="color:#0e7490;text-decoration:none;">'
+            f'{_h(source)} &rarr;</a></p>')
+    else:
+        sources_html = ""
+    chip_html = ""
+    _t = _validate_tag(tag)
+    if _t:
+        _fg, _bg = ("#9a3412", "#fdf0e6") if _t == "Gulf" else ("#0b5566", "#e6f4f7")
+        chip_html = (
+            f'<p style="margin:0 0 8px 0;"><span style="font-family:{_EMAIL_FONT};'
+            f'font-size:10px;font-weight:bold;color:{_fg};background:{_bg};'
+            f'padding:2px 7px;border-radius:3px;">{_h(_t.upper())}</span></p>')
+    _band = "background:#fff8f2;" if band else ""
     return (
-        f'<tr><td style="padding:8px 28px 8px 28px;">'
+        f'<tr><td style="padding:8px 28px 8px 28px;{_band}">'
         f'<table width="100%" cellpadding="0" cellspacing="0" '
         f'style="background:#ffffff;border:1px solid #d9dfe9;border-left:3px solid #0e7490;">'
         f'<tr><td style="padding:16px 18px;">'
-        f'<p style="margin:0 0 10px 0;font-family:{_EMAIL_FONT};font-size:16px;'
+        f'{chip_html}<p style="margin:0 0 10px 0;font-family:{_EMAIL_FONT};font-size:{headline_size}px;'
         f'font-weight:bold;color:#050d1f;line-height:1.4;">{_h(str(headline))}</p>'
-        f'{rows}{link_html}</td></tr></table></td></tr>')
+        f'{rows}{sources_html}</td></tr></table></td></tr>')
 
 def _email_gulf_watch(gulf_watch):
-    ksa = [a for a in gulf_watch if a.get("_gulf_country") == "KSA"]
-    uae = [a for a in gulf_watch if a.get("_gulf_country") == "UAE"]
+    """Phase 1c part 3: Gulf Watch is a plain list — "Also this week in the
+    Gulf", KSA items then UAE items, each with a headline, a one-line
+    summary and the source. The band background is #fff8f2."""
+    _gw_valid = [a for a, _ in gulf_watch_items(gulf_watch)]
+    ksa = [a for a in _gw_valid if a.get("_gulf_country") == "KSA"]
+    uae = [a for a in _gw_valid if a.get("_gulf_country") == "UAE"]
     if not ksa and not uae:
         # v12.14 rule 4: honest-empty — say so rather than padding.
         return (
-            f'<tr><td style="padding:8px 28px 8px 28px;">'
-            f'<table width="100%" cellpadding="0" cellspacing="0" '
-            f'style="background:#f3f6fb;border:1px solid #d9dfe9;">'
+            f'<tr><td style="padding:8px 28px 8px 28px;background:#fff8f2;">'
+            f'<table width="100%" cellpadding="0" cellspacing="0">'
             f'<tr><td style="padding:12px 16px;">'
-            f'<p style="margin:0;font-family:{_EMAIL_FONT};font-size:13px;font-weight:bold;'
-            f'color:#050d1f;">Gulf Watch '
-            f'<span style="font-weight:normal;color:#4a5468;">&mdash; KSA &amp; UAE at a glance</span></p>'
+            f'<p style="margin:0;font-family:{_EMAIL_FONT};font-size:15px;font-weight:bold;'
+            f'color:#050d1f;">Also this week in the Gulf</p>'
             f'<p style="margin:6px 0 0 0;font-family:{_EMAIL_FONT};font-size:12px;'
             f'color:#7b859a;font-style:italic;">No qualifying KSA/UAE stories this week '
             f'&mdash; nothing padded.</p>'
             f'</td></tr></table></td></tr>')
-    def _col(flag, name, arts, full_width=False):
-        items = "".join(
+    _gw_summaries = {a["link"]: sm for a, sm in gulf_watch_items(gulf_watch)}
+    def _items(arts):
+        return "".join(
             f'<p style="margin:0 0 10px 0;font-family:{_EMAIL_FONT};font-size:13px;'
             f'line-height:1.5;">'
             f'<a href="{_h(a["link"], quote=True)}" '
             f'style="color:#1a2438;text-decoration:none;">{_h(a["title"])}</a><br>'
+            f'<span style="font-size:12px;color:#4a5468;">'
+            f'{_h(_gw_summaries.get(a["link"], ""))}</span><br>'
             f'<span style="font-size:10px;letter-spacing:1px;color:#7b859a;">'
             f'{_h(a["source"])}</span></p>'
             for a in arts)
-        width = "100%" if full_width else "50%"
+    def _group(country, arts):
+        if not arts:
+            return ""
         return (
-            f'<td width="{width}" valign="top" style="padding:6px 8px 0 8px;">'
             f'<p style="margin:0 0 8px 0;font-family:{_EMAIL_FONT};font-size:12px;'
-            f'font-weight:bold;color:#050d1f;">{flag} {_h(name)}</p>{items}</td>')
+            f'font-weight:bold;color:#050d1f;">{_h(country)}</p>'
+            f'{_items(arts)}')
     return (
-        f'<tr><td style="padding:8px 28px 8px 28px;">'
-        f'<table width="100%" cellpadding="0" cellspacing="0" '
-        f'style="background:#f3f6fb;border:1px solid #d9dfe9;">'
+        f'<tr><td style="padding:8px 28px 8px 28px;background:#fff8f2;">'
+        f'<table width="100%" cellpadding="0" cellspacing="0">'
         f'<tr><td style="padding:12px 16px 4px 16px;">'
-        f'<p style="margin:0;font-family:{_EMAIL_FONT};font-size:13px;font-weight:bold;'
-        f'color:#050d1f;">Gulf Watch '
-        f'<span style="font-weight:normal;color:#4a5468;">&mdash; KSA &amp; UAE at a glance</span></p>'
+        f'<p style="margin:0;font-family:{_EMAIL_FONT};font-size:15px;font-weight:bold;'
+        f'color:#050d1f;">Also this week in the Gulf</p>'
         f'</td></tr>'
-        f'<tr><td style="padding:4px 8px 10px 8px;">'
-        f'<table width="100%" cellpadding="0" cellspacing="0"><tr>'
-        f'{_col("&#x1f1f8;&#x1f1e6;", "Saudi Arabia", ksa, full_width=not uae) if ksa else ""}'
-        f'{_col("&#x1f1e6;&#x1f1ea;", "UAE", uae, full_width=not ksa) if uae else ""}'
-        f'</tr></table></td></tr></table></td></tr>')
+        f'<tr><td style="padding:4px 16px 10px 16px;">'
+        f'{_group("Saudi Arabia", ksa)}'
+        f'{_group("UAE", uae)}'
+        f'</td></tr></table></td></tr>')
+
+def _email_take(take_text):
+    """Phase 1 / P1-11a (design C): the take in email-safe form."""
+    first, rest = _split_first_sentence(take_text or HASAN_TAKE_PLACEHOLDER)
+    photo = ""
+    if AUTHOR_PHOTO_URL:
+        photo = (f'<img src="{_h(AUTHOR_PHOTO_URL, quote=True)}" alt="Hasan Jad" '
+                 f'width="32" height="32" '
+                 f'style="border-radius:50%;vertical-align:middle;margin-right:8px;">')
+    rest_html = ""
+    if rest:
+        rest_html = (f'<p style="margin:8px 0 0 0;font-family:{_EMAIL_FONT};font-size:14px;'
+                     f'line-height:1.6;color:#374151;">{_h(rest)}</p>')
+    return (
+        f'<tr><td style="padding:16px 28px 0 28px;">'
+        f'<p style="margin:0 0 8px 0;font-family:{_EMAIL_FONT};font-size:11px;'
+        f'letter-spacing:2px;color:#0e7490;font-weight:bold;">THE WEEK IN ONE LINE</p>'
+        f'<p style="margin:0;font-family:{_EMAIL_FONT};font-size:26px;font-weight:bold;'
+        f'line-height:1.18;color:#111827;">{_h(first)}</p>'
+        f'{rest_html}'
+        f'<p style="margin:12px 0 0 0;font-family:{_EMAIL_FONT};font-size:13px;'
+        f'color:#4a5468;">{photo}Hasan Jad&#8217;s take &middot; AI, decoded for MENA leaders</p>'
+        f'</td></tr>')
+
 
 def build_email_html(issue_number_str, today, viral=None, viral_data=None,
                      biz_pairs=None, eve_pairs=None, me_items=None,
-                     gulf_watch=None, tip=None):
-    """v12.9: build the email-safe HTML version of the issue for Kit broadcasts."""
+                     gulf_watch=None, tip=None, thirty_seconds=None,
+                     number_of_week=None, story_tags=None,
+                     take_text=None, reading_time="", hasan_angle=""):
+    """v12.9: build the email-safe HTML version of the issue for Kit broadcasts.
+    Phase 1b: the five-part story format, and the HASAN'S ANGLE row renders
+    only when angle text is given (D6: an empty angle renders nothing)."""
     body = []
     # Preheader (hidden preview snippet)
     body.append(
         '<div style="display:none;max-height:0;overflow:hidden;opacity:0;">'
         'Five minutes. The AI stories that matter.</div>')
 
-    # Masthead
-    photo = ""
-    if AUTHOR_PHOTO_URL:
-        photo = (f'<img src="{_h(AUTHOR_PHOTO_URL, quote=True)}" alt="Hasan Jad" width="44" '
-                 f'style="display:block;border-radius:50%;margin:0 auto 8px auto;">')
+    # Phase 1 / P1-11a (design C): dark header cell, same order as the web issue.
+    _meta = f"ISSUE #{_h(issue_number_str)} &middot; {_h(_date_short_display(today))}"
+    if reading_time:
+        _meta += f" &middot; {_h(reading_time)}"
     body.append(
-        f'<tr><td align="center" style="padding:30px 28px 6px 28px;">{photo}'
-        f'<p style="margin:0;font-family:{_EMAIL_FONT};font-size:30px;font-weight:bold;'
-        f'letter-spacing:6px;color:#050d1f;">SIGNAL</p>'
-        f'<p style="margin:6px 0 0 0;font-family:{_EMAIL_FONT};font-size:13px;'
-        f'color:#4a5468;">The AI stories that matter, in five minutes flat.</p>'
-        f'<p style="margin:10px 0 0 0;font-family:{_EMAIL_FONT};font-size:12px;'
-        f'color:#7b859a;">Issue #{_h(issue_number_str)} &mdash; {_h(today)}<br>'
-        f'By <strong style="color:#050d1f;">Hasan Jad</strong> &mdash; '
-        f'AI, decoded for MENA leaders</p>'
-        f'</td></tr>')
-    body.append(
-        f'<tr><td style="padding:14px 28px 0 28px;">'
-        f'<table width="100%" cellpadding="0" cellspacing="0">'
-        f'<tr><td style="border-top:2px solid #0e7490;font-size:0;line-height:0;">&nbsp;</td></tr>'
-        f'</table></td></tr>')
-    # v12.14 rule 8: subscribe block 1 of 2 — right after the intro (forwarded readers)
-    if KIT_SIGNUP_URL:
-        body.append(
-            f'<tr><td align="center" style="padding:14px 28px 4px 28px;">'
-            f'<p style="margin:0;font-family:{_EMAIL_FONT};font-size:12px;color:#4a5468;">'
-            f'Was this forwarded to you? '
-            f'<a href="{_h(KIT_SIGNUP_URL, quote=True)}" '
-            f'style="color:#0e7490;text-decoration:none;font-weight:bold;">Subscribe free &rarr;</a></p>'
-            f'</td></tr>')
-    # v12.14 rule 7: Hasan's voice at the top (filled at review, never by the agent)
-    body.append(
-        f'<tr><td style="padding:10px 28px 0 28px;">'
-        f'<p style="margin:0;padding:10px 12px;border:1px dashed #94a3b8;border-radius:6px;'
-        f'font-family:{_EMAIL_FONT};font-size:12px;color:#475569;">'
-        f'<strong>Hasan&#8217;s take</strong><br>{HASAN_TAKE_PLACEHOLDER}</p></td></tr>')
+        f'<tr><td style="background:#0b1220;padding:20px 28px 16px 28px;">'
+        f'<p style="margin:0;font-family:{_EMAIL_FONT};font-size:24px;font-weight:bold;'
+        f'color:#ffffff;">SIGN<span style="color:#22d3ee;">AL</span></p>'
+        f'<p style="margin:8px 0 0 0;font-family:{_EMAIL_FONT};font-size:11px;'
+        f'color:#9aa4b8;">{_meta}</p></td></tr>')
+    # Phase 1 / P1-11a (design C): the take, thesis-first.
+    body.append(_email_take(take_text))
 
-    # 01 Viral lead
+    # Phase 1 / P1-4: 30-second summary + number of the week (email-safe)
+    if thirty_seconds and thirty_seconds.get("bullets"):
+        _rows = ""
+        for _b in thirty_seconds["bullets"]:
+            _tag = (story_tags or {}).get(_b.get("story_link", ""), "")
+            if _tag == "Gulf":
+                _chip = ('<span style="font-family:' + _EMAIL_FONT + ';font-size:10px;'
+                         'font-weight:bold;color:#9a3412;background:#fdf0e6;'
+                         'padding:2px 7px;border-radius:3px;">GULF</span> ')
+            elif _tag:
+                _chip = ('<span style="font-family:' + _EMAIL_FONT + ';font-size:10px;'
+                         'font-weight:bold;color:#0b5566;background:#e6f4f7;'
+                         'padding:2px 7px;border-radius:3px;">' + _h(_tag.upper()) + '</span> ')
+            else:
+                _chip = ""
+            _rows += (
+                f'<p style="margin:0 0 8px 0;font-family:{_EMAIL_FONT};font-size:14px;'
+                f'line-height:1.5;color:#1a2438;">'
+                f'<a href="{_h(_b.get("story_link", ""), quote=True)}" '
+                f'style="color:#1a2438;text-decoration:none;">{_chip}'
+                f'{_h(_b.get("text", ""))}</a></p>')
+        body.append(
+            f'<tr><td style="padding:10px 28px 0 28px;">'
+            f'<p style="margin:0 0 8px 0;font-family:{_EMAIL_FONT};font-size:11px;'
+            f'letter-spacing:2px;color:#0e7490;font-weight:bold;">'
+            f'THIS WEEK IN 30 SECONDS</p>{_rows}</td></tr>')
+    if number_of_week:
+        body.append(
+            f'<tr><td style="padding:10px 28px 0 28px;">'
+            f'<table width="100%" cellpadding="0" cellspacing="0" '
+            f'style="background:#f3f6fb;border-radius:12px;">'
+            f'<tr><td style="padding:14px 18px;">'
+            f'<p style="margin:0 0 4px 0;font-family:{_EMAIL_FONT};font-size:11px;'
+            f'letter-spacing:2px;color:#0e7490;font-weight:bold;">NUMBER OF THE WEEK</p>'
+            f'<p style="margin:0;font-family:{_EMAIL_FONT};font-size:36px;font-weight:bold;'
+            f'color:#111827;line-height:1.1;">{_h(str(number_of_week.get("figure", "")))}</p>'
+            f'<p style="margin:6px 0 0 0;font-family:{_EMAIL_FONT};font-size:14px;'
+            f'color:#374151;">{_h(str(number_of_week.get("context", "")))}</p>'
+            f'<p style="margin:8px 0 0 0;"><a href="'
+            f'{_h(number_of_week.get("story_link", ""), quote=True)}" '
+            f'style="font-family:{_EMAIL_FONT};font-size:12px;color:#0e7490;'
+            f'text-decoration:none;">Read the story &rarr;</a></p>'
+            f'</td></tr></table></td></tr>')
+
+    # 01 The Lead
     if viral and viral_data and not viral_data.get("_analysis_failed"):
-        body.append(_email_section("01", "The Viral Lead"))
+        _five = _five_part(viral_data, viral, "business")
+        body.append(_email_section("01", "The Lead",
+                                   "The one story to know this week"))
         body.append(_email_card(
-            viral_data.get("headline", viral["title"]),
-            [("Why you care", viral_data.get("why_you_care", "")),
-             ("What happened", viral_data.get("what_happened", "")),
-             ("Leader action", viral_data.get("leader_action", ""))],
-            link=viral.get("link"), source=viral.get("source")))
-        # v12.14 rule 7: Hasan's voice under the lead
-        body.append(
-            f'<tr><td style="padding:0 28px 0 28px;">'
-            f'<p style="margin:0 0 6px 0;padding:8px 10px;border-left:3px solid #0e7490;'
-            f'font-family:{_EMAIL_FONT};font-size:12px;color:#475569;font-style:italic;">'
-            f'{HASAN_ANGLE_PLACEHOLDER}</p></td></tr>')
+            _five["headline"],
+            [("So what", _five["so_what"]),
+             ("Do this week", _five["do_this_week"])],
+            link=viral.get("link"), source=viral.get("source"),
+            tag=viral_data.get("tag"),
+            sources=viral_data.get("sources"), bullets=_five["bullets"],
+            headline_size=20))
+        # v12.14 rule 7 / Phase 1b D6: Hasan's voice under the lead — the
+        # angle row renders only when angle text is given.
+        if hasan_angle:
+            body.append(
+                f'<tr><td style="padding:0 28px 0 28px;">'
+                f'<p style="margin:0 0 6px 0;padding:8px 10px;border-left:3px solid #0e7490;'
+                f'font-family:{_EMAIL_FONT};font-size:12px;color:#475569;font-style:italic;">'
+                f'{_h(hasan_angle)}</p></td></tr>')
 
-    # 02 Strategic Briefing
+    # 02 Strategy
     biz_pairs = biz_pairs or []
     if any(d and not d.get("_analysis_failed") for _, d in biz_pairs):
-        body.append(_email_section("02", "Strategic Briefing"))
+        body.append(_email_section("02", "Strategy",
+                                   "Moves that change your AI decisions"))
         for art, data in biz_pairs:
             if not data or data.get("_analysis_failed"):
                 continue
+            _five = _five_part(data, art, "business")
             body.append(_email_card(
-                data.get("headline", art["title"]),
-                [("Why you care", data.get("why_you_care", "")),
-                 ("What happened", data.get("what_happened", "")),
-                 ("Leader action", data.get("leader_action", ""))],
-                link=art.get("link"), source=art.get("source")))
+                _five["headline"],
+                [("So what", _five["so_what"]),
+                 ("Do this week", _five["do_this_week"])],
+                link=art.get("link"), source=art.get("source"),
+                tag=data.get("tag"), sources=data.get("sources"),
+                bullets=_five["bullets"]))
 
-    # 03 From the Region (+ Gulf Watch)
+    # 03 The Gulf (+ Gulf Watch)
     me_items = me_items or []
     gulf_html = _email_gulf_watch(gulf_watch or [])
     me_cards = []
     for art, data in me_items:
         if not data or data.get("_analysis_failed"):
             continue
+        _five = _five_part(data, art, "middle_east")
         me_cards.append(_email_card(
-            data.get("headline", art["title"]),
-            [("Why it matters", data.get("tldr", ""))],
-            link=art.get("link"), source=art.get("source")))
+            _five["headline"],
+            [("So what", _five["so_what"]),
+             ("Do this week", _five["do_this_week"])],
+            link=art.get("link"), source=art.get("source"),
+            tag=data.get("tag"), sources=data.get("sources"),
+            bullets=_five["bullets"], band=True))
     if gulf_html or me_cards:
-        body.append(_email_section("03", "From the Region"))
+        body.append(_email_section("03", "The Gulf",
+                                   "What moved in Saudi Arabia and the UAE",
+                                   gulf=True))
         if gulf_html:
             body.append(gulf_html)
         body.extend(me_cards)
 
-    # 04 Consumer Signals
+    # 04 Consumer
     eve_pairs = eve_pairs or []
     if any(d and not d.get("_analysis_failed") for _, d in eve_pairs):
-        body.append(_email_section("04", "Consumer Signals"))
+        body.append(_email_section("04", "Consumer",
+                                   "What your customers will use next"))
         for art, data in eve_pairs:
             if not data or data.get("_analysis_failed"):
                 continue
+            _five = _five_part(data, art, "everyday")
             body.append(_email_card(
-                data.get("headline", art["title"]),
-                [("In plain English", data.get("in_plain_english", "")),
-                 ("Why you care", data.get("why_you_care", "")),
-                 ("What to do", data.get("what_to_do", ""))],
-                link=art.get("link"), source=art.get("source")))
+                _five["headline"],
+                [("So what", _five["so_what"]),
+                 ("Do this week", _five["do_this_week"])],
+                link=art.get("link"), source=art.get("source"),
+                tag=data.get("tag"), sources=data.get("sources"),
+                bullets=_five["bullets"]))
 
-    # 05 Tip of the Week
+    # 05 Tip of the week
     if tip:
-        body.append(_email_section("05", "Tip of the Week"))
+        body.append(_email_section("05", "Tip of the week",
+                                   "One thing to try this week"))
         rows = [("Tip", tip.get("title", "AI Tip"))]
         if tip.get("what"):
             rows.append(("What it is", tip.get("what")))
@@ -3944,9 +5015,11 @@ def build_email_html(issue_number_str, today, viral=None, viral_data=None,
     if KIT_SIGNUP_URL:
         forward_line = (
             f'<p style="margin:0 0 8px 0;font-family:{_EMAIL_FONT};font-size:12px;color:#4a5468;">'
-            f'Was this forwarded to you? '
+            f'Forward this to a colleague who should read it.</p>'
+            f'<p style="margin:0 0 8px 0;font-family:{_EMAIL_FONT};font-size:12px;color:#4a5468;">'
             f'<a href="{_h(KIT_SIGNUP_URL, quote=True)}" '
-            f'style="color:#0e7490;text-decoration:none;font-weight:bold;">Subscribe free &rarr;</a></p>'
+            f'style="color:#0e7490;text-decoration:none;font-weight:bold;">'
+            f'Forwarded this? Subscribe &rarr;</a></p>'
         )
     body.append(
         f'<tr><td align="center" style="padding:26px 28px 30px 28px;">'
@@ -3954,6 +5027,11 @@ def build_email_html(issue_number_str, today, viral=None, viral_data=None,
         f'<a href="{_h(PAGES_BASE_URL, quote=True)}/" '
         f'style="color:#0e7490;text-decoration:none;font-weight:bold;">Browse the archive &rarr;</a></p>'
         + forward_line +
+        f'<p style="margin:0 0 4px 0;font-family:{_EMAIL_FONT};font-size:13px;'
+        f'font-weight:bold;color:#111827;">'
+        f'The AI stories that matter, in five minutes flat.</p>'
+        f'<p style="margin:0 0 8px 0;font-family:{_EMAIL_FONT};font-size:11px;color:#7b859a;">'
+        f'Curated for leaders &amp; curious minds &middot; Every Monday &middot; Dubai 08:00 GST</p>'
         f'<p style="margin:0;font-family:{_EMAIL_FONT};font-size:11px;color:#7b859a;'
         f'line-height:1.6;">&mdash; Hasan<br>'
         f'<em>Represents my own views and not those of my employer.</em></p>'
@@ -3962,6 +5040,8 @@ def build_email_html(issue_number_str, today, viral=None, viral_data=None,
     return (
         '<!DOCTYPE html><html><head><meta charset="utf-8">'
         '<meta name="viewport" content="width=device-width,initial-scale=1">'
+        '<meta name="color-scheme" content="light dark">'
+        '<meta name="supported-color-schemes" content="light dark">'
         '<title>SIGNAL</title></head>'
         '<body style="margin:0;padding:0;background:#eef1f7;">'
         '<table width="100%" cellpadding="0" cellspacing="0" style="background:#eef1f7;">'
@@ -3978,10 +5058,13 @@ def render_tip_block(tip):
         return ""
     link_url = _validate_tip_url(tip.get("link_url", ""))
     return f"""
-    <div class="section-header">
-      <span class="index">05 //</span>
-      <h2>Tip of the Week</h2>
-      <span class="rule"></span>
+    <div class="section-header" id="tip">
+      <div class="section-head-row">
+        <span class="section-tab">05</span>
+        <h2>Tip of the week</h2>
+      </div>
+      <p class="section-purpose">One thing to try this week</p>
+      <span class="section-bar"></span>
     </div>
     <div class="tip-block">
       <div class="tip-title">{_h(str(tip.get('title', 'AI Tip')))}</div>
@@ -3998,7 +5081,8 @@ def _author_context():
     tagline = _h(AUTHOR_TAGLINE)
     photo = ""
     if AUTHOR_PHOTO_URL.startswith("http"):
-        photo = f'<img class="byline-photo" src="{_h(AUTHOR_PHOTO_URL, quote=True)}" alt="{name}">'
+        photo = (f'<img class="take-photo" src="{_h(AUTHOR_PHOTO_URL, quote=True)}" '
+                 f'alt="{name}" width="32" height="32">')
     social = " \u00b7 ".join(
         f'<a href="{_h(url, quote=True)}" target="_blank" rel="noopener">{_h(label)}</a>'
         for label, url in SOCIAL_LINKS.items()
@@ -4241,28 +5325,28 @@ def export_linkedin_post(date_str, issue_number, viral_pair, biz_pairs, eve_pair
     # ── TL;DR bullet summary of ALL sections (one line each) ──
     lines.append("Here's what's inside:")
     lines.append("")
-    # 01 Viral Lead
+    # 01 The Lead
     if viral_pair:
         art, data = viral_pair
-        lines.append(f"01 | The Viral Lead — {data.get('headline', art['title'])}")
-    # 02 Strategic Briefing
+        lines.append(f"01 | The Lead — {data.get('headline', art['title'])}")
+    # 02 Strategy
     biz_headlines = [d.get('headline', a['title']) for a, d in biz_pairs
                      if d and not d.get("_analysis_failed")]
     if biz_headlines:
-        lines.append(f"02 | Strategic Briefing — {biz_headlines[0]}" + (f" + {len(biz_headlines)-1} more" if len(biz_headlines) > 1 else ""))
-    # 03 From the Region
+        lines.append(f"02 | Strategy — {biz_headlines[0]}" + (f" + {len(biz_headlines)-1} more" if len(biz_headlines) > 1 else ""))
+    # 03 The Gulf
     me_headlines = [d.get('headline', a['title']) for a, d in me_items
                     if d and not d.get("_analysis_failed")]
     if me_headlines:
-        lines.append(f"03 | From the Region — {me_headlines[0]}" + (f" + {len(me_headlines)-1} more" if len(me_headlines) > 1 else ""))
-    # 04 Consumer Signals
+        lines.append(f"03 | The Gulf — {me_headlines[0]}" + (f" + {len(me_headlines)-1} more" if len(me_headlines) > 1 else ""))
+    # 04 Consumer
     eve_headlines = [d.get('headline', a['title']) for a, d in eve_pairs
                      if d and not d.get("_analysis_failed")]
     if eve_headlines:
-        lines.append(f"04 | Consumer Signals — {eve_headlines[0]}" + (f" + {len(eve_headlines)-1} more" if len(eve_headlines) > 1 else ""))
-    # 05 Tip of the Week
+        lines.append(f"04 | Consumer — {eve_headlines[0]}" + (f" + {len(eve_headlines)-1} more" if len(eve_headlines) > 1 else ""))
+    # 05 Tip of the week
     if tip:
-        lines.append(f"05 | Tip of the Week — {tip.get('title', 'AI Tip')}")
+        lines.append(f"05 | Tip of the week — {tip.get('title', 'AI Tip')}")
     # v10: Hasan's Take
     if take:
         if take.get("mode") == "placeholder":
@@ -4732,6 +5816,44 @@ def parse_args(argv=None):
     return ap.parse_args(argv)
 
 
+def _share_bar_html(issue_url, issue_number_str):
+    """Phase 1 / P1-17: the share bar, shared by generate_newsletter and
+    tools/build_issue.py. Built from the issue URL; never copied per issue."""
+    share_url_encoded = issue_url.replace(':', '%3A').replace('/', '%2F')
+    share_text_encoded = f"SIGNAL%20%23{issue_number_str}%20%E2%80%94%20AI%20Intelligence%20Briefing"
+    return f'''<div class="share-bar">
+      <span class="share-label">Share this issue</span>
+      <a class="share-btn" href="https://www.linkedin.com/sharing/share-offsite/?url={share_url_encoded}" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
+        LinkedIn
+      </a>
+      <a class="share-btn" href="https://twitter.com/intent/tweet?url={share_url_encoded}&text={share_text_encoded}" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+        X
+      </a>
+      <a class="share-btn" href="https://wa.me/?text={share_text_encoded}%20{share_url_encoded}" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+        WhatsApp
+      </a>
+      <a class="share-btn" href="#" onclick="navigator.clipboard.writeText('{issue_url}');this.textContent='Copied!';return false;">
+        &#128279; Copy link
+      </a>
+    </div>'''
+
+
+def _email_capture_html():
+    """Phase 1 / P1-17: the subscribe box, shared by generate_newsletter and
+    tools/build_issue.py. Empty when no signup URL is configured.
+    Phase 1b / D7: heading "Get SIGNAL every Monday", button "Subscribe",
+    no sub-line."""
+    if not KIT_SIGNUP_URL:
+        return ""
+    return f'''<div class="email-capture">
+      <p class="ec-headline">Get SIGNAL every Monday</p>
+      <a class="ec-button" href="{KIT_SIGNUP_URL}" target="_blank" rel="noopener">Subscribe</a>
+    </div>'''
+
+
 def generate_newsletter(publish=False, force_lead=None, force_issue=None):
     """Run the SIGNAL pipeline.
 
@@ -4840,39 +5962,58 @@ def generate_newsletter(publish=False, force_lead=None, force_issue=None):
             analyses[art["link"]] = analyze_article(art, audience)
         return analyses[art["link"]]
 
-    # 6a) Viral lead
+    # Phase 1 / P1-4: story anchors in reading order (viral, business,
+    # region, consumer) — the 30-second rows link to these ids.
+    _anchor_order = ([viral] if viral else []) + list(picks["business"]) + \
+        list(picks["middle_east"]) + list(picks["everyday"])
+    _anchors = {a["link"]: f"story-{i}" for i, a in enumerate(_anchor_order)}
+
+    # 6a) Viral lead — the section header lives in the template (id="lead",
+    # Phase 1 / P1-11); this fragment is just the card, so the rendered
+    # issue has one h2 per section (Phase 1 / P1-15).
     viral_html = ""
     viral_data = {}
     if viral:
         print("\nWriting viral lead...")
         viral_data = _sharpen_pair(viral, _analyze_once(viral, "viral"), "viral")
-        viral_html = f"""
-        <div class="section-header">
-          <span class="index">01 //</span>
-          <h2>The Viral Lead</h2>
-          <span class="rule"></span>
-        </div>
-        {render_viral_block(viral, viral_data)}
-        """
+        viral_html = render_viral_block(viral, viral_data,
+                                        anchor=_anchors.get(viral["link"]))
 
     # 6b) Business cards
     print("\nWriting business cards...")
     biz_pairs = [(art, _sharpen_pair(art, _analyze_once(art, "business"), "business"))
                  for art in picks["business"]]
-    biz_html = "".join(render_business_card(art, data) for art, data in biz_pairs)
+    biz_html = "".join(render_business_card(art, data, anchor=_anchors.get(art["link"]))
+                       for art, data in biz_pairs)
 
     # 6c) Middle East section
     print("\nWriting Middle East section...")
     me_items = [(art, _analyze_once(art, "middle_east")) for art in picks["middle_east"]]
-    me_html = render_middle_east_block(me_items, picks.get("gulf_watch", []))
+    me_html = render_middle_east_block(me_items, picks.get("gulf_watch", []),
+                                       anchors=_anchors)
 
     # 6d) Everyday cards
     print("\nWriting everyday cards...")
     eve_pairs = [(art, _analyze_once(art, "everyday")) for art in picks["everyday"]]
-    eve_html = "".join(render_everyday_card(art, data) for art, data in eve_pairs)
+    eve_html = "".join(render_everyday_card(art, data, anchor=_anchors.get(art["link"]))
+                       for art, data in eve_pairs)
 
     # 6e) Tip of the Week (already generated above for QA)
     tip_html = render_tip_block(tip)
+
+    # 6e2) Phase 1 / P1-4: 30-second summary + number of the week.
+    _reading_pairs = ([(viral, viral_data)] if viral else []) + biz_pairs + \
+        me_items + eve_pairs
+    thirty_seconds, thirty_warns = build_thirty_seconds(_reading_pairs[:5])
+    thirty_fields = {a["link"]: d for a, d in _reading_pairs}
+    _thirty_stories = [{"link": a["link"], "tag": (d or {}).get("tag"),
+                        "anchor": _anchors.get(a["link"])}
+                       for a, d in _reading_pairs[:5]]
+    thirty_seconds_block = render_thirty_seconds(thirty_seconds, _thirty_stories)
+    number_block = ""
+    if thirty_seconds:
+        _num_anchor = _anchors.get(thirty_seconds["number"].get("story_link", ""))
+        number_block = render_number_block(thirty_seconds["number"], anchor=_num_anchor)
 
     # 6f) v10 FAIL-CLOSED RENDER CHECK — hollow output must never publish.
     hollow = []
@@ -4905,7 +6046,14 @@ def generate_newsletter(publish=False, force_lead=None, force_issue=None):
     qa_passed, qa_checks = run_qa_checks(viral, picks, tip, podcast_report,
                                          cull_report=cull_report,
                                          analysis_pairs=([(viral, viral_data)] if viral else []) + biz_pairs + eve_pairs + me_items,
-                                         publish=publish)
+                                         publish=publish,
+                                         rendered_html=viral_html + biz_html + me_html + eve_html,
+                                         take_text=HASAN_TAKE_PLACEHOLDER,
+                                         thirty_seconds=thirty_seconds,
+                                         thirty_fields=thirty_fields,
+                                         thirty_omitted=thirty_seconds is None,
+                                         check_links=True)
+    qa_checks = list(qa_checks) + [("WARN", w) for w in thirty_warns]
     if not qa_passed and not publish:
         print("\n  ⚠ QA reported FAIL item(s) — see qa_report.md in the review bundle. "
               "Not publishing (review mode).")
@@ -4933,36 +6081,12 @@ def generate_newsletter(publish=False, force_lead=None, force_issue=None):
     og_image_url = f"{PAGES_BASE_URL}/assets/signal_og_card.png"
 
     # Build share bar HTML (LinkedIn, X/Twitter, WhatsApp, copy-link)
-    share_url_encoded = issue_url.replace(':', '%3A').replace('/', '%2F')
-    share_text_encoded = f"SIGNAL%20%23{issue_number_str}%20%E2%80%94%20AI%20Intelligence%20Briefing"
-    share_bar_html = f'''<div class="share-bar">
-      <span class="share-label">Share this issue</span>
-      <a class="share-btn" href="https://www.linkedin.com/sharing/share-offsite/?url={share_url_encoded}" target="_blank" rel="noopener">
-        <svg viewBox="0 0 24 24"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
-        LinkedIn
-      </a>
-      <a class="share-btn" href="https://twitter.com/intent/tweet?url={share_url_encoded}&text={share_text_encoded}" target="_blank" rel="noopener">
-        <svg viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
-        X
-      </a>
-      <a class="share-btn" href="https://wa.me/?text={share_text_encoded}%20{share_url_encoded}" target="_blank" rel="noopener">
-        <svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
-        WhatsApp
-      </a>
-      <a class="share-btn" href="#" onclick="navigator.clipboard.writeText('{issue_url}');this.textContent='Copied!';return false;">
-        &#128279; Copy link
-      </a>
-    </div>'''
+    share_bar_html = _share_bar_html(issue_url, issue_number_str)
 
     # Build email capture box HTML
-    email_capture_html = ''
-    if KIT_SIGNUP_URL:
-        email_capture_html = f'''<div class="email-capture">
-      <p class="ec-headline">Get SIGNAL in your inbox every Monday</p>
-      <p class="ec-sub">Five minutes. The AI stories that matter. Free, forever.</p>
-      <a class="ec-button" href="{KIT_SIGNUP_URL}" target="_blank" rel="noopener">Subscribe by email</a>
-    </div>'''
+    email_capture_html = _email_capture_html()
 
+    _issue_tags, _issue_lead = _issue_meta_values(_reading_pairs, viral, viral_data)
     html = HTML_TEMPLATE.format(
         date=today,
         issue_number=issue_number_str,
@@ -4971,13 +6095,27 @@ def generate_newsletter(publish=False, force_lead=None, force_issue=None):
         middle_east_block=me_html,
         viral_block=viral_html,
         tip_block=tip_html,
+        hasan_angle="",  # Phase 1b / D6: the agent never writes Hasan's angle
         **_author_context(),
+        take_block=render_take_block(HASAN_TAKE_PLACEHOLDER,
+                                     _author_context()["author_photo_html"]),
+        signup_url=KIT_SIGNUP_URL,
+        date_short=_date_short_display(today),
         issue_url=issue_url,
         og_image_url=og_image_url,
         email_capture_top=email_capture_html,
         email_capture_bottom=email_capture_html,
         share_bar=share_bar_html,
+        thirty_seconds_block=thirty_seconds_block,
+        number_block=number_block,
+        reading_time="__READING_TIME__",
+        issue_tags=_issue_tags,
+        issue_lead=_h(_issue_lead, quote=True),
     )
+    # Phase 1 / P1-11 (D12): the masthead reading time comes from the
+    # rendered reading area (take -> tip), words / 230 rounded up.
+    _reading_time = reading_time_text(count_reading_words(html))
+    html = html.replace("__READING_TIME__", _reading_time)
 
     # 8b) v12.14: layout checks on the rendered outputs (rules 7+8) — these can
     #     only run after rendering, so they extend the QA report post-hoc.
@@ -4985,9 +6123,22 @@ def generate_newsletter(publish=False, force_lead=None, force_issue=None):
                                       viral_data=viral_data, biz_pairs=biz_pairs,
                                       eve_pairs=eve_pairs, me_items=me_items,
                                       gulf_watch=picks.get("gulf_watch", []),
-                                      tip=tip)
+                                      tip=tip,
+                                      thirty_seconds=thirty_seconds,
+                                      number_of_week=(thirty_seconds or {}).get("number"),
+                                      story_tags={a["link"]: (d or {}).get("tag")
+                                                  for a, d in _reading_pairs},
+                                      take_text=HASAN_TAKE_PLACEHOLDER,
+                                      reading_time=_reading_time)
     _layout_checks = _check_rendered_layout(html, _email_html_qa)
-    qa_checks = list(qa_checks) + _layout_checks
+    # Phase 1 / P1-6: lint the rendered outputs; fix casing in text nodes
+    # (never in URLs or quotes) and log every fix as a WARN.
+    _lint_warns = lint_issue(html)
+    _email_lint_warns = [w for w in lint_issue(_email_html_qa) if w not in _lint_warns]
+    html = _fix_casing(html)
+    _email_html_qa = _fix_casing(_email_html_qa)
+    qa_checks = list(qa_checks) + _layout_checks + \
+        [("WARN", w) for w in _lint_warns + _email_lint_warns]
     qa_passed = not any(s == "FAIL" for s, _ in qa_checks)
     _write_qa_report(qa_checks, qa_passed)
     _icons = {"PASS": "\u2713", "WARN": "\u26a0", "FAIL": "\u2717"}
@@ -5086,17 +6237,400 @@ def generate_newsletter(publish=False, force_lead=None, force_issue=None):
 # The self-check Hasan dictated. Failures are listed at the top of the
 # draft (REVIEW_SUMMARY.md); deal-direction items need his eyes by design.
 
-def _link_resolves(url, timeout=6):
-    """v12.14 rule 9: does the link resolve (HTTP 200-399; 405 counts as alive)?"""
+def validate_gulf_lens(lens, source_text):
+    """Phase 1 / P1-9: validate a Gulf lens against the brief's rules.
+    Returns (clean_lens, warns): a breaking lens is dropped to "" with one
+    WARN — over 25 words, contains a digit (no figures in a lens), or names
+    a Gulf organisation that is not in the story's source text. An empty
+    lens is valid (a story may have no clear Gulf implication)."""
+    lens = (lens or "").strip()
+    if not lens:
+        return "", []
+    if _count_words(lens) > 25:
+        return "", [("WARN", f"lens over 25 words ({_count_words(lens)} words): "
+                             f"'{lens[:60]}'")]
+    if re.search(r"\d", lens):
+        return "", [("WARN", f"lens contains a figure: '{lens[:60]}'")]
+    low = (source_text or "")
+    for ent in GULF_ENTITIES:
+        if re.search(r"(?<![A-Za-z0-9])" + re.escape(ent) + r"(?![A-Za-z0-9])",
+                     lens, re.I):
+            if not re.search(r"(?<![A-Za-z0-9])" + re.escape(ent) +
+                             r"(?![A-Za-z0-9])", low, re.I):
+                return "", [("WARN", f"lens names {ent}, which is not in the "
+                                     f"story: '{lens[:60]}'")]
+    return lens, []
+
+
+def _gulf_lens_text(data, article):
+    """Phase 1 / P1-9: the validated Gulf lens text for a story, or ""."""
+    source_text = " ".join(str((data or {}).get(f) or "") for f in
+                           ("headline", "why_you_care", "what_happened", "tldr"))
+    if article:
+        source_text += " " + (article.get("title") or "") + " " + \
+            (article.get("summary") or "")
+    clean, _warns = validate_gulf_lens((data or {}).get("gulf_lens", ""), source_text)
+    return clean
+
+
+def _body_paragraphs(text):
+    """Phase 1 / P1-17: split a hand-written story body into paragraphs.
+
+    Paragraphs are separated by blank lines; empty pieces are dropped.
+    A single-paragraph body returns one paragraph, unchanged."""
+    return [p.strip() for p in re.split(r"\n\s*\n", str(text or "").strip())
+            if p.strip()]
+
+
+def _body_html(text):
+    """Phase 1 / P1-17: a body as one <p class="card-body"> per paragraph."""
+    return "".join(f'<p class="card-body">{_h(para)}</p>'
+                   for para in _body_paragraphs(text))
+
+
+def _sources_html(data, article=None):
+    """Phase 1b: the one source line. One named source: "Source:
+    <Publication> →" linking to the article; two or more named sources:
+    "Sources: A · B". With no named sources, the article's own link +
+    source name is the line. Empty input renders nothing. The line is
+    excluded from word counts (P1-3)."""
+    sources = (data or {}).get("sources") or []
+    named = [(str(s.get("name", "")), s.get("url", ""))
+             for s in sources if s.get("url") and s.get("name")]
+    if named:
+        links = " · ".join(
+            f'<a href="{_h(url, quote=True)}" target="_blank" '
+            f'rel="noopener">{_h(name)} &rarr;</a>'
+            for name, url in named)
+        label = "Source" if len(named) == 1 else "Sources"
+        return f'      <p class="sources-line"><strong>{label}:</strong> {links}</p>'
+    if article and article.get("link") and article.get("source"):
+        return (f'      <p class="sources-line"><strong>Source:</strong> '
+                f'<a href="{_h(article["link"], quote=True)}" target="_blank" '
+                f'rel="noopener">{_h(str(article["source"]))} &rarr;</a></p>')
+    return ""
+
+
+def _gulf_lens_html(data, article):
+    """Phase 1 / P1-9: the rendered Gulf lens line, or "" when there is none."""
+    clean = _gulf_lens_text(data, article)
+    if not clean:
+        return ""
+    return (f'      <p class="gulf-lens"><strong>Gulf lens:</strong> '
+            f'{_h(clean)}</p>')
+
+
+def _split_sentences(text):
+    """Split text into sentences, keeping the terminator. Empty pieces drop."""
+    return [s.strip() for s in re.split(r"(?<=[.!?])\s+", str(text or "").strip())
+            if s.strip()]
+
+
+def _so_what_has_gulf_angle(text):
+    """Phase 1b: does a So what carry a Gulf angle — it names a KSA/UAE
+    sector, regulator or buyer type (Gulf, Saudi, UAE, Dubai, Riyadh, or a
+    GULF_ENTITIES organisation)?"""
+    low = (text or "").lower()
+    if re.search(r"\bgulf\b", low):
+        return True
+    for kw in ("saudi", "uae", "dubai", "abu dhabi", "riyadh", "emirates"):
+        if re.search(r"(?<![a-z0-9])" + re.escape(kw) + r"(?![a-z0-9])", low):
+            return True
+    for ent in GULF_ENTITIES:
+        if re.search(r"(?<![A-Za-z0-9])" + re.escape(ent) + r"(?![A-Za-z0-9])",
+                     text or "", re.I):
+            return True
+    return False
+
+
+def _five_part(data, article=None, audience="business"):
+    """Phase 1b: map a story's analysis dict onto the five-part format.
+
+    Returns {"headline", "so_what", "bullets", "do_this_week", "tag",
+    "sources"}: so_what is data["so_what"] or why_you_care (business/viral)
+    or tldr (region); bullets is data["bullets"] or the sentences of the
+    body (what_happened / in_plain_english, plus tldr for consumer);
+    do_this_week is data["do_this_week"] or leader_action or what_to_do.
+    A valid Gulf lens folds into So what mid-sentence when the combined line
+    stays within 30 words; otherwise it is dropped and the So what stands
+    alone. Region stories get no lens fold (P1-9: no Gulf lens line there)."""
+    data = data or {}
+    if audience == "middle_east":
+        so_what = (data.get("so_what") or data.get("tldr") or "").strip()
+        bullets = list(data.get("bullets") or []) or _split_sentences(
+            data.get("what_happened") or "")
+        if not bullets and article:
+            bullets = _split_sentences(article.get("summary") or "")
+        action = (data.get("do_this_week") or data.get("leader_action")
+                  or "").strip()
+    elif audience == "everyday":
+        so_what = (data.get("so_what") or data.get("why_you_care") or "").strip()
+        bullets = list(data.get("bullets") or []) or _split_sentences(
+            data.get("what_happened") or data.get("in_plain_english") or "")
+        if len(bullets) < FORMAT_BULLETS_MIN and str(data.get("tldr") or "").strip():
+            bullets = bullets + _split_sentences(data.get("tldr"))
+        action = (data.get("do_this_week") or data.get("what_to_do") or "").strip()
+    else:  # business / viral
+        so_what = (data.get("so_what") or data.get("why_you_care") or "").strip()
+        bullets = list(data.get("bullets") or []) or _split_sentences(
+            data.get("what_happened") or "")
+        action = (data.get("do_this_week") or data.get("leader_action")
+                  or "").strip()
+    if audience != "middle_east" and so_what and not _so_what_has_gulf_angle(so_what):
+        lens = _gulf_lens_text(data, article)
+        if lens:
+            folded = (so_what.rstrip(".!?") + "; " + lens[0].lower() + lens[1:])
+            if _count_words(folded) <= FORMAT_SO_WHAT_MAX:
+                so_what = folded
+    return {"headline": str(data.get("headline") or (article or {}).get("title", "")),
+            "so_what": so_what, "bullets": bullets, "do_this_week": action,
+            "tag": data.get("tag", ""),
+            "sources": data.get("sources") or []}
+
+
+def validate_story_format(data, article=None, kind="strategic"):
+    """Phase 1b: check one story against the five-part format.
+    kind: lead/strategic/region/consumer. Returns [(status, message)] with a
+    FAIL for every violated rule; a single PASS when the story is valid."""
+    checks = []
+    audience = ("middle_east" if kind == "region" else
+                "everyday" if kind == "consumer" else "business")
+    five = _five_part(data, article, audience)
+    headline = five["headline"]
+    if _count_words(headline) > FORMAT_HEADLINE_MAX:
+        checks.append(("FAIL", f"Headline over {FORMAT_HEADLINE_MAX} words "
+                       f"({_count_words(headline)}): {headline[:50]}"))
+    so_what = five["so_what"]
+    if not so_what:
+        checks.append(("FAIL", "Story has no So what line"))
+    else:
+        if _count_words(so_what) > FORMAT_SO_WHAT_MAX:
+            checks.append(("FAIL", f"So what over {FORMAT_SO_WHAT_MAX} words "
+                           f"({_count_words(so_what)}): {so_what[:50]}"))
+        # Must not repeat the headline's fact (the same 0.6 overlap rule as
+        # the editorial self-check's opener rule).
+        opener_words = set(_tokens(so_what))
+        if len(opener_words) >= 4:
+            head_words = set(_tokens(headline))
+            if len(opener_words & head_words) / len(opener_words) >= 0.6:
+                checks.append(("FAIL", f"So what restates the headline: "
+                               f"{so_what[:60]}"))
+        # Never start a sentence with "For Gulf buyers".
+        for sent in re.split(r"(?<=[.!?])\s+", so_what):
+            if sent.strip().lower().startswith("for gulf buyers"):
+                checks.append(("FAIL", "So what starts a sentence with "
+                               "'For Gulf buyers'"))
+                break
+    bullets = five["bullets"]
+    max_bullets = (FORMAT_LEAD_BULLETS_MAX if kind == "lead"
+                   else FORMAT_BULLETS_MAX)
+    if len(bullets) < FORMAT_BULLETS_MIN or len(bullets) > max_bullets:
+        checks.append(("FAIL", f"Story has {len(bullets)} bullets; expected "
+                       f"{FORMAT_BULLETS_MIN}-{max_bullets}"))
+    for b in bullets:
+        if _count_words(b) > FORMAT_BULLET_MAX:
+            checks.append(("FAIL", f"Bullet over {FORMAT_BULLET_MAX} words "
+                           f"({_count_words(b)}): {b[:50]}"))
+    action = five["do_this_week"]
+    if not action:
+        checks.append(("FAIL", "Story has no 'Do this week' action"))
+    elif _count_words(action) > FORMAT_ACTION_MAX:
+        checks.append(("FAIL", f"'Do this week' over {FORMAT_ACTION_MAX} words "
+                       f"({_count_words(action)}): {action[:50]}"))
+    figures = _count_figures(" ".join([headline, so_what] + list(bullets)
+                                       + [action]))
+    if figures > MAX_FIGURES_PER_STORY:
+        checks.append(("FAIL", f"Story has {figures} figures "
+                       f"(max {MAX_FIGURES_PER_STORY})"))
+    # Source line: named sources, or the article's own link + source name.
+    if not five["sources"] and not (article and article.get("link")
+                                    and article.get("source")):
+        checks.append(("FAIL", "Story has no source line (no named sources, "
+                       "no article link)"))
+    if not checks:
+        checks.append(("PASS", "Five-part format: headline, So what, bullets, "
+                       "Do this week, Source"))
+    return checks
+
+
+def check_issue_format(html):
+    """Phase 1b: issue-level five-part format checks on rendered HTML.
+    Returns [(status, message)]: FAIL when a "Read full story" link survives
+    or more than 3 non-region stories carry a Gulf angle; WARN when a figure
+    appears more than twice across story blocks, or the Number of the week
+    repeats the Lead's 30-second figure."""
+    checks = []
+    html = html or ""
+    if "Read full story" in html:
+        checks.append(("FAIL", "Rendered issue still has a 'Read full story' link"))
+    # Gulf-angle cap (non-region stories only — From the Region IS Gulf news).
+    angles = 0
+    for label, block in _story_block_texts(html):
+        if label not in ("lead", "strategic", "consumer"):
+            continue
+        m = re.search(r'<p class="card-sowhat">(.*?)</p>', block, re.S)
+        if m and _so_what_has_gulf_angle(_visible_text(m.group(1))):
+            angles += 1
+    if angles > FORMAT_MAX_GULF_ANGLES:
+        checks.append(("FAIL", f"{angles} stories carry a Gulf angle "
+                       f"(max {FORMAT_MAX_GULF_ANGLES})"))
+    # Figure duplication (story blocks only — the 30-second rows and the
+    # Number card restate story figures by design).
+    from collections import Counter as _Counter
+    counts = _Counter()
+    for _label, block in _story_block_texts(html):
+        counts.update(_figure_tokens(_visible_text(block)))
+    for fig, n in sorted(counts.items()):
+        if n > 2:
+            checks.append(("WARN", f"Figure {fig} appears {n} times in the "
+                           f"issue (max 2)"))
+    # Number of the week vs the Lead's 30-second figure.
+    num = re.search(r'<p class="number-figure">(.*?)</p>', html, re.S)
+    if num:
+        figure = _visible_text(num.group(1)).strip()
+        lead_m = re.search(r'<div class="card viral"[^>]*\bid="([^"]+)"', html)
+        if figure and lead_m:
+            row = re.search(r'<a class="ts-row"[^>]*href="#'
+                            + re.escape(lead_m.group(1)) + r'"[^>]*>(.*?)</a>',
+                            html, re.S)
+            if row and figure in _visible_text(row.group(1)):
+                checks.append(("WARN", f"Number of the week ({figure}) is "
+                               "already the Lead's 30-second figure"))
+    if not checks:
+        checks.append(("PASS", "Issue-level format: no 'Read full story', "
+                       "Gulf angles and figures within limits"))
+    return checks
+
+
+def _validate_tag(tag):
+    """Phase 1 / P1-11: a tag is valid only if it is one of the D10 tags."""
+    tag = (tag or "").strip()
+    return tag if tag in TOPIC_TAGS else ""
+
+
+def _tag_chip_html(data):
+    """Phase 1 / P1-11: the tag chip for a story card, or "" when untagged.
+    #030 audit: a Gulf tag uses the tag-gulf class (orange)."""
+    tag = _validate_tag((data or {}).get("tag", ""))
+    if not tag:
+        return ""
+    return (f'<span class="tag-chip{" tag-gulf" if tag == "Gulf" else ""}">'
+            f"{_h(tag)}</span>")
+
+
+# Phase 1b / V5: JetBrains Mono is allowed ONLY on these selectors —
+# section numbers (the header number tab), the issue/date line, tag chips,
+# and the mono labels (THE WEEK IN ONE LINE, THIS WEEK IN 30 SECONDS,
+# NUMBER OF THE WEEK).
+MONO_ALLOWLIST = (".take-label", ".site-meta", ".section-tab",
+                  ".thirty-label", ".tag-chip", ".number-label")
+
+
+def mono_allowlist_violations(style):
+    """Phase 1b / V5: return the selectors that use JetBrains Mono outside
+    the allow-list. CSS comments are stripped first, so a comment naming
+    Mono cannot produce a false violation."""
+    bad = []
+    for block in re.sub(r"/\*.*?\*/", "", style or "", flags=re.S).split("}"):
+        if "JetBrains Mono" not in block:
+            continue
+        for sel in block.split("{")[0].split(","):
+            sel = sel.strip()
+            if sel and sel not in MONO_ALLOWLIST:
+                bad.append(sel)
+    return bad
+
+
+def _issue_meta_values(reading_pairs, viral, viral_data):
+    """Phase 1 / P1-14: the signal:tags (sorted, validated D10 tags) and
+    signal:lead (lead headline) values for a new issue."""
+    tags = sorted({_validate_tag((d or {}).get("tag", ""))
+                   for _, d in (reading_pairs or [])} - {""})
+    lead = (viral_data or {}).get("headline") or (viral or {}).get("title", "")
+    return ", ".join(tags), lead
+
+
+def reading_time_text(words):
+    """Phase 1 / P1-11 (D12): reading time = words / 230, rounded up, min 1.
+    #030 audit: uppercase (N-MIN READ)."""
+    return f"{max(1, -(-int(words) // READING_WPM))}-MIN READ"
+
+
+# Phase 1b / A3: the link checker uses a 10-second timeout and retries once
+# after a 3-second pause. A link FAILs only if BOTH attempts fail.
+LINK_CHECK_TIMEOUT = 10
+LINK_CHECK_RETRY_DELAY = 3
+
+
+def _link_status(url, timeout=LINK_CHECK_TIMEOUT):
+    """Phase 1 / P1-7: HTTP status of a URL, or 0 when it cannot be reached.
+    A 405 counts as alive (some servers reject HEAD) and is reported as 200."""
     try:
         req = urllib.request.Request(url, method="HEAD",
                                      headers={"User-Agent": "SIGNAL-newsletter-agent/1.0"})
         with urllib.request.urlopen(req, timeout=timeout) as resp:
-            return 200 <= resp.status < 400
+            return 200 if resp.status == 405 else resp.status
     except urllib.error.HTTPError as e:
-        return e.code == 405 or 200 <= e.code < 400
+        return 200 if e.code == 405 else e.code
     except Exception:
-        return False
+        return 0
+
+
+def check_issue_links(html, status_fn=None):
+    """Phase 1 / P1-7: check every outbound link in rendered HTML.
+
+    Hasan's Q7 rules: HTTP 200-399 = PASS (no entry); 401, 403, 429 = WARN
+    "bot-gated: check in a browser", never FAIL; 404, 410, 5xx, 000 (no
+    connection) = FAIL. A domain in OFFICIAL_DOMAINS = FAIL with the official
+    domain to use instead. A URL_TYPO_WORDS word in a URL = WARN with the
+    correction; if that URL returns 200, add the note "publisher's own URL,
+    leave as is". status_fn(url) -> int status; defaults to _link_status.
+    Phase 1b / A3: a 0 (no connection) is retried once after a 3-second
+    pause; the link FAILs only if BOTH attempts return 0.
+    Returns a list of (status, message)."""
+    resolve = status_fn or _link_status
+    seen = set()
+    checks = []
+    # Phase 1 / P1-17: only <a> links — a reader's outbound links. <link>
+    # tags are infrastructure (font preconnects, canonicals); the bare
+    # font domains 404 on HEAD and are not links anyone clicks.
+    for m in re.finditer(r'<a\b[^>]*href="([^"]+)"', html or ""):
+        url = m.group(1)
+        if not url.startswith("http") or url in seen:
+            continue
+        seen.add(url)
+        host = urllib.parse.urlparse(url).netloc.lower()
+        domain = _registrable_domain(host)
+        if domain in OFFICIAL_DOMAINS:
+            checks.append(("FAIL", f"Use {OFFICIAL_DOMAINS[domain]} instead of "
+                           f"{domain} for {url}"))
+        status = resolve(url)
+        if status == 0:
+            # Phase 1b / A3: one retry after a 3-second pause; FAIL only if
+            # both attempts fail to connect.
+            time.sleep(LINK_CHECK_RETRY_DELAY)
+            status = resolve(url)
+        low = url.lower()
+        for typo, fix in URL_TYPO_WORDS.items():
+            if re.search(r"(?<![a-z])" + re.escape(typo) + r"(?![a-z])", low):
+                note = (f"URL typo: '{typo}' should be '{fix}' in {url}")
+                if status == 200:
+                    note += " (publisher's own URL, leave as is)"
+                checks.append(("WARN", note))
+        if 200 <= status < 400:
+            continue
+        if status in (401, 403, 429):
+            checks.append(("WARN", f"Link may be bot-gated ({status}): check in a "
+                           f"browser — {url}"))
+        else:
+            checks.append(("FAIL", f"Link does not resolve "
+                           f"({status or 'no connection'}): {url}"))
+    return checks
+
+
+def _link_resolves(url, timeout=LINK_CHECK_TIMEOUT):
+    """v12.14 rule 9: does the link resolve (HTTP 200-399; 405 counts as alive)?"""
+    return 200 <= _link_status(url, timeout=timeout) < 400
 
 
 
@@ -5331,6 +6865,8 @@ def _check_rendered_layout(html, email_html):
     n_sub = html.count('class="email-capture"')
     checks.append(("PASS" if n_sub == 2 else "FAIL",
                    f"v12.14 Layout: web has {n_sub} subscribe block(s) (rule 8: exactly 2)"))
+    checks.append(("PASS" if len(email_html) < 100000 else "FAIL",
+                   f"v12.19 Email: {len(email_html)} bytes (limit 100KB)"))
     n_share = html.count('class="share-bar"')
     checks.append(("PASS" if n_share == 1 else "FAIL",
                    f"v12.14 Layout: web has {n_share} share-bar(s) (rule 8: once, at the end)"))
@@ -5338,12 +6874,21 @@ def _check_rendered_layout(html, email_html):
     checks.append(("PASS" if bio_ok else "FAIL",
                    "v12.14 Layout: approved author bio unchanged (rule 8)"))
     for page, label in ((html, "web"), (email_html, "email")):
-        for ph, name in ((HASAN_TAKE_PLACEHOLDER, "HASAN'S TAKE"),
-                         (HASAN_ANGLE_PLACEHOLDER, "HASAN'S ANGLE")):
-            present = ph in page
+        for ph, name in ((HASAN_TAKE_PLACEHOLDER, "HASAN'S TAKE"),):
+            # Stage 4: the take is HTML-escaped by render_take_block (R7),
+            # so the escaped form counts as present too.
+            present = ph in page or _h(ph) in page
             checks.append(("PASS" if present else "FAIL",
                            f"v12.14 Voice: {label} {'has' if present else 'MISSING'} "
                            f"{name} placeholder (rule 7)"))
+        # Phase 1b / D6: the angle placeholder must NEVER render — an empty
+        # HASAN'S ANGLE renders nothing.
+        angle_rendered = (HASAN_ANGLE_PLACEHOLDER in page
+                          or _h(HASAN_ANGLE_PLACEHOLDER) in page)
+        checks.append(("FAIL" if angle_rendered else "PASS",
+                       f"Phase 1b Voice: HASAN'S ANGLE placeholder "
+                       f"{'rendered' if angle_rendered else 'not rendered'} "
+                       f"({label}) (D6: an empty angle renders nothing)"))
     return checks
 
 
