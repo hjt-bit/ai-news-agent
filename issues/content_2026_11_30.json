@@ -1,0 +1,210 @@
+{
+  "consumer": [
+    {
+      "bullets": [
+        "Nothing announced Ear (note) November 25, its first AI device.",
+        "The earbuds record, transcribe and summarise conversations.",
+        "No pricing yet; recording raises consent questions."
+      ],
+      "do_this_week": "Poll your team on earbuds that take meeting notes.",
+      "headline": "Nothing's first AI device is earbuds that take notes",
+      "link": "https://www.engadget.com/2328122/nothings-ear-note-is-a-pair-of-earbuds-with-built-in-ai-notetaking/",
+      "so_what": "The screenless AI race found its most wearable form: earbuds that record what you'd forget.",
+      "source": "Engadget",
+      "sources": [
+        {
+          "name": "Engadget",
+          "url": "https://www.engadget.com/2328122/nothings-ear-note-is-a-pair-of-earbuds-with-built-in-ai-notetaking/"
+        }
+      ],
+      "tag": "Product"
+    },
+    {
+      "bullets": [
+        "Anthropic launched desktop artifacts November 24 for Mac and Windows.",
+        "Artifacts install as apps with their own icon.",
+        "Full access is powerful; Anthropic does not review apps before install."
+      ],
+      "do_this_week": "Install one Claude artifact you trust as a desktop app.",
+      "headline": "Claude now installs the apps it builds for you",
+      "link": "https://www.notebookcheck.net/Claude-artifacts-become-desktop-apps-What-full-access-lets-them-do.1459673.0.html",
+      "so_what": "The chatbot becomes software you keep, with its own icon and dock place.",
+      "source": "Notebookcheck",
+      "sources": [
+        {
+          "name": "Notebookcheck",
+          "url": "https://www.notebookcheck.net/Claude-artifacts-become-desktop-apps-What-full-access-lets-them-do.1459673.0.html"
+        }
+      ],
+      "tag": "Product"
+    }
+  ],
+  "date": "2026-11-30",
+  "demo": false,
+  "gulf_watch": {
+    "ksa": [
+      {
+        "link": "https://www.thesaasnews.com/news/saudi-ai-startup-mawj-raises-series-a/",
+        "source": "The SaaS News",
+        "summary": "Arabic voice AI is now a fundable Saudi category, handling over 70% of interactions without a human.",
+        "title": "Mawj raises Series A for Saudi-dialect voice agents"
+      }
+    ],
+    "uae": [
+      {
+        "link": "https://en.aletihad.ae/news/uae/4708524/mbzuai-awards-tahnoon-bin-zayed-scholarship-in-ai-excellence",
+        "source": "Aletihad",
+        "summary": "Abu Dhabi is backing teenagers with Olympiad medals.",
+        "title": "MBZUAI funds 42 future AI leaders"
+      }
+    ]
+  },
+  "issue_number": "030",
+  "lead": {
+    "bullets": [
+      "Mira, the UAE's AI concierge, was unveiled November 23; first services open March 2027.",
+      "Tawakkalna's AI assistant was announced November 25, launching in the first quarter of 2027.",
+      "Mira guides users by voice through government services in their own words.",
+      "SDAIA is trialling it with 500 users, expanding to thousands before launch."
+    ],
+    "do_this_week": "Ask your team what a personal AI agent would do for your customers.",
+    "headline": "Two Gulf governments unveil personal AI agents",
+    "link": "https://www.moca.gov.ae/en/media/news/mohammed-bin-rashid-witnesses-launch-of-new-uae-government-services-model--ai-concierge-agent--mira",
+    "so_what": "The race is now about whose government actually works for its citizens, by voice.",
+    "source": "UAE Government",
+    "sources": [
+      {
+        "name": "UAE Government",
+        "url": "https://www.moca.gov.ae/en/media/news/mohammed-bin-rashid-witnesses-launch-of-new-uae-government-services-model--ai-concierge-agent--mira"
+      },
+      {
+        "name": "Saudi Press Agency",
+        "url": "https://www.spa.gov.sa/en/N2736029"
+      }
+    ],
+    "tag": "Gulf"
+  },
+  "note": "Issue #030, rebuilt after Hasan's Nov 29 audit (TAKE A) then his FINAL COMMAND (TAKE C, Nov 29). TAKE C verbatim: UAE + Saudi 'unveiled personal AI agents for government services, both due in early 2027' (Take A said 'the UAE launched', contradicting the Lead's 'unveiled, opens March 2027'). Headline sentence unchanged, so the email subject, post hooks and share image stay. Three cuts: subsea So what = 'Connectivity is the quiet half of the AI build-out.' ('three billion people' dropped); MBZUAI line = 'Abu Dhabi is backing teenagers with Olympiad medals.' ('before global recruiters reach them' dropped); Nvidia So what ends 'not just chips.' ('at every border' dropped). Kit is Hasan's only email — beehiiv removed from the kit (not the code; Phase 2 removes it). Take headline for subject/hook: 'AI's limits are now set by governments' (excerpt, 39 chars, so 'SIGNAL #030: ' + it fits 60); full headline 'AI's limits are now set by governments, not engineers.' (54 chars) used in the kit.",
+  "number_of_week": {
+    "context": "federal staff the UAE is training to run agentic AI",
+    "figure": "80,000",
+    "story_link": "https://www.wam.ae/en/article/c3gt65y-presence-mansour-bin-zayed-uae-government-launches"
+  },
+  "region": [
+    {
+      "bullets": [
+        "The programme launched November 27, with 17 partners building the FedAI platform.",
+        "Federal entities get one shared platform instead of separate procurements.",
+        "Sovereign hosting keeps government data inside the UAE."
+      ],
+      "do_this_week": "Find out which federal services your UAE customers use most.",
+      "headline": "UAE trains 80,000 federal staff for agentic AI",
+      "link": "https://www.wam.ae/en/article/c3gt65y-presence-mansour-bin-zayed-uae-government-launches",
+      "so_what": "A staffing plan for the target of moving half of federal operations onto agentic AI within two years.",
+      "source": "WAM",
+      "sources": [
+        {
+          "name": "WAM",
+          "url": "https://www.wam.ae/en/article/c3gt65y-presence-mansour-bin-zayed-uae-government-launches"
+        },
+        {
+          "name": "Dubai Media Office",
+          "url": "https://mediaoffice.ae/en/news/2026/novemebr/27-11/hamdan-bin-mohammed-witnessed-the-uae-governments-announcement"
+        }
+      ],
+      "tag": "Gulf"
+    },
+    {
+      "bullets": [
+        "Saudi Arabia plans over 20 subsea cables.",
+        "The digital economy is nearing $133 billion.",
+        "The cables will connect eastern and western markets and north-south routes."
+      ],
+      "do_this_week": "Map which of your Gulf customers depend on subsea cable routes.",
+      "headline": "Saudi Arabia wires itself to more subsea cables",
+      "link": "https://meobserver.news/technology/2026/11/26/saudi-arabia-plans-over-20-subsea-cables-as-digital-economy-nears-133bn/",
+      "so_what": "Connectivity is the quiet half of the AI build-out.",
+      "source": "The Middle East Observer",
+      "sources": [
+        {
+          "name": "The Middle East Observer",
+          "url": "https://meobserver.news/technology/2026/11/26/saudi-arabia-plans-over-20-subsea-cables-as-digital-economy-nears-133bn/"
+        }
+      ],
+      "tag": "Infrastructure"
+    }
+  ],
+  "strategic": [
+    {
+      "bullets": [
+        "The BIS rule took effect November 19 and requires a licence for advanced chips.",
+        "Dell and Supermicro told buyers Nvidia would not allow their orders to ship.",
+        "Nvidia, Dell and Supermicro did not comment on the halt."
+      ],
+      "do_this_week": "Check whether your AI suppliers ship through the four affected countries.",
+      "headline": "The BIS rule from #029 is already biting",
+      "link": "https://www.ft.com/content/7838a715-07d4-4605-aa60-21f5af2b2370",
+      "so_what": "The FT reports export controls now reach finished servers, not just chips.",
+      "source": "Financial Times",
+      "sources": [
+        {
+          "name": "Financial Times",
+          "url": "https://www.ft.com/content/7838a715-07d4-4605-aa60-21f5af2b2370"
+        }
+      ],
+      "tag": "Regulation"
+    },
+    {
+      "bullets": [
+        "OpenAI filed the countersuit November 27, alleging Apple stole hardware secrets.",
+        "Apple calls it a distraction from its own July suit.",
+        "Trial is set for July 19, 2027."
+      ],
+      "do_this_week": "Brief your legal team on trade-secret risk in your AI supply chain.",
+      "headline": "OpenAI countersues Apple over trade secrets",
+      "link": "https://www.reuters.com/technology/openai-countersues-apple-stealing-trade-secrets-ft-reports-2026-11-27/",
+      "so_what": "The AI hardware race is now a court fight, and the winner may be decided by who controls suppliers and engineers.",
+      "source": "Reuters",
+      "sources": [
+        {
+          "name": "Reuters",
+          "url": "https://www.reuters.com/technology/openai-countersues-apple-stealing-trade-secrets-ft-reports-2026-11-27/"
+        }
+      ],
+      "tag": "Enterprise"
+    }
+  ],
+  "take": "AI's limits are now set by governments, not engineers. Washington's chip rule has reportedly halted Nvidia AI server shipments to four countries. Two days apart, the UAE and Saudi Arabia unveiled personal AI agents for government services, both due in early 2027. The question for Gulf leaders: is your service ready for customers who send an agent instead of calling?",
+  "take_approved": true,
+  "thirty_seconds": {
+    "bullets": [
+      {
+        "story_link": "https://www.moca.gov.ae/en/media/news/mohammed-bin-rashid-witnesses-launch-of-new-uae-government-services-model--ai-concierge-agent--mira",
+        "text": "Two governments unveiled a personal AI agent two days apart."
+      },
+      {
+        "story_link": "https://www.ft.com/content/7838a715-07d4-4605-aa60-21f5af2b2370",
+        "text": "The chip rule reportedly halted Nvidia AI server shipments to four countries."
+      },
+      {
+        "story_link": "https://www.reuters.com/technology/openai-countersues-apple-stealing-trade-secrets-ft-reports-2026-11-27/",
+        "text": "OpenAI countersued Apple over trade secrets in the hardware race."
+      },
+      {
+        "story_link": "https://www.wam.ae/en/article/c3gt65y-presence-mansour-bin-zayed-uae-government-launches",
+        "text": "The UAE is training federal staff to run agentic AI."
+      },
+      {
+        "story_link": "https://meobserver.news/technology/2026/11/26/saudi-arabia-plans-over-20-subsea-cables-as-digital-economy-nears-133bn/",
+        "text": "Saudi Arabia is wiring itself to more subsea cables."
+      }
+    ]
+  },
+  "tip": {
+    "link_label": "Gemini",
+    "link_url": "https://mobile.androidauthority.com/google-gemini-overlay-shopping-context-suggestions-3739210/",
+    "title": "Let Gemini compare prices before you pay",
+    "try_this": "Open a product page in a supported shopping app, ask Gemini to compare the price, and check the retailer's own site before you pay.",
+    "what": "Gemini can now compare prices inside supported shopping apps. Open a product page, ask Gemini to check the price elsewhere, and it will compare before you buy."
+  }
+}
