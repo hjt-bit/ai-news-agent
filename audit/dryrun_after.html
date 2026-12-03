@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>SIGNAL // AI Intelligence Briefing - Issue #030 - November 30, 2026</title>
+<meta name="description" content="SIGNAL Issue #030 — The AI stories that matter, in five minutes flat.">
+<meta name="signal:issue" content="030">
+<meta name="signal:tags" content="">
+<meta name="signal:lead" content="OpenAI launches new reasoning model">
+<meta property="og:type" content="article">
+<meta property="og:title" content="SIGNAL #030 — AI Intelligence Briefing">
+<meta property="og:description" content="The AI stories that matter this week, in five minutes flat. Curated for leaders and curious minds.">
+<meta property="og:url" content="https://hjt-bit.github.io/ai-news-agent/newsletters/newsletter_2026_11_30.html">
+<meta property="og:image" content="https://hjt-bit.github.io/ai-news-agent/assets/signal_og_card.png">
+<meta property="og:site_name" content="SIGNAL Weekly">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="SIGNAL #030 — AI Intelligence Briefing">
+<meta name="twitter:description" content="The AI stories that matter this week, in five minutes flat.">
+<meta name="twitter:image" content="https://hjt-bit.github.io/ai-news-agent/assets/signal_og_card.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --sg-bg: #FFFFFF;
+    --sg-surface: #F3F6FB;
+    --sg-text: #111827;
+    --sg-text-2: #374151;
+    --sg-muted: #4A5468;
+    --sg-accent: #0E7490;
+    --sg-decor: #00D4FF;
+    --sg-line: #E5E9F0;
+    --sg-header: #0B1220;
+    --sg-header-accent: #22D3EE;
+    --sg-header-muted: #9AA4B8;
+    --sg-on-dark: #FFFFFF;
+    --sg-chip: #0B5566;
+    --sg-chip-bg: #E6F4F7;
+    --sg-chip-gulf: #9A3412;
+    --sg-chip-gulf-bg: #FDF0E6;
+    --sg-tip-bg: #FDF6E3;
+    --sg-tip-rule: #C49A2C;
+    --sg-tip-try-bg: rgba(255,255,255,0.7);
+  }
+  /* D13 (Phase 1b / V5): JetBrains Mono ONLY on section numbers, the
+     issue/date line, tag chips and the mono labels (THE WEEK IN ONE LINE,
+     THIS WEEK IN 30 SECONDS, NUMBER OF THE WEEK). */
+  .take-label, .site-meta, .section-header .index,
+  .thirty-label, .tag-chip, .number-label { font-family: "JetBrains Mono", monospace; }
+  /* Phase 1 / P1-11a (design C): dark header, thesis-first take. */
+  .site-header {
+    background: var(--sg-header); padding: 20px 44px 16px;
+  }
+  .site-header-top {
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .site-wordmark {
+    font-family: "Space Grotesk", sans-serif; font-size: 24px; font-weight: 700;
+    color: var(--sg-on-dark); letter-spacing: -0.5px; margin: 0;
+  }
+  .site-wordmark .accent { color: var(--sg-header-accent); }
+  .header-subscribe {
+    font-size: 13px; font-weight: 600; color: var(--sg-header-accent);
+    text-decoration: none; min-height: 44px; display: inline-flex; align-items: center;
+  }
+  .site-meta {
+    font-size: 11px; color: var(--sg-header-muted); margin: 10px 0 0; letter-spacing: 1px;
+  }
+  .take-block { margin: 24px 44px 0; }
+  .take-label {
+    font-size: 11px; letter-spacing: 2.4px; text-transform: uppercase;
+    color: var(--sg-accent); margin: 0 0 8px 0;
+  }
+  .take-headline {
+    font-family: "Space Grotesk", sans-serif; font-size: 26px; font-weight: 600;
+    line-height: 1.18; color: var(--sg-text); margin: 0 0 10px;
+  }
+  .take-rest { font-size: 14.5px; line-height: 1.6; color: var(--sg-text-2); margin: 0 0 12px; }
+  .take-byline {
+    display: flex; align-items: center; gap: 8px;
+    font-size: 13px; color: var(--sg-muted);
+  }
+  .take-byline img { width: 32px; height: 32px; border-radius: 50%; object-fit: cover; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    background: var(--sg-bg);
+    color: var(--sg-text);
+    padding: 40px 16px;
+    line-height: 1.6;
+    font-size: 17px;
+    font-weight: 400;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap {
+    max-width: 640px;
+    margin: 0 auto;
+    background: var(--sg-bg);
+    border: 1px solid var(--sg-line);
+    border-radius: 6px;
+    overflow: hidden;
+    box-shadow: 0 1px 3px rgba(5,13,31,0.05), 0 16px 50px rgba(5,13,31,0.10);
+  }
+  .hasan-angle {
+    margin: 0 44px; padding: 10px 14px;
+    border-left: 3px solid var(--sg-accent);
+    font-size: 13px; color: var(--sg-text-2); font-style: italic;
+    background: rgba(0,212,255,0.04);
+  }
+  .gulf-empty-note {
+    font-size: 12.5px; color: var(--sg-muted); font-style: italic;
+    padding: 0 18px 14px; margin: 0;
+  }
+  .section-header {
+    display: flex; align-items: center; gap: 14px;
+    padding: 28px 44px 10px; border-top: 1px solid var(--sg-line);
+  }
+  .section-header .index {
+    
+    font-size: 10px; letter-spacing: 2.4px; color: var(--sg-accent);
+    text-transform: uppercase; white-space: nowrap;
+  }
+  .section-header h2 {
+    font-family: "Space Grotesk", sans-serif;
+    font-size: 20px; font-weight: 700; margin: 0; color: var(--sg-text);
+    letter-spacing: -0.3px;
+  }
+  .section-header .rule {
+    flex: 1; height: 1px; background: var(--sg-line);
+  }
+  .card {
+    margin: 0 44px 22px; padding: 22px 26px;
+    border: 1px solid var(--sg-line); border-radius: 5px;
+    background: var(--sg-bg);
+    transition: box-shadow 0.15s ease, border-color 0.15s ease;
+  }
+  .card:hover {
+    border-color: var(--sg-line);
+    box-shadow: 0 2px 12px rgba(14,116,144,0.08);
+  }
+  .card .card-title {
+    font-family: "Space Grotesk", sans-serif;
+    font-size: 17px; font-weight: 700; color: var(--sg-text);
+    margin: 0 0 10px; line-height: 1.3; letter-spacing: -0.2px;
+  }
+  .card .card-tldr {
+    font-size: 14.5px; color: var(--sg-text); margin: 0 0 10px;
+    line-height: 1.5; font-weight: 400;
+  }
+  .card .card-angle {
+    font-size: 14.5px; color: var(--sg-text); margin: 0 0 10px;
+    line-height: 1.5; font-weight: 400;
+  }
+  .card .card-body {
+    font-size: 13.5px; color: var(--sg-text-2); margin: 0 0 10px; line-height: 1.6;
+  }
+  .card-action {
+    font-size: 13px; line-height: 1.6; margin: 0 0 12px; color: var(--sg-text);
+    border-left: 3px solid var(--sg-accent); background: var(--sg-surface);
+    padding: 10px 12px; border-radius: 0 3px 3px 0;
+  }
+  /* Phase 1b: the five-part story format. */
+  .card-sowhat {
+    font-size: 14.5px; color: var(--sg-text); margin: 0 0 10px;
+    line-height: 1.5; font-weight: 400;
+  }
+  .card-bullets {
+    font-size: 13.5px; color: var(--sg-text-2); margin: 0 0 10px; line-height: 1.6;
+    padding-left: 18px;
+  }
+  .card-bullets li { margin-bottom: 4px; }
+  .sources-line {
+    font-size: 12px; color: var(--sg-muted); margin: 0;
+  }
+  .sources-line a { color: var(--sg-accent); text-decoration: none; }
+  .card > .tag-chip { margin-bottom: 8px; }
+  .card .meta-grid {
+    display: grid; grid-template-columns: auto 1fr; gap: 4px 12px;
+    font-size: 12.5px; line-height: 1.6;
+  }
+  .card .meta-grid .label {
+    
+    font-size: 10.5px; letter-spacing: 1.2px; text-transform: uppercase;
+    color: var(--sg-muted); font-weight: 700; padding-top: 2px;
+  }
+  .card .meta-grid .value { color: var(--sg-text-2); }
+  .card .source-link {
+    display: inline-block; margin-top: 12px;
+    
+    font-size: 10px; letter-spacing: 1px; text-transform: uppercase;
+    color: var(--sg-accent); text-decoration: none;
+    border-bottom: 1px dashed var(--sg-accent);
+    padding-bottom: 1px;
+  }
+  .card .source-link:hover { color: var(--sg-accent); border-color: var(--sg-accent); }
+  /* Viral lead special styling */
+  .card.viral {
+    border: 2px solid var(--sg-header);
+    background: var(--sg-bg);
+    box-shadow: 0 4px 20px rgba(14,26,43,0.10);
+  }
+  .card.viral .card-title {
+    font-size: 20px;
+  }
+  /* Middle East section */
+  .me-block {
+    margin: 0 44px 22px; padding: 18px 24px;
+    border: 1px solid var(--sg-line); border-radius: 5px;
+    background: var(--sg-surface);
+  }
+  .me-block .me-item {
+    margin-bottom: 14px; padding-bottom: 14px;
+    border-bottom: 1px solid var(--sg-line);
+  }
+  .me-block .me-item:last-child { margin-bottom: 0; padding-bottom: 0; border-bottom: none; }
+  .me-block .me-headline {
+    font-family: "Space Grotesk", sans-serif;
+    font-size: 17px; font-weight: 600; color: var(--sg-text); margin: 0 0 4px;
+  }
+  .me-block .me-tldr {
+    font-size: 13.5px; color: var(--sg-text-2); line-height: 1.5; margin: 0;
+  }
+  .me-block .me-link {
+    display: inline-block; margin-top: 6px;
+    
+    font-size: 9.5px; letter-spacing: 1px; text-transform: uppercase;
+    color: var(--sg-accent); text-decoration: none;
+  }
+  /* v12.8 Gulf Watch strip */
+  .gulf-watch {
+    margin: 0 0 18px; padding: 14px 16px;
+    border: 1px solid var(--sg-line); border-radius: 5px;
+    background: rgba(0, 212, 255, 0.04);
+  }
+  .gulf-watch-title {
+    font-family: "Space Grotesk", sans-serif;
+    font-size: 13px; font-weight: 700; letter-spacing: 0.5px;
+    color: var(--sg-text); margin: 0 0 10px;
+  }
+  .gulf-watch-title span { color: var(--sg-muted); font-weight: 400; }
+  .gulf-cols { display: flex; gap: 18px; }
+  .gulf-col { flex: 1; min-width: 0; }
+  .gulf-country { font-size: 12px; font-weight: 700; color: var(--sg-text); margin: 0 0 6px; }
+  .gulf-item { display: block; margin-bottom: 9px; text-decoration: none; }
+  .gulf-item:last-child { margin-bottom: 0; }
+  .gulf-headline { display: block; font-size: 13px; line-height: 1.45; color: var(--sg-text-2); }
+  .gulf-item:hover .gulf-headline { color: var(--sg-accent); }
+  .gulf-source {
+    
+    font-size: 9px; letter-spacing: 1px; text-transform: uppercase; color: var(--sg-muted);
+  }
+  .gulf-summary {
+    display: block; font-size: 12.5px; line-height: 1.5; color: var(--sg-muted);
+    margin: 2px 0 4px;
+  }
+  .gulf-lens {
+    margin: 6px 0 0; font-size: 14px; line-height: 1.55; color: var(--sg-muted);
+  }
+  .gulf-lens strong { color: var(--sg-text); }
+  /* Tip of the Week */
+  .tip-block {
+    margin: 0 44px 22px; padding: 22px 26px;
+    border: 1px solid var(--sg-tip-rule); border-radius: 5px;
+    background: var(--sg-tip-bg);
+    border-left: 4px solid var(--sg-tip-rule);
+  }
+  .tip-block .tip-title {
+    font-family: "Space Grotesk", sans-serif;
+    font-size: 16px; font-weight: 700; color: var(--sg-text); margin: 0 0 8px;
+  }
+  .tip-block .tip-what {
+    font-size: 14px; color: var(--sg-text-2); margin-bottom: 10px; line-height: 1.5;
+  }
+  .tip-block .tip-try {
+    font-size: 13px; color: var(--sg-muted); margin-bottom: 10px;
+    padding: 8px 12px; background: var(--sg-tip-try-bg); border-radius: 3px;
+  }
+  .tip-block .tip-try strong { color: var(--sg-text-2); }
+  .tip-block .tip-link {
+    display: inline-block;
+    
+    font-size: 10px; letter-spacing: 1px; text-transform: uppercase;
+    color: var(--sg-tip-rule); text-decoration: none;
+    border-bottom: 1px dashed var(--sg-tip-rule);
+  }
+  /* CTA */
+  .cta-section {
+    text-align: center; padding: 36px 44px;
+    border-top: 1px solid var(--sg-line);
+    background: var(--sg-surface);
+  }
+  .cta-section .cta-text {
+    font-size: 14px; color: var(--sg-muted); margin-bottom: 16px;
+  }
+  .cta-section .button {
+    display: inline-block; min-height: 44px;
+    
+    font-size: 11px; letter-spacing: 2px; text-transform: uppercase;
+    color: var(--sg-on-dark); background: var(--sg-text);
+    padding: 14px 28px; border-radius: 3px; text-decoration: none;
+    transition: background 0.15s ease, transform 0.15s ease;
+    margin: 4px;
+  }
+  .cta-section .button:hover { background: var(--sg-accent); transform: translateY(-1px); }
+  .cta-section .button.alt {
+    background: var(--sg-accent);
+  }
+  .cta-section .button.alt:hover { background: var(--sg-accent); }
+  /* Footer */
+  .footer {
+    padding: 24px 44px; text-align: center;
+    font-size: 11px; color: var(--sg-muted);
+    border-top: 1px solid var(--sg-line);
+  }
+  .footer .footer-tagline {
+    font-family: "Space Grotesk", sans-serif;
+    font-size: 13px; font-weight: 600; color: var(--sg-text); margin: 0 0 4px;
+  }
+  .footer .footer-curated {
+    font-size: 11px; color: var(--sg-muted); margin: 0 0 12px;
+  }
+  .footer a { color: var(--sg-accent); text-decoration: none; }
+  /* Share buttons */
+  .share-bar {
+    display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
+    padding: 16px 44px;
+    border-top: 1px solid var(--sg-line);
+    background: var(--sg-surface);
+  }
+  .share-bar .share-label {
+    
+    font-size: 10px; letter-spacing: 1.5px; text-transform: uppercase;
+    color: var(--sg-muted); margin-right: 8px;
+  }
+  .share-bar a.share-btn {
+    display: inline-flex; align-items: center; gap: 6px; min-height: 44px;
+    font-size: 12px; font-weight: 500; color: var(--sg-text-2);
+    text-decoration: none; padding: 7px 14px;
+    border: 1px solid var(--sg-line); border-radius: 4px;
+    background: var(--sg-bg);
+    transition: border-color 0.15s ease, background 0.15s ease;
+  }
+  .share-bar a.share-btn:hover {
+    border-color: var(--sg-accent); background: rgba(14,116,144,0.04);
+  }
+  .share-bar a.share-btn svg { width: 14px; height: 14px; fill: currentColor; }
+  /* Email subscribe box (prominent) */
+  .email-capture {
+    margin: 28px 44px; padding: 28px 30px;
+    border: 2px solid var(--sg-accent); border-radius: 6px;
+    background: var(--sg-surface);
+    text-align: center;
+  }
+  .email-capture .ec-headline {
+    font-family: "Space Grotesk", sans-serif;
+    font-size: 18px; font-weight: 700; color: var(--sg-text);
+    margin: 0 0 8px;
+  }
+  .email-capture .ec-sub {
+    font-size: 14px; color: var(--sg-muted); margin: 0 0 18px; line-height: 1.5;
+  }
+  .email-capture a.ec-button {
+    display: inline-block; min-height: 44px;
+    
+    font-size: 12px; letter-spacing: 1.5px; text-transform: uppercase;
+    color: var(--sg-on-dark); background: var(--sg-accent);
+    padding: 14px 32px; border-radius: 4px; text-decoration: none;
+    transition: background 0.15s ease, transform 0.15s ease;
+  }
+  .email-capture a.ec-button:hover { background: var(--sg-accent); transform: translateY(-1px); }
+  @media (max-width: 600px) {
+    body { padding: 0; }
+    .wrap { border: none; box-shadow: none; border-radius: 0; }
+    .site-header, .section-header, .card, .me-block, .tip-block, .cta-section, .footer, .share-bar {
+      padding-left: 20px; padding-right: 20px;
+    }
+    .take-block, .thirty-seconds, .number-card {
+      margin-left: 20px; margin-right: 20px;
+    }
+    .email-capture { margin-left: 12px; margin-right: 12px; }
+    .card { margin-left: 12px; margin-right: 12px; }
+    .me-block { margin-left: 12px; margin-right: 12px; }
+    .gulf-cols { flex-direction: column; }
+    .tip-block { margin-left: 12px; margin-right: 12px; }
+  }
+  @media (min-width: 601px) {
+    body { font-size: 18px; }
+  }
+  .thirty-seconds {
+    margin: 18px 44px 0;
+    border-top: 1px solid var(--sg-line); padding-top: 16px;
+  }
+  .thirty-label {
+     font-size: 11px;
+    letter-spacing: 2.4px; text-transform: uppercase; color: var(--sg-accent);
+    margin: 0 0 10px 0;
+  }
+  .ts-row {
+    display: block; font-size: 15px; line-height: 1.4; color: var(--sg-text);
+    text-decoration: none; margin: 0 0 8px; min-height: 44px;
+  }
+  .tag-chip {
+    display: inline-block; 
+    font-size: 10px; letter-spacing: 1px; text-transform: uppercase;
+    color: var(--sg-chip); background: var(--sg-chip-bg); padding: 2px 7px; border-radius: 3px;
+    margin-right: 8px; vertical-align: 1px;
+  }
+  .tag-chip.tag-gulf { color: var(--sg-chip-gulf); background: var(--sg-chip-gulf-bg); }
+  .number-card {
+    margin: 18px 44px 0; background: var(--sg-surface);
+    border-radius: 12px; padding: 14px 18px;
+  }
+  .number-label {
+     font-size: 11px;
+    letter-spacing: 2.4px; text-transform: uppercase; color: var(--sg-accent);
+    margin: 0 0 6px 0;
+  }
+  .number-figure {
+    font-family: "Space Grotesk", sans-serif; font-size: 36px; font-weight: 700;
+    color: var(--sg-text); margin: 0; line-height: 1.1;
+  }
+  .number-context { font-size: 14px; color: var(--sg-text-2); margin: 6px 0 0; }
+  .number-link {
+    display: inline-block; margin-top: 8px; font-size: 12px;
+    color: var(--sg-accent); text-decoration: none;
+  }
+  /* Phase 1 / P1-12: dark mode — D11 dark values. The header band is
+     already dark in light mode, so it keeps its colour; the tag chips are
+     self-contained light surfaces and keep their colours. */
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --sg-bg: #0B1220;
+      --sg-surface: #131B2E;
+      --sg-text: #E6EAF2;
+      --sg-text-2: #E6EAF2;
+      --sg-muted: #9AA4B8;
+      --sg-accent: #22D3EE;
+      --sg-line: #24334D;
+      /* Phase 1b / D10: the tip block uses dark tokens too. */
+      --sg-tip-bg: #131B2E;
+      --sg-tip-rule: #D9A441;
+      --sg-tip-try-bg: rgba(255,255,255,0.08);
+    }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="site-header">
+    <div class="site-header-top">
+      <h1 class="site-wordmark">SIGN<span class="accent">AL</span></h1>
+      <a class="header-subscribe" href="https://signal-6.kit.com/70ccec5969">Get it every Monday →</a>
+    </div>
+    <p class="site-meta">ISSUE #030 · 30 NOV 2026 · 3-min read</p>
+  </header>
+    <div class="take-block" id="take">
+    <p class="take-label">THE WEEK IN ONE LINE</p>
+    <p class="take-headline">[HASAN&#x27;S TAKE: 2–3 sentences on the week&#x27;s theme]</p>
+
+    <div class="take-byline"><img class="take-photo" src="https://hjt-bit.github.io/ai-news-agent/assets/hasan-headshot.jpg" alt="Hasan Jad" width="32" height="32"><span>Hasan Jad&#8217;s take &middot; AI, decoded for MENA leaders</span></div>
+  </div>
+  <div class="thirty-seconds"><p class="thirty-label mono-label">This week in 30 seconds</p><a class="ts-row" href="#story-0">OpenAI launches new reasoning model</a><a class="ts-row" href="#story-1">Anthropic raises funding round</a><a class="ts-row" href="#story-2">Microsoft expands AI cloud in Europe</a><a class="ts-row" href="#story-3">Saudi fund backs AI datacenter</a><a class="ts-row" href="#story-4">UAE launches national AI agent</a></div>
+  <div class="number-card"><p class="number-label mono-label">Number of the week</p><p class="number-figure">$1B</p><p class="number-context">at stake in the lead story</p><a class="number-link" href="#story-0" target="_blank" rel="noopener">Read the story &rarr;</a></div>
+  <div class="section-header" id="lead">
+    <span class="index">01 //</span>
+    <h2>The Lead</h2>
+    <span class="rule"></span>
+  </div>
+  
+    <div class="card viral" id="story-0">
+      
+      <h3 class="card-title">OpenAI launches new reasoning model</h3>
+      <p class="card-sowhat"><strong>So what:</strong> A new reasoning model changes what Gulf buyers pay for AI this year.</p>
+      <ul class="card-bullets"><li>OpenAI&#x27;s new model tops reasoning benchmarks in early tests.</li><li>The launch puts $1B of annual AI spend up for review.</li></ul>
+      <p class="card-action"><strong>Do this week:</strong> Ask your CTO to price the change this week</p>
+            <p class="sources-line"><strong>Source:</strong> <a href="https://www.theverge.com/ai/2026/11/23/openai-new-reasoning-model" target="_blank" rel="noopener">TestSource &rarr;</a></p>
+    </div>
+  <!-- v12.14 rule 7 / Phase 1b D6: Hasan's voice under the lead (filled at
+       review, never by the agent). An empty angle renders nothing. -->
+  
+  <!-- Phase 1 / P1-11a (rule 8): one subscribe box after the Lead -->
+  <div class="email-capture">
+      <p class="ec-headline">Get SIGNAL every Monday</p>
+      <a class="ec-button" href="https://signal-6.kit.com/70ccec5969" target="_blank" rel="noopener">Subscribe</a>
+    </div>
+  <div class="section-header" id="strategy">
+    <span class="index">02 //</span>
+    <h2>Strategic Briefing</h2>
+    <span class="rule"></span>
+  </div>
+  
+    <div class="card strategic" id="story-1">
+      
+      <h3 class="card-title">Anthropic raises funding round</h3>
+      <p class="card-sowhat"><strong>So what:</strong> A big funding round reprices AI vendors for enterprise buyers.</p>
+      <ul class="card-bullets"><li>Anthropic closed a new round with existing backers.</li><li>Terms were not disclosed in the announcement.</li></ul>
+      <p class="card-action"><strong>Do this week:</strong> Check your vendor exposure to the new round this week</p>
+            <p class="sources-line"><strong>Source:</strong> <a href="https://www.reuters.com/technology/anthropic-funding-round-2026-11-23/" target="_blank" rel="noopener">TestSource &rarr;</a></p>
+    </div>
+    <div class="card strategic" id="story-2">
+      
+      <h3 class="card-title">Microsoft expands AI cloud in Europe</h3>
+      <p class="card-sowhat"><strong>So what:</strong> Cloud pricing shifts change what AI workloads cost to run.</p>
+      <ul class="card-bullets"><li>Microsoft added new regions for its AI cloud services.</li><li>Enterprise customers get lower latency in Europe.</li></ul>
+      <p class="card-action"><strong>Do this week:</strong> Map your cloud spend against the new pricing this week</p>
+            <p class="sources-line"><strong>Source:</strong> <a href="https://www.bloomberg.com/news/articles/microsoft-expands-ai-cloud-europe" target="_blank" rel="noopener">TestSource &rarr;</a></p>
+    </div>
+  <div class="section-header" id="region">
+    <span class="index">03 //</span>
+    <h2>From the Region</h2>
+    <span class="rule"></span>
+  </div>
+  <div class="me-block"><div class="gulf-watch"><p class="gulf-watch-title">Gulf Watch <span>&mdash; KSA &amp; UAE at a glance</span></p><div class="gulf-cols"><div class="gulf-col"><p class="gulf-country">&#x1f1f8;&#x1f1e6; Saudi Arabia</p><a class="gulf-item" href="https://www.arabnews.com/node/saudi-ai-research-fund" target="_blank" rel="noopener"><span class="gulf-headline">Saudi Arabia approves AI research fund</span><span class="gulf-summary">Saudi Arabia approves a new AI research fund in Riyadh</span><span class="gulf-source">Arab News</span></a><a class="gulf-item" href="https://www.arabnews.com/node/riyadh-ai-summit" target="_blank" rel="noopener"><span class="gulf-headline">Riyadh hosts global AI summit</span><span class="gulf-summary">Riyadh hosts a global AI summit with Saudi ministers</span><span class="gulf-source">Arab News</span></a></div><div class="gulf-col"><p class="gulf-country">&#x1f1e6;&#x1f1ea; UAE</p><a class="gulf-item" href="https://www.thenationalnews.com/uae/dubai-ai-campus-startups" target="_blank" rel="noopener"><span class="gulf-headline">Dubai opens AI campus for startups</span><span class="gulf-summary">Dubai opens an AI campus for startups in the UAE</span><span class="gulf-source">The National</span></a><a class="gulf-item" href="https://www.thenationalnews.com/uae/abu-dhabi-fund-ai-chips" target="_blank" rel="noopener"><span class="gulf-headline">Abu Dhabi fund invests in AI chips</span><span class="gulf-summary">An Abu Dhabi fund invests in AI chips in the UAE</span><span class="gulf-source">The National</span></a></div></div></div>
+        <div class="me-item" id="story-3">
+          
+          <h3 class="me-headline">Saudi fund backs AI datacenter</h3>
+      <p class="card-sowhat"><strong>So what:</strong> Saudi Arabia&#x27;s PIF backs a new AI datacenter in Riyadh.</p>
+      <ul class="card-bullets"><li>The fund committed capital to a Riyadh datacenter project.</li><li>Construction starts next year with local partners.</li></ul>
+      <p class="card-action"><strong>Do this week:</strong> Track the datacenter build for your vendor shortlist</p>
+                <p class="sources-line"><strong>Source:</strong> <a href="https://www.arabnews.com/node/saudi-fund-backs-ai-datacenter" target="_blank" rel="noopener">Arab News &rarr;</a></p>
+        </div>
+        <div class="me-item" id="story-4">
+          
+          <h3 class="me-headline">UAE launches national AI agent</h3>
+      <p class="card-sowhat"><strong>So what:</strong> The UAE launches a national AI agent for government services.</p>
+      <ul class="card-bullets"><li>The agent will handle government services for residents.</li><li>It launches with Arabic and English support.</li></ul>
+      <p class="card-action"><strong>Do this week:</strong> Watch the rollout for your government clients</p>
+                <p class="sources-line"><strong>Source:</strong> <a href="https://www.thenationalnews.com/uae/uae-launches-national-ai-agent" target="_blank" rel="noopener">The National &rarr;</a></p>
+        </div></div>
+  <div class="section-header" id="consumer">
+    <span class="index">04 //</span>
+    <h2>Consumer Signals</h2>
+    <span class="rule"></span>
+  </div>
+  
+    <div class="card consumer" id="story-5">
+      
+      <h3 class="card-title">New AI gadget for consumers</h3>
+      <p class="card-sowhat"><strong>So what:</strong> It saves time on everyday tasks</p>
+      <ul class="card-bullets"><li>A new AI gadget you can try today.</li><li>Setup takes five minutes with no account needed.</li></ul>
+      <p class="card-action"><strong>Do this week:</strong> Try it once this week</p>
+            <p class="sources-line"><strong>Source:</strong> <a href="https://www.wired.com/story/new-ai-gadget-consumers/" target="_blank" rel="noopener">TestSource &rarr;</a></p>
+    </div>
+    <div class="card consumer" id="story-6">
+      
+      <h3 class="card-title">ChatGPT gets voice mode upgrade</h3>
+      <p class="card-sowhat"><strong>So what:</strong> Voice mode makes ChatGPT faster to use hands-free.</p>
+      <ul class="card-bullets"><li>ChatGPT voice mode now handles longer conversations.</li><li>It works in the app with no extra cost.</li></ul>
+      <p class="card-action"><strong>Do this week:</strong> Test voice mode on your next drive</p>
+            <p class="sources-line"><strong>Source:</strong> <a href="https://techcrunch.com/2026/11/23/chatgpt-voice-mode-upgrade/" target="_blank" rel="noopener">TestSource &rarr;</a></p>
+    </div>
+  
+    <div class="section-header" id="tip">
+      <span class="index">05 //</span>
+      <h2>Tip of the Week</h2>
+      <span class="rule"></span>
+    </div>
+    <div class="tip-block">
+      <div class="tip-title">Test tip: chain prompts for better drafts</div>
+      <div class="tip-what">Chain two short prompts instead of one long one.</div>
+      <div class="tip-try"><strong>Try this:</strong> Split your next prompt into a draft step and a tighten step.</div>
+      <a class="tip-link" href="https://github.com/hjt-bit/ai-news-agent" target="_blank" rel="noopener">See the repo</a>
+    </div>
+  <!-- v12.14 rule 8: subscribe block 2 of 2 (at the end) -->
+  <div class="email-capture">
+      <p class="ec-headline">Get SIGNAL every Monday</p>
+      <a class="ec-button" href="https://signal-6.kit.com/70ccec5969" target="_blank" rel="noopener">Subscribe</a>
+    </div>
+  <!-- v12.14 rule 8: share buttons — once, at the end -->
+  <div class="cta-section">
+    <p class="cta-text">Enjoyed this issue? Share SIGNAL with a colleague who wants to stay sharp on AI.</p>
+    <div class="share-bar">
+      <span class="share-label">Share this issue</span>
+      <a class="share-btn" href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Fhjt-bit.github.io%2Fai-news-agent%2Fnewsletters%2Fnewsletter_2026_11_30.html" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
+        LinkedIn
+      </a>
+      <a class="share-btn" href="https://twitter.com/intent/tweet?url=https%3A%2F%2Fhjt-bit.github.io%2Fai-news-agent%2Fnewsletters%2Fnewsletter_2026_11_30.html&text=SIGNAL%20%23030%20%E2%80%94%20AI%20Intelligence%20Briefing" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+        X
+      </a>
+      <a class="share-btn" href="https://wa.me/?text=SIGNAL%20%23030%20%E2%80%94%20AI%20Intelligence%20Briefing%20https%3A%2F%2Fhjt-bit.github.io%2Fai-news-agent%2Fnewsletters%2Fnewsletter_2026_11_30.html" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+        WhatsApp
+      </a>
+      <a class="share-btn" href="#" onclick="navigator.clipboard.writeText('https://hjt-bit.github.io/ai-news-agent/newsletters/newsletter_2026_11_30.html');this.textContent='Copied!';return false;">
+        &#128279; Copy link
+      </a>
+    </div>
+  </div>
+  <div class="footer">
+    <p class="footer-tagline">The AI stories that matter, in five minutes flat.</p>
+    <p class="footer-curated">Curated for leaders &amp; curious minds &middot; Every Monday &middot; Dubai 08:00 GST</p>
+    SIGNAL is curated each week by <strong>Hasan Jad</strong> (AI, decoded for MENA leaders).<br>I help the region&#x27;s biggest brands put AI to work.<br>
+    <em>Represents my own views and not that of my employer.</em><br><br>
+    
+  </div>
+</div>
+</body>
+</html>
