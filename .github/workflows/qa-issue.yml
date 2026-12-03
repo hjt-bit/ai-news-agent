@@ -2,6 +2,12 @@ name: QA finished issues
 
 # Phase 1 / P1-16: report-only. Runs tools/qa_issue.py on every newsletter
 # file a push or PR touches. It never commits, publishes, or edits anything.
+# Gating: only a newly ADDED newsletter file can fail the job (a new issue
+# must meet the Phase 1 standard). Modified files are pre-Phase-1 published
+# issues — grandfathered, they predate the rules and only carry meta/link
+# changes (P1-8) — so their QA result is reported, not gating. Without this,
+# any push touching an old issue fails CI, because old issues fail the new
+# word-count and story-limit rules by design (e.g. #029: 34 FAILs).
 on:
   push:
     paths:
@@ -34,4 +40,18 @@ jobs:
             echo "No newsletter files changed."
             exit 0
           fi
-          echo "$files" | while read -r f; do python tools/qa_issue.py "$f"; done
+          added=$(git diff --name-only --diff-filter=A "$base" "${{ github.sha }}" -- 'newsletters/newsletter_*.html' || true)
+          fail=0
+          for f in $files; do
+            if python tools/qa_issue.py "$f"; then
+              :
+            else
+              echo "QA FAIL: $f"
+              if printf '%s\n' "$added" | grep -Fqx "$f"; then
+                fail=1
+              else
+                echo "(grandfathered pre-Phase-1 issue: reported, not gating)"
+              fi
+            fi
+          done
+          exit $fail
