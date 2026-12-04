@@ -1,0 +1,102 @@
+name: SIGNAL review commands
+
+# Phase 1d (Step 3): Hasan reviews the draft issue on its
+# "SIGNAL #NNN - ready for review" issue and drives it with commands in
+# comments: /approve [/approve 2|3|<text>], /swap <slot> <reserve>,
+# /change <note>, /publish. Only hjt-bit may issue commands.
+# This workflow never posts to LinkedIn/X/Threads, never schedules Kit,
+# and never merges anything.
+on:
+  issue_comment:
+    types: [created]
+
+permissions:
+  contents: write   # the review commands change files (content, state,
+                    # preview, and on /publish newsletters/ + index.html)
+                    # and must persist them back to main
+  issues: write
+
+jobs:
+  review-command:
+    if: github.event.comment.user.login == 'hjt-bit' && startsWith(github.event.issue.title, 'SIGNAL ') && contains(github.event.issue.title, 'ready for review')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+      - name: Resolve the review state file
+        id: review
+        env:
+          ISSUE_TITLE: ${{ github.event.issue.title }}
+        run: |
+          python - <<'PY'
+          import json, os, re, sys
+          title = os.environ["ISSUE_TITLE"]
+          m = re.search(r"#(\d{3})", title)
+          if not m:
+              print(f"Could not parse an issue number from the title: {title!r}",
+                    file=sys.stderr)
+              sys.exit(1)
+          nnn = m.group(1)
+          state_path = f"preview/{nnn}/review-state.json"
+          with open(state_path, encoding="utf-8") as f:
+              state = json.load(f)
+          content_path = state["content_path"]
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as out:
+              out.write(f"issue_number={nnn}\n")
+              out.write(f"state_path={state_path}\n")
+              out.write(f"content_path={content_path}\n")
+          PY
+      - name: Handle the review command
+        id: handle
+        env:
+          COMMENT_AUTHOR: ${{ github.event.comment.user.login }}
+          COMMENT_BODY: ${{ github.event.comment.body }}
+        run: |
+          printf '%s' "$COMMENT_BODY" > /tmp/signal_comment.md
+          set +e
+          python tools/signal_commands.py \
+            --author "$COMMENT_AUTHOR" \
+            --body-file /tmp/signal_comment.md \
+            --content "${{ steps.review.outputs.content_path }}" \
+            --state "${{ steps.review.outputs.state_path }}" \
+            --comment-out /tmp/signal_reply.md
+          code=$?
+          set -e
+          echo "exit_code=$code" >> "$GITHUB_OUTPUT"
+          if [ "$code" -ne 0 ] && [ "$code" -ne 2 ]; then
+            echo "signal_commands.py failed with exit code $code" >&2
+            exit "$code"
+          fi
+      - name: Commit and push the review changes
+        # Phase 1d: the driver's edits (content file, review-state.json,
+        # preview files, and on /publish newsletters/ + index.html) live
+        # only in the runner checkout unless they are committed and
+        # pushed back to main. Without this step a command would have no
+        # durable effect. Only runs when a command was handled (exit 0);
+        # a no-op (nothing changed) commits nothing.
+        if: steps.handle.outputs.exit_code == '0'
+        env:
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+        run: |
+          git config user.name "ai-news-agent"
+          git config user.email "actions@users.noreply.github.com"
+          git add "${{ steps.review.outputs.content_path }}" \
+                  "${{ steps.review.outputs.state_path }}" \
+                  "preview/${{ steps.review.outputs.issue_number }}/" \
+                  newsletters/ index.html
+          if git diff --cached --quiet; then
+            echo "No review changes to commit."
+            exit 0
+          fi
+          git commit -m "SIGNAL #${{ steps.review.outputs.issue_number }}: apply review command (issue #${ISSUE_NUMBER})"
+          git push
+      - name: Post the reply comment
+        if: steps.handle.outputs.exit_code == '0'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+        run: gh issue comment "$ISSUE_NUMBER" --body-file /tmp/signal_reply.md

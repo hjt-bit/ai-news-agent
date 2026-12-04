@@ -2683,9 +2683,15 @@ def _run16(html, name):
 _ok16, _c16 = _run16(_valid16, "valid.html")
 check(_ok16 and not any(s == "FAIL" for s, _ in _c16),
       "P1-16 qa_issue.py passes a valid finished issue")
+# Phase 1d: the CLI test stubs the link checks (SIGNAL_QA_STUB_LINKS=1)
+# so it does not need the internet — it mocks the HTTP layer the link
+# checker uses (agent._link_status) and still asserts exit 0 on a valid
+# issue.
+_env16 = dict(_os16.environ)
+_env16["SIGNAL_QA_STUB_LINKS"] = "1"
 _r16 = _subprocess16.run([sys.executable, "tools/qa_issue.py",
                           _os16.path.join(_tmp16, "valid.html")],
-                         capture_output=True, text=True)
+                         capture_output=True, text=True, env=_env16)
 check(_r16.returncode == 0,
       "P1-16 qa_issue.py exits 0 on a valid issue")
 _strat16 = ('<div class="card strategic"><span class="tag-chip">Funding</span>'
@@ -2702,7 +2708,7 @@ check(not _ok16b and any("Section Strategic has 3 stories; limit 2" in m
       "P1-16 qa_issue.py FAILs an over-limit section")
 check(_subprocess16.run([sys.executable, "tools/qa_issue.py",
                          _os16.path.join(_tmp16, "over.html")],
-                        capture_output=True, text=True).returncode == 1,
+                        capture_output=True, text=True, env=_env16).returncode == 1,
       "P1-16 qa_issue.py exits 1 on a FAIL")
 _ok16c, _c16c = _qa16.check_issue("newsletters/newsletter_2026_11_23.html",
                                   link_status_fn=lambda url: 200)
@@ -3590,6 +3596,885 @@ check(_dark1c2 is not None and _mob_end1c2 is not None
       and _dark1c2[3] > _mob_end1c2,
       "Phase 1c part 2 the dark-mode block comes after the mobile block "
       "(CSS order base, mobile, dark mode)")
+
+
+
+banner("Phase 1d — Builder draft mode and publish gates")
+# Gate (a): no FINAL build without take_approved. Gate (b): no noindex
+# removal without a recorded /publish approval. Draft previews carry
+# noindex; publish_issue() is the only path that removes it.
+import build_issue as _bi1d
+import build_index as _bidx1d
+
+def _load1d(path):
+    return json.loads(open(path, encoding="utf-8").read())
+
+def _write1d(obj, path):
+    open(path, "w", encoding="utf-8").write(json.dumps(obj))
+
+# noindex helpers round-trip.
+_h1d = '<html><head>\n<meta charset="UTF-8">\n<title>T</title></head></html>'
+_hn1d = _bi1d.inject_noindex(_h1d)
+check('content="noindex"' in _hn1d, "Phase 1d inject_noindex adds the robots meta")
+check(_bi1d.inject_noindex(_hn1d) == _hn1d, "Phase 1d inject_noindex is idempotent")
+check(_bi1d.remove_noindex(_hn1d) == _h1d, "Phase 1d remove_noindex strips the robots meta")
+
+# Gate (a): the final build refuses when take_approved is false.
+_tmp1d = tempfile.mkdtemp()
+_c1d = _load1d("issues/content_2026_11_30.json")
+_c1d["take_approved"] = False
+_p1d = os.path.join(_tmp1d, "content.json")
+_write1d(_c1d, _p1d)
+try:
+    _bi1d.build_issue(_p1d, os.path.join(_tmp1d, "w.html"),
+                      os.path.join(_tmp1d, "e.html"))
+    _refused1d = False
+except SystemExit as _e1d:
+    _refused1d = int(_e1d.code or 1) == 1
+check(_refused1d, "Phase 1d gate (a): final build refuses without take_approved")
+
+# Draft mode bypasses gate (a) but never writes into newsletters/.
+try:
+    _bi1d.build_issue(_p1d, os.path.join("newsletters", "newsletter_2026_11_30.html"),
+                      os.path.join(_tmp1d, "e.html"), draft=True)
+    _refused1d_b = False
+except SystemExit as _e1d:
+    _refused1d_b = int(_e1d.code or 1) == 1
+check(_refused1d_b, "Phase 1d draft build refuses to write into newsletters/")
+
+# Draft build succeeds (links stubbed to 200 so it needs no internet)
+# and the preview carries noindex.
+_w1d = os.path.join(_tmp1d, "draft.html")
+_e1d = os.path.join(_tmp1d, "draft_email.html")
+try:
+    _bi1d.build_issue(_p1d, _w1d, _e1d, link_status_fn=lambda url: 200, draft=True)
+    _draft_ok1d = os.path.exists(_w1d) and 'content="noindex"' in open(_w1d, encoding="utf-8").read()
+except SystemExit:
+    _draft_ok1d = False
+check(_draft_ok1d, "Phase 1d draft build succeeds with take_approved false and carries noindex")
+
+# Gate (b): publish refuses without a recorded /publish approval.
+_c1d_ok = _load1d("issues/content_2026_11_30.json")
+_c1d_ok["take_approved"] = True
+_p1d_ok = os.path.join(_tmp1d, "content_ok.json")
+_write1d(_c1d_ok, _p1d_ok)
+_s1d = {"issue_number": "030", "preview_path": _w1d, "publish_approved": False}
+_sp1d = os.path.join(_tmp1d, "state.json")
+_write1d(_s1d, _sp1d)
+try:
+    _bi1d.publish_issue(_p1d_ok, _sp1d, os.path.join(_tmp1d, "pub.html"))
+    _refused1d_c = False
+except SystemExit as _e1d:
+    _refused1d_c = int(_e1d.code or 1) == 1
+check(_refused1d_c, "Phase 1d gate (b): publish refuses without publish_approved")
+
+# Publish succeeds when approved, strips noindex, and rebuilds the archive
+# (build_index is stubbed here so the test never touches index.html).
+_s1d["publish_approved"] = True
+_write1d(_s1d, _sp1d)
+_orig_bidx1d = _bidx1d.build_index
+_bidx_calls1d = []
+_bidx1d.build_index = lambda: _bidx_calls1d.append(1)
+try:
+    _out1d = _bi1d.publish_issue(_p1d_ok, _sp1d, os.path.join(_tmp1d, "pub.html"))
+    _pub_ok1d = (os.path.exists(_out1d)
+                 and 'content="noindex"' not in open(_out1d, encoding="utf-8").read()
+                 and len(_bidx_calls1d) == 1)
+except SystemExit:
+    _pub_ok1d = False
+finally:
+    _bidx1d.build_index = _orig_bidx1d
+check(_pub_ok1d, "Phase 1d publish with /publish approval strips noindex and rebuilds the archive")
+
+
+banner("Phase 1d — Distribution kit builder")
+# Generalized kit builder (tools/build_kit.py): all channel copy from the
+# approved content file only; every limit checked before writing; FAIL
+# writes nothing. Kit is Hasan's only email — no other email channel.
+import shutil as _shutil1d
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "tools"))
+import build_kit as _bk1d
+
+def _load1d_kit(path):
+    return json.loads(open(path, encoding="utf-8").read())
+
+_tmpkit1d = tempfile.mkdtemp(prefix="signal_kit_")
+_pvkit1d = os.path.join(_tmpkit1d, "preview", "030")
+
+# Valid content builds: kit written, no fails.
+_kit_path1d, _kit_fails1d = _bk1d.build_kit("issues/content_2026_11_30.json", _pvkit1d)
+check(_kit_fails1d == [] and _kit_path1d is not None
+      and os.path.exists(_kit_path1d),
+      "Phase 1d kit builder builds from a valid content JSON with no FAILs")
+
+# Every channel text is within its limit, carries the take headline and a
+# UTM link (subject uses the headline excerpt — full headline is 54 chars,
+# "SIGNAL #030: " + it would break the 60-char subject limit).
+_txt1d = _bk1d.build_texts(_load1d_kit("issues/content_2026_11_30.json"))
+_head1d = _bk1d.take_headline(_txt1d["take"])
+_subj1d = _bk1d.subject_headline(_head1d, "030")
+check(_subj1d == "AI's limits are now set by governments"
+      and len(f"SIGNAL #030: {_subj1d}") <= 60,
+      "Phase 1d kit subject uses a headline excerpt that fits 60 chars")
+_limits1d = [("Kit subject", f"SIGNAL #030: {_subj1d}", 60, len, _subj1d, False),
+             ("Kit preview", _txt1d["preview"], 90, len, None, False),
+             ("LinkedIn post", _txt1d["linkedin_post"], 1300, len, _head1d, True),
+             ("X post", _txt1d["x_post"], 280, _bk1d.x_count, _head1d, True),
+             ("Threads post", _txt1d["threads_post"], 500, len, _head1d, True),
+             ("WhatsApp message", _txt1d["whatsapp_post"], 400, len, _head1d, True)]
+_ok1d = True
+for _name1d, _text1d, _lim1d, _cnt1d, _need1d, _utm1d in _limits1d:
+    _ok1d = _ok1d and _cnt1d(_text1d) <= _lim1d
+    if _need1d is not None:
+        _ok1d = _ok1d and _need1d in _text1d
+    if _utm1d:
+        _ok1d = _ok1d and "utm_campaign=signal-030" in _text1d
+check(_ok1d, "Phase 1d kit channel texts are within limits, carry the take "
+             "headline and a UTM link")
+check(all(_bk1d.x_count(p) <= 280 for p in _txt1d["x_thread"])
+      and "utm_campaign=signal-030" in _txt1d["x_thread"][0],
+      "Phase 1d kit X thread posts are within 280 X-counted chars, link on post 1")
+
+# Kit HTML: private (noindex), no other email channel mentioned.
+_kit_html1d = open(_kit_path1d, encoding="utf-8").read()
+check('content="noindex"' in _kit_html1d,
+      "Phase 1d kit HTML carries a noindex robots meta")
+check("beehiiv" not in _kit_html1d.lower(),
+      "Phase 1d kit HTML mentions no other email channel")
+check("share-030.png" in _kit_html1d
+      and "Share image" in _kit_html1d,
+      "Phase 1d kit HTML notes the share image as a checklist item when absent")
+
+# Share image present: the kit shows it.
+_shutil1d.copy("preview/030/share-030.png",
+               os.path.join(_pvkit1d, "share-030.png"))
+_kit_path1d_b, _kit_fails1d_b = _bk1d.build_kit("issues/content_2026_11_30.json", _pvkit1d)
+_kit_html1d_b = open(_kit_path1d_b, encoding="utf-8").read()
+check(_kit_fails1d_b == [] and '<img src="share-030.png"' in _kit_html1d_b,
+      "Phase 1d kit HTML embeds the share image when the file is present")
+
+# Too-long take headline: builder reports FAIL and writes nothing.
+_long1d = _load1d_kit("issues/content_2026_11_30.json")
+_long1d["take"] = ("Governments everywhere are now setting hard limits on "
+                   "artificial intelligence deployment across every sector "
+                   "at once without waiting for engineers to catch up.")
+_pvlong1d = os.path.join(_tmpkit1d, "preview", "031")
+_plong1d = os.path.join(_tmpkit1d, "content_long.json")
+open(_plong1d, "w", encoding="utf-8").write(json.dumps(_long1d))
+_kit_path1d_c, _kit_fails1d_c = _bk1d.build_kit(_plong1d, _pvlong1d)
+check(_kit_path1d_c is None and len(_kit_fails1d_c) > 0
+      and not os.path.exists(os.path.join(_pvlong1d, "kit.html")),
+      "Phase 1d kit builder FAILs on a too-long take headline and writes nothing")
+
+banner("Phase 1d — Review commands")
+# Review commands on the "SIGNAL #NNN - ready for review" issue: only
+# hjt-bit may command; /approve (approval 1), /swap, /change, /publish
+# (approval 2). Tests call the Python functions directly and stub link
+# checks (link_status_fn) and build_index, so nothing touches the network
+# or the real index.html.
+import signal_commands as _sc_cmd
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "tools"))
+
+_STUB200_CMD = lambda url: 200
+
+def _pair_cmd(tmp, name):
+    """Fresh (content_path, state_path) for one handler test, built from
+    issues/content_2026_11_30.json with take_approved False."""
+    base = _load1d("issues/content_2026_11_30.json")
+    base["take_approved"] = False
+    cp = os.path.join(tmp, f"{name}_content.json")
+    _write1d(base, cp)
+    web = os.path.join(tmp, f"{name}_preview.html")
+    email = os.path.join(tmp, f"{name}_email.html")
+    _r_story = copy.deepcopy(base["consumer"][0])
+    _r_story["headline"] = "Reserve headline: a new AI gadget ships"
+    _r_story["link"] = "https://example.com/reserve-consumer"
+    _r_story2 = copy.deepcopy(base["consumer"][1])
+    _r_story2["headline"] = "Reserve headline: another AI gadget review"
+    _r_story2["link"] = "https://example.com/reserve-consumer-2"
+    _r_strat = copy.deepcopy(base["strategic"][1])
+    _r_strat["headline"] = "Reserve strategic headline"
+    _r_strat["link"] = "https://example.com/reserve-strategic"
+    _r_lead = copy.deepcopy(base["lead"])
+    _r_lead["headline"] = "Reserve lead headline"
+    _r_lead["link"] = "https://example.com/reserve-lead"
+    _r_ksa = copy.deepcopy(base["gulf_watch"]["ksa"][0])
+    _r_ksa["title"] = "Reserve KSA item"
+    _r_ksa["link"] = "https://example.com/reserve-ksa"
+    _r_uae = copy.deepcopy(base["gulf_watch"]["uae"][0])
+    _r_uae["title"] = "Reserve UAE item"
+    _r_uae["link"] = "https://example.com/reserve-uae"
+    _r_tip = copy.deepcopy(base["tip"])
+    _r_tip["title"] = "Reserve tip title"
+    state = {
+        "issue_number": "030",
+        "date": "2026-11-30",
+        "content_path": cp,
+        "preview_path": web,
+        "email_path": email,
+        "kit_path": os.path.join(tmp, f"{name}_kit.html"),
+        "take_options": [
+            {"option": 1, "label": "A",
+             "text": "Take option one: governments set the limits.",
+             "recommended": False},
+            {"option": 2, "label": "B",
+             "text": "Take option two: agents are the new customers.",
+             "recommended": True},
+            {"option": 3, "label": "C",
+             "text": "Take option three: chips decide who builds.",
+             "recommended": False},
+        ],
+        "approved_take": None,
+        "take_approved": False,
+        "publish_approved": False,
+        "reserves": {
+            "lead": _r_lead,
+            "strategic": [_r_strat],
+            "region": [copy.deepcopy(base["region"][0])],
+            "gulf_watch": {"ksa": [_r_ksa], "uae": [_r_uae]},
+            "consumer": [_r_story, _r_story2],
+            "tip": _r_tip,
+        },
+        "flags": ["flag one"],
+        "kit_draft_id": None,
+        "preview_url": "https://example.com/preview/030",
+        "kit_url": "https://example.com/kit/030",
+        "review_issue_number": None,
+    }
+    # The region reserve must not duplicate the live region story's link.
+    state["reserves"]["region"][0]["headline"] = "Reserve region headline"
+    state["reserves"]["region"][0]["link"] = "https://example.com/reserve-region"
+    sp = os.path.join(tmp, f"{name}_state.json")
+    _write1d(state, sp)
+    return cp, sp
+
+# parse_command: all six commands, case-insensitive, prose tolerated.
+check(_sc_cmd.parse_command("/approve") ==
+      {"command": "approve", "option": None},
+      "Phase 1d parse /approve (recommended)")
+check(_sc_cmd.parse_command("/approve 2") ==
+      {"command": "approve", "option": 2},
+      "Phase 1d parse /approve 2")
+check(_sc_cmd.parse_command("/approve 3") ==
+      {"command": "approve", "option": 3},
+      "Phase 1d parse /approve 3")
+check(_sc_cmd.parse_command("/APPROVE 2") ==
+      {"command": "approve", "option": 2},
+      "Phase 1d parse /APPROVE 2 (case-insensitive)")
+check(_sc_cmd.parse_command("/approve My take, word for word.") ==
+      {"command": "approve", "option": None,
+       "text": "My take, word for word."},
+      "Phase 1d parse /approve <text> verbatim")
+check(_sc_cmd.parse_command("Looks good!\n/approve 2") ==
+      {"command": "approve", "option": 2},
+      "Phase 1d parse command on its own line amid prose")
+check(_sc_cmd.parse_command("/swap strategic1 2") ==
+      {"command": "swap", "slot": "strategic1", "reserve": "2"},
+      "Phase 1d parse /swap with a numeric reserve")
+check(_sc_cmd.parse_command("/swap consumer1 Nothing earbuds") ==
+      {"command": "swap", "slot": "consumer1",
+       "reserve": "Nothing earbuds"},
+      "Phase 1d parse /swap with a headline-substring reserve")
+check(_sc_cmd.parse_command("/change Make the lead punchier") ==
+      {"command": "change", "note": "Make the lead punchier"},
+      "Phase 1d parse /change with the note verbatim")
+check(_sc_cmd.parse_command("/publish") == {"command": "publish"},
+      "Phase 1d parse /publish")
+# parse_command: malformed input returns None.
+for _bad_cmd in ("/approve 9", "/approve 4", "/swap", "/swap strategic1",
+                 "/change", "/delete", "just prose, no command", "",
+                 "/approval 2", "   "):
+    check(_sc_cmd.parse_command(_bad_cmd) is None,
+          f"Phase 1d parse returns None for malformed input {_bad_cmd!r}")
+
+# handle_comment: a non-owner is ignored; prose with no command is ignored.
+_tmp_cmd = tempfile.mkdtemp()
+_cp_cmd, _sp_cmd = _pair_cmd(_tmp_cmd, "ignore")
+check(_sc_cmd.handle_comment("someone-else", "/approve", _cp_cmd, _sp_cmd) ==
+      {"ignored": True, "reason": "not the owner"},
+      "Phase 1d non-owner comment is ignored")
+check(_sc_cmd.handle_comment("hjt-bit", "Looks great, thanks!", _cp_cmd,
+                            _sp_cmd) ==
+      {"ignored": True, "reason": "no command"},
+      "Phase 1d prose-only comment from the owner is ignored")
+
+# apply_approve: option 2 sets the take word for word, records approval,
+# and rebuilds the FINAL preview (links stubbed to 200).
+_cp_cmd, _sp_cmd = _pair_cmd(_tmp_cmd, "approve2")
+_comment_cmd = _sc_cmd.apply_approve(_cp_cmd, _sp_cmd, option=2,
+                                      link_status_fn=_STUB200_CMD)
+_c_cmd = _load1d(_cp_cmd)
+_s_cmd = _load1d(_sp_cmd)
+check(_c_cmd["take"] == "Take option two: agents are the new customers."
+      and _c_cmd["take_approved"] is True
+      and _s_cmd["approved_take"] == _c_cmd["take"]
+      and _s_cmd["take_approved"] is True,
+      "Phase 1d /approve 2 sets take_approved and the take word for word")
+check(os.path.exists(_s_cmd["preview_path"])
+      and "Take option two: agents are the new customers." in
+      open(_s_cmd["preview_path"], encoding="utf-8").read()
+      and "https://example.com/preview/030" in _comment_cmd
+      and "https://example.com/kit/030" in _comment_cmd,
+      "Phase 1d /approve rebuilds the final preview and returns its links")
+
+# apply_approve: bare /approve picks the recommended option; /approve
+# <text> uses the text word for word.
+_cp_cmd, _sp_cmd = _pair_cmd(_tmp_cmd, "approve_rec")
+_sc_cmd.apply_approve(_cp_cmd, _sp_cmd, link_status_fn=_STUB200_CMD)
+check(_load1d(_cp_cmd)["take"] ==
+      "Take option two: agents are the new customers.",
+      "Phase 1d /approve with no argument picks the recommended take")
+_cp_cmd, _sp_cmd = _pair_cmd(_tmp_cmd, "approve_text")
+_sc_cmd.apply_approve(_cp_cmd, _sp_cmd, text="My exact take, word for word.",
+                      link_status_fn=_STUB200_CMD)
+check(_load1d(_cp_cmd)["take"] == "My exact take, word for word.",
+      "Phase 1d /approve <text> uses the text word for word")
+
+# apply_approve refuses an out-of-range option or empty text, changing nothing.
+_cp_cmd, _sp_cmd = _pair_cmd(_tmp_cmd, "approve_bad")
+_ref_cmd = _sc_cmd.apply_approve(_cp_cmd, _sp_cmd, option=9,
+                                  link_status_fn=_STUB200_CMD)
+check("out of range" in _ref_cmd
+      and _load1d(_cp_cmd)["take_approved"] is False
+      and _load1d(_sp_cmd)["take_approved"] is False,
+      "Phase 1d /approve 9 refuses and changes nothing")
+_ref_cmd = _sc_cmd.apply_approve(_cp_cmd, _sp_cmd, text="   ",
+                                  link_status_fn=_STUB200_CMD)
+check("empty take" in _ref_cmd
+      and _load1d(_cp_cmd)["take_approved"] is False,
+      "Phase 1d /approve with empty text refuses and changes nothing")
+
+# apply_swap: by index and by headline substring; a bad slot, a bad
+# reserve, and an ambiguous substring all refuse with nothing changed.
+_cp_cmd, _sp_cmd = _pair_cmd(_tmp_cmd, "swap_idx")
+_comment_cmd = _sc_cmd.apply_swap(_cp_cmd, _sp_cmd, "consumer1", "1",
+                                   link_status_fn=_STUB200_CMD)
+check(_load1d(_cp_cmd)["consumer"][0]["headline"] ==
+      "Reserve headline: a new AI gadget ships"
+      and "Updated preview" in _comment_cmd
+      and os.path.exists(_load1d(_sp_cmd)["preview_path"]),
+      "Phase 1d /swap consumer1 1 replaces the story and rebuilds the preview")
+_cp_cmd, _sp_cmd = _pair_cmd(_tmp_cmd, "swap_sub")
+_sc_cmd.apply_swap(_cp_cmd, _sp_cmd, "consumer1", "new AI gadget ships",
+                   link_status_fn=_STUB200_CMD)
+check(_load1d(_cp_cmd)["consumer"][0]["headline"] ==
+      "Reserve headline: a new AI gadget ships",
+      "Phase 1d /swap by headline substring replaces the story")
+_cp_cmd, _sp_cmd = _pair_cmd(_tmp_cmd, "swap_bad")
+_before_cmd = open(_cp_cmd, encoding="utf-8").read()
+for _slot_cmd, _res_cmd, _needle_cmd in (
+        ("bogus1", "1", "Unknown slot"),
+        ("consumer1", "99", "out of range"),
+        ("consumer1", "no such headline", "no reserve"),
+        ("consumer1", "gadget", "more specific")):
+    _ref_cmd = _sc_cmd.apply_swap(_cp_cmd, _sp_cmd, _slot_cmd, _res_cmd,
+                                   link_status_fn=_STUB200_CMD)
+    check(_needle_cmd in _ref_cmd
+          and open(_cp_cmd, encoding="utf-8").read() == _before_cmd,
+          f"Phase 1d /swap {_slot_cmd} {_res_cmd} refuses ({_needle_cmd})")
+
+# apply_swap refuses a reserve that would break validation: swapping out
+# strategic1 removes the link a 30-second bullet points at.
+_cp_cmd, _sp_cmd = _pair_cmd(_tmp_cmd, "swap_val")
+_ref_cmd = _sc_cmd.apply_swap(_cp_cmd, _sp_cmd, "strategic1", "1",
+                               link_status_fn=_STUB200_CMD)
+check("break validation" in _ref_cmd
+      and _load1d(_cp_cmd)["strategic"][0]["headline"] ==
+      "The BIS rule from #029 is already biting",
+      "Phase 1d /swap refuses a reserve that would break validation")
+
+# apply_change records the note and rebuilds the preview.
+_cp_cmd, _sp_cmd = _pair_cmd(_tmp_cmd, "change")
+_comment_cmd = _sc_cmd.apply_change(_cp_cmd, _sp_cmd,
+                                     "Make the lead punchier",
+                                     link_status_fn=_STUB200_CMD)
+check(_load1d(_sp_cmd)["change_requests"] == ["Make the lead punchier"]
+      and "Noted:" in _comment_cmd
+      and "Make the lead punchier" in _comment_cmd
+      and os.path.exists(_load1d(_sp_cmd)["preview_path"]),
+      "Phase 1d /change records the note and rebuilds the preview")
+
+# handle_comment dispatches an owner command end to end.
+_cp_cmd, _sp_cmd = _pair_cmd(_tmp_cmd, "dispatch")
+_res_cmd = _sc_cmd.handle_comment("hjt-bit", "/approve 2", _cp_cmd, _sp_cmd,
+                                  link_status_fn=_STUB200_CMD)
+check(_res_cmd.get("ignored") is False
+      and "Take approved" in _res_cmd.get("comment", ""),
+      "Phase 1d handle_comment dispatches /approve 2 for the owner")
+
+# apply_publish refuses when the take has not been approved.
+_cp_cmd, _sp_cmd = _pair_cmd(_tmp_cmd, "pub_no_take")
+_pub_cmd = os.path.join(_tmp_cmd, "pub_no_take.html")
+_ref_cmd = _sc_cmd.apply_publish(_cp_cmd, _sp_cmd,
+                                  link_status_fn=_STUB200_CMD,
+                                  web_out=_pub_cmd)
+check("take has not been approved" in _ref_cmd
+      and _load1d(_sp_cmd)["publish_approved"] is False
+      and not os.path.exists(_pub_cmd),
+      "Phase 1d /publish refuses when take_approved is false")
+
+# build_issue.publish_issue refuses when publish_approved was never set.
+_cp_cmd, _sp_cmd = _pair_cmd(_tmp_cmd, "pub_no_flag")
+_c_ok_cmd = _load1d(_cp_cmd)
+_c_ok_cmd["take_approved"] = True
+_write1d(_c_ok_cmd, _cp_cmd)
+try:
+    _bi1d.publish_issue(_cp_cmd, _sp_cmd, os.path.join(_tmp_cmd, "pub2.html"))
+    _refused_cmd = False
+except SystemExit as _e_cmd:
+    _refused_cmd = int(_e_cmd.code or 1) == 1
+check(_refused_cmd,
+      "Phase 1d publish_issue refuses without publish_approved")
+
+# apply_publish succeeds when approved: strips noindex, rebuilds the
+# archive (stubbed), and refreshes the Kit draft (fake kit CLI).
+_cp_cmd, _sp_cmd = _pair_cmd(_tmp_cmd, "pub_ok")
+_sc_cmd.apply_approve(_cp_cmd, _sp_cmd, option=2,
+                      link_status_fn=_STUB200_CMD)
+_s_cmd = _load1d(_sp_cmd)
+_s_cmd["kit_draft_id"] = 111
+_write1d(_s_cmd, _sp_cmd)
+_kit_calls_cmd = []
+def _fake_kit_cmd(args):
+    _kit_calls_cmd.append(list(args))
+    if args[:2] == ["broadcast", "delete"]:
+        return 0, json.dumps({"status": 200, "body": {}}), ""
+    return 0, json.dumps({"status": 201,
+                          "body": {"broadcast": {"id": 424242}}}), ""
+_pub_cmd = os.path.join(_tmp_cmd, "pub_ok.html")
+_orig_bidx_cmd = _bidx1d.build_index
+_bidx_calls_cmd = []
+_bidx1d.build_index = lambda: _bidx_calls_cmd.append(1)
+try:
+    _comment_cmd = _sc_cmd.apply_publish(
+        _cp_cmd, _sp_cmd, link_status_fn=_STUB200_CMD,
+        kit_runner=_fake_kit_cmd, web_out=_pub_cmd)
+    _pub_ok_cmd = (os.path.exists(_pub_cmd)
+                   and 'content="noindex"' not in
+                   open(_pub_cmd, encoding="utf-8").read()
+                   and len(_bidx_calls_cmd) == 1)
+finally:
+    _bidx1d.build_index = _orig_bidx_cmd
+_s_cmd = _load1d(_sp_cmd)
+check(_pub_ok_cmd
+      and _s_cmd["publish_approved"] is True
+      and _s_cmd["kit_draft_id"] == 424242
+      and "live in the archive" in _comment_cmd
+      and "pub_ok.html" in _comment_cmd
+      and "424242" in _comment_cmd,
+      "Phase 1d /publish publishes, strips noindex, and refreshes the Kit draft")
+check(_kit_calls_cmd and
+      _kit_calls_cmd[0] == ["broadcast", "delete", "--id", "111"]
+      and any(c[:2] == ["broadcast", "create-draft"] for c in _kit_calls_cmd),
+      "Phase 1d /publish deletes the old Kit draft before creating a new one")
+
+# Phase 1d: when KIT_API_KEY is set (GitHub Actions), _update_kit_draft
+# calls the Kit API v4 directly and never shells out to the CLI.
+import urllib.request as _urlreq_cmd
+import urllib.error as _urlerr_cmd
+_api_calls_cmd = []
+class _Resp_cmd:
+    status = 201
+    def __init__(self, body):
+        self._body = json.dumps(body).encode("utf-8")
+    def read(self):
+        return self._body
+    def __enter__(self):
+        return self
+    def __exit__(self, *a):
+        return False
+def _fake_urlopen_cmd(req, timeout=120):
+    _api_calls_cmd.append((req.get_method(), req.full_url))
+    if req.get_method() == "DELETE":
+        return _Resp_cmd({})
+    return _Resp_cmd({"broadcast": {"id": 777001}})
+_orig_urlopen_cmd = _urlreq_cmd.urlopen
+_urlreq_cmd.urlopen = _fake_urlopen_cmd
+_saved_key_cmd = os.environ.get("KIT_API_KEY")
+os.environ["KIT_API_KEY"] = "test-kit-key"
+_old_id_cmd = _s_cmd.get("kit_draft_id")
+def _boom_kit_cmd(args):
+    raise AssertionError("CLI runner must not be called when KIT_API_KEY is set")
+try:
+    _new_id_cmd, _note_cmd = _sc_cmd._update_kit_draft(_s_cmd, _load1d(_cp_cmd),
+                                                       kit_runner=_boom_kit_cmd)
+finally:
+    _urlreq_cmd.urlopen = _orig_urlopen_cmd
+    if _saved_key_cmd is None:
+        os.environ.pop("KIT_API_KEY", None)
+    else:
+        os.environ["KIT_API_KEY"] = _saved_key_cmd
+check(_new_id_cmd == 777001
+      and ("DELETE", f"https://api.kit.com/v4/broadcasts/{_old_id_cmd}") in _api_calls_cmd
+      and ("POST", "https://api.kit.com/v4/broadcasts") in _api_calls_cmd,
+      "Phase 1d Kit draft refresh uses the Kit API directly when KIT_API_KEY is set")
+
+
+# Kit draft-id parsing: broadcast.id, bare id, and garbage.
+check(_sc_cmd._parse_kit_draft_id(
+    json.dumps({"status": 201, "body": {"broadcast": {"id": 424242}}})) == 424242,
+    "Phase 1d kit draft id parsed from body.broadcast.id")
+check(_sc_cmd._parse_kit_draft_id(
+    json.dumps({"status": 201, "body": {"id": 7}})) == 7,
+    "Phase 1d kit draft id parsed from body.id")
+check(_sc_cmd._parse_kit_draft_id("not json") is None,
+      "Phase 1d kit draft id is None for unparseable output")
+
+# Driver: exits 0 and writes the reply when handled, 2 when ignored.
+_body_cmd = os.path.join(_tmp_cmd, "body.md")
+_out_cmd = os.path.join(_tmp_cmd, "reply.md")
+open(_body_cmd, "w", encoding="utf-8").write("/approve 2\n")
+_cp_cmd, _sp_cmd = _pair_cmd(_tmp_cmd, "driver")
+_orig_handle_cmd = _sc_cmd.handle_comment
+_sc_cmd.handle_comment = lambda *a, **k: {"ignored": False,
+                                          "comment": "stub reply"}
+try:
+    _rc_cmd = _sc_cmd.main(["--author", "hjt-bit", "--body-file", _body_cmd,
+                            "--content", _cp_cmd, "--state", _sp_cmd,
+                            "--comment-out", _out_cmd])
+    _driver_ok_cmd = (_rc_cmd == 0
+                      and open(_out_cmd, encoding="utf-8").read() == "stub reply")
+    _sc_cmd.handle_comment = lambda *a, **k: {"ignored": True,
+                                              "reason": "no command"}
+    _rc_cmd = _sc_cmd.main(["--author", "hjt-bit", "--body-file", _body_cmd,
+                            "--content", _cp_cmd, "--state", _sp_cmd,
+                            "--comment-out", _out_cmd])
+    _driver_ok_cmd = _driver_ok_cmd and _rc_cmd == 2
+finally:
+    _sc_cmd.handle_comment = _orig_handle_cmd
+check(_driver_ok_cmd,
+      "Phase 1d driver exits 0 with a reply when handled, 2 when ignored")
+
+
+# Phase 1d: the review workflow persists its edits — without a
+# commit-and-push step a handled command would have no durable effect
+# (the runner checkout is discarded when the job ends).
+_wf_cmd = open(".github/workflows/signal-review.yml", encoding="utf-8").read()
+check("contents: write" in _wf_cmd
+      and "git commit" in _wf_cmd and "git push" in _wf_cmd
+      and "review-state.json" in _wf_cmd or "state_path" in _wf_cmd,
+      "Phase 1d review workflow commits and pushes its changes back to main")
+check("issue_comment" in _wf_cmd
+      and "github.event.comment.user.login == 'hjt-bit'" in _wf_cmd
+      and "ready for review" in _wf_cmd,
+      "Phase 1d review workflow triggers only on hjt-bit comments on a review Issue")
+
+banner("Phase 1d — Weekly orchestrator")
+# tools/signal_weekly.py: issue resolution, retry no-op, review-state
+# contract, review-Issue body, and the failure-Issue path. No internet
+# and no LLM calls: agent pipeline functions, build_issue, build_kit,
+# the gh/git runner and the Kit draft are all stubbed with local fixtures.
+import signal_weekly as _sw1d
+
+# --- fixtures: one article per slot + spares for reserves ---------------------
+def _mk_sw_article(title, link, source="TestSource"):
+    art = mk_article(title, link, source=source)
+    art["_fact_check"] = {"confidence": "HIGH", "claim_searched": "x",
+                          "corroborating_sources": ["a", "b", "c"],
+                          "contradicting_sources": []}
+    return art
+
+_sw_viral = _mk_sw_article("OpenAI launches new reasoning model",
+                           "https://techcrunch.com/ai-model")
+_sw_viral["_magnitude_score"] = 9.0
+_sw_biz = [_mk_sw_article("Anthropic raises funding round",
+                          "https://venturebeat.com/anthropic-funding"),
+           _mk_sw_article("Chipmaker unveils AI accelerator",
+                          "https://reuters.com/chip-accelerator")]
+_sw_eve = [_mk_sw_article("New AI gadget for consumers",
+                          "https://theverge.com/ai-gadget"),
+           _mk_sw_article("Chatbot adds voice mode",
+                          "https://theverge.com/chatbot-voice")]
+_sw_me = [_mk_sw_article("Saudi fund backs AI datacenter",
+                         "https://arabnews.com/saudi-ai", source="Arab News"),
+          _mk_sw_article("UAE launches AI government agent",
+                         "https://wam.ae/uae-ai-agent", source="WAM")]
+_sw_gw = [_mk_sw_article("Saudi startup raises Series A",
+                         "https://saasnews.com/saudi-series-a"),
+          _mk_sw_article("UAE university funds AI scholars",
+                         "https://aletihad.ae/uae-ai-scholars")]
+_sw_gw[0]["_gulf_country"] = "KSA"
+_sw_gw[1]["_gulf_country"] = "UAE"
+_sw_spares = [_mk_sw_article("Spare business story one",
+                             "https://example.com/spare-biz"),
+              _mk_sw_article("Saudi spare regional story",
+                             "https://example.com/spare-saudi"),
+              _mk_sw_article("UAE spare regional story",
+                             "https://example.com/spare-uae")]
+_sw_scored = ([_sw_viral] + _sw_biz + _sw_eve + _sw_me + _sw_gw + _sw_spares)
+_sw_tip = {"title": "Test tip title", "link_url": "https://example.com/tool",
+           "link_label": "Open tool", "try_this": "Try this now",
+           "what": "What it is and why it helps."}
+_sw_picks = {"business": list(_sw_biz), "everyday": list(_sw_eve),
+             "middle_east": list(_sw_me), "gulf_watch": list(_sw_gw)}
+_sw_cull_report = {
+    "exclusions": [{"title": "Unverified funding rumour",
+                    "link": "https://example.com/rumour",
+                    "section": "business", "section_label": "Strategic Briefing",
+                    "confidence": "UNVERIFIED", "reason": "no corroboration found",
+                    "evidence": ""}],
+    "pre_cull_counts": {"business": 3, "everyday": 2, "middle_east": 2,
+                        "gulf_watch": 2, "viral": 1},
+    "total_before": 10, "lead_swapped": None}
+
+
+def _sw_analysis(article, audience="business"):
+    return {"headline": article["title"],
+            "so_what": "Readers care because this changes the week.",
+            "bullets": ["First verified fact here.",
+                        "Second verified fact here."],
+            "do_this_week": "Ask your team about this.",
+            "tag": "Product", "sources": []}
+
+
+def _sw_thirty():
+    links = [a["link"] for a in
+             [_sw_viral] + _sw_biz + _sw_eve[:1] + _sw_me[:1]]
+    return ({"bullets": [{"text": f"Row {i + 1} short summary.",
+                          "story_link": link}
+                         for i, link in enumerate(links)],
+             "number": {"figure": "$1B", "context": "raised this week",
+                        "story_link": _sw_biz[0]["link"]}}, [])
+
+
+def _sw_suggestions(viral_pair, biz_pairs, me_items):
+    return {"suggestions": [
+        {"story": "Story A", "angles": [
+            {"angle": "Take angle one, short and sharp.",
+             "why_it_matters_regionally": "r1", "provocation": "p1?"},
+            {"angle": "Take angle two, a different stance.",
+             "why_it_matters_regionally": "r2", "provocation": "p2?"}]},
+        {"story": "Story B", "angles": [
+            {"angle": "Take angle three, also short.",
+             "why_it_matters_regionally": "r3", "provocation": "p3?"},
+            {"angle": "Take angle four, a fourth option.",
+             "why_it_matters_regionally": "r4", "provocation": "p4?"}]},
+        {"story": "Story C", "angles": [
+            {"angle": "Take angle five, the fifth option.",
+             "why_it_matters_regionally": "r5", "provocation": "p5?"},
+            {"angle": "Take angle six, the sixth option.",
+             "why_it_matters_regionally": "r6", "provocation": "p6?"}]},
+    ]}
+
+
+# --- issue number / date resolution -------------------------------------------
+_n1d, _d1d, _ds1d, _iso1d = _sw1d.resolve_issue(
+    now=datetime(2026, 12, 6, 6, 0))  # Sunday Dec 6 -> Mon Dec 7
+check((_n1d, _iso1d) == ("031", "2026-12-07"),
+      "Phase 1d orchestrator: Sunday run resolves to Monday Dec 7, issue #031")
+_n1d2, _d1d2, _ds1d2, _iso1d2 = _sw1d.resolve_issue("2026-12-07")
+check((_n1d2, _iso1d2) == ("031", "2026-12-07"),
+      "Phase 1d orchestrator: --issue-date pins Monday Dec 7, issue #031")
+try:
+    _sw1d.resolve_issue("2026-12-08")  # a Tuesday
+    _bad_date1d = False
+except ValueError:
+    _bad_date1d = True
+check(_bad_date1d,
+      "Phase 1d orchestrator: --issue-date rejects a non-Monday")
+
+# --- Kit subject / preview limits ----------------------------------------------
+_subj1d = _sw1d.kit_subject("031", "Gulf governments are racing to ship "
+                            "personal AI agents. Second sentence here.")
+check(len(_subj1d) <= 60 and _subj1d.startswith("SIGNAL #031: "),
+      "Phase 1d orchestrator: Kit subject fits 60 chars with the take headline")
+_prev1d = _sw1d.kit_preview_text(
+    {"bullets": [{"text": "x" * 120, "story_link": "https://example.com/a"}]})
+check(len(_prev1d) <= 90,
+      "Phase 1d orchestrator: Kit preview truncates the first 30-seconds row to 90 chars")
+
+# --- stub the pipeline + external side effects for the build tests -------------
+_orig_sw = {}
+for _name1d in ("fetch_recent_news", "fetch_podcast_topics",
+                "score_articles_v2", "filter_ai_relevance",
+                "rank_story_magnitude", "detect_viral_story",
+                "select_articles", "enforce_entity_dedup", "backfill_picks",
+                "generate_tip_of_week", "fact_check_stories",
+                "cull_unverifiable_stories", "analyze_article",
+                "build_thirty_seconds", "generate_take_suggestions"):
+    _orig_sw[_name1d] = getattr(agent, _name1d)
+agent.fetch_recent_news = lambda: list(_sw_scored)
+agent.fetch_podcast_topics = lambda: ([], {})
+agent.score_articles_v2 = lambda articles, topics: list(articles)
+agent.filter_ai_relevance = lambda scored: list(scored)
+agent.rank_story_magnitude = lambda scored: list(scored)
+agent.detect_viral_story = lambda scored, force_lead=None: (_sw_viral, None)
+agent.select_articles = lambda scored, viral_article=None: {
+    k: list(v) for k, v in _sw_picks.items()}
+agent.enforce_entity_dedup = lambda viral, picks: (picks, [])
+agent.backfill_picks = lambda picks, viral, scored, notes: picks
+agent.generate_tip_of_week = lambda: dict(_sw_tip)
+agent.fact_check_stories = lambda viral, picks: (viral, picks)
+agent.cull_unverifiable_stories = lambda viral, picks: (
+    viral, picks, _sw_cull_report)
+agent.analyze_article = _sw_analysis
+agent.build_thirty_seconds = lambda pairs: _sw_thirty()
+agent.generate_take_suggestions = _sw_suggestions
+
+_orig_bi_build1d = _sw1d.build_issue.build_issue
+
+
+def _fake_build_issue1d(content_path, web_out=None, email_out=None,
+                        link_status_fn=None, draft=False):
+    for _p1d in (web_out, email_out):
+        os.makedirs(os.path.dirname(os.path.abspath(_p1d)), exist_ok=True)
+        open(_p1d, "w", encoding="utf-8").write("<html></html>")
+    return web_out, email_out
+
+
+_sw1d.build_issue.build_issue = _fake_build_issue1d
+
+_fake_kit1d = types.ModuleType("build_kit")
+
+
+def _fake_build_kit1d(content_path, preview_dir):
+    _kp1d = os.path.join(preview_dir, "kit.html")
+    os.makedirs(preview_dir, exist_ok=True)
+    open(_kp1d, "w", encoding="utf-8").write("<html>kit</html>")
+    return _kp1d, []
+
+
+_fake_kit1d.build_kit = _fake_build_kit1d
+sys.modules["build_kit"] = _fake_kit1d
+
+_gh_calls1d = []
+_kit_calls1d = []
+
+
+def _fake_run1d(cmd, cwd=None, input_text=None):
+    _gh_calls1d.append(list(cmd))
+    joined = " ".join(cmd)
+    if "issues?state=open" in joined:
+        return "[]"
+    if "issues" in joined and "-f" in cmd:
+        return json.dumps({"number": 42})
+    return ""
+
+
+_orig_run1d = _sw1d._run
+_sw1d._run = _fake_run1d
+_orig_kit_draft1d = _sw1d.create_kit_draft
+_sw1d.create_kit_draft = lambda subject, html_path, preview: (
+    _kit_calls1d.append((subject, html_path, preview)) or 12345)
+
+_tmp_sw = tempfile.mkdtemp()
+_cwd_sw = os.getcwd()
+try:
+    os.chdir(_tmp_sw)
+    # Dry run: builds content + preview + kit locally, no gh/kit/git calls.
+    _state1d = _sw1d.run_full_build("031", "2026-12-07", "2026_12_07",
+                                    dry_run=True)
+    _sp1d = os.path.join(_tmp_sw, "preview", "031", "review-state.json")
+    check(os.path.exists(_sp1d),
+          "Phase 1d orchestrator: dry run writes preview/031/review-state.json")
+    _loaded1d = json.load(open(_sp1d, encoding="utf-8"))
+    check(_sw1d.validate_review_state(_loaded1d) == [],
+          "Phase 1d orchestrator: review-state JSON has all required keys")
+    check(len(_loaded1d["take_options"]) == 3
+          and sum(1 for o in _loaded1d["take_options"]
+                  if o.get("recommended")) == 1,
+          "Phase 1d orchestrator: review state carries 3 take options, exactly one recommended")
+    check(set(_loaded1d["reserves"].keys())
+          == {"lead", "strategic", "region", "gulf_watch", "consumer", "tip"},
+          "Phase 1d orchestrator: review state carries one reserve per section")
+    check(any("Unverified funding rumour" in f for f in _loaded1d["flags"]),
+          "Phase 1d orchestrator: FLAGS list the story the cull excluded")
+    check(_loaded1d["kit_draft_id"] is None
+          and _loaded1d["review_issue_number"] is None
+          and _loaded1d["take_approved"] is False,
+          "Phase 1d orchestrator: dry-run state leaves kit draft / review issue unset")
+    check(_gh_calls1d == [] and _kit_calls1d == [],
+          "Phase 1d orchestrator: dry run makes no gh, Kit or git calls")
+    _content1d = json.load(open(
+        os.path.join(_tmp_sw, "issues", "content_2026_12_07.json"),
+        encoding="utf-8"))
+    check(_content1d["take"]
+          == _loaded1d["take_options"][0]["text"]
+          and _content1d["take_approved"] is False,
+          "Phase 1d orchestrator: content take is the recommended option, unapproved")
+
+    # Review Issue body: preview + kit links, take options with the
+    # recommended marker, reserves, FLAGS.
+    _body1d = _sw1d.build_review_issue_body(_loaded1d)
+    check("https://hjt-bit.github.io/ai-news-agent/preview/031/newsletter_2026_12_07.html"
+          in _body1d
+          and "https://hjt-bit.github.io/ai-news-agent/preview/031/kit.html"
+          in _body1d,
+          "Phase 1d orchestrator: review Issue body has the preview and kit links")
+    check("### Option 1 ✅ RECOMMENDED" in _body1d
+          and "### Option 2" in _body1d and "### Option 3" in _body1d,
+          "Phase 1d orchestrator: review Issue body lists 3 take options, one recommended")
+    check("## Reserves" in _body1d and "Spare business story" in _body1d,
+          "Phase 1d orchestrator: review Issue body lists the reserves")
+    check("## FLAGS" in _body1d and "Unverified funding rumour" in _body1d,
+          "Phase 1d orchestrator: review Issue body lists FLAGS")
+
+    # Full (non-dry) run: Kit draft + git commit/push + review Issue.
+    _gh_calls1d.clear()
+    _kit_calls1d.clear()
+    _state2d = _sw1d.run_full_build("031", "2026-12-07", "2026_12_07",
+                                    dry_run=False)
+    check(_state2d["kit_draft_id"] == 12345
+          and _state2d["review_issue_number"] == 42,
+          "Phase 1d orchestrator: full run stores the Kit draft id and review issue number")
+    check(len(_kit_calls1d) == 1
+          and _kit_calls1d[0][0].startswith("SIGNAL #031: ")
+          and len(_kit_calls1d[0][0]) <= 60,
+          "Phase 1d orchestrator: full run creates one Kit draft with a <=60-char subject")
+    check(any("commit" in c for c in _gh_calls1d)
+          and any("push" in c for c in _gh_calls1d),
+          "Phase 1d orchestrator: full run commits and pushes the preview")
+finally:
+    os.chdir(_cwd_sw)
+    for _name1d, _fn1d in _orig_sw.items():
+        setattr(agent, _name1d, _fn1d)
+    _sw1d.build_issue.build_issue = _orig_bi_build1d
+    _sw1d._run = _orig_run1d
+    _sw1d.create_kit_draft = _orig_kit_draft1d
+    sys.modules.pop("build_kit", None)
+
+# --- retry no-op: an open review Issue means exit 0, build nothing ----------
+_orig_exists1d = _sw1d.review_issue_exists
+_orig_full1d = _sw1d.run_full_build
+_full_calls1d = []
+_sw1d.review_issue_exists = lambda nnn: (True, 42)
+_sw1d.run_full_build = lambda *a, **k: _full_calls1d.append(1)
+_cwd2_sw = os.getcwd()
+try:
+    _rc1d = _sw1d.main(["--retry", "--issue-date", "2026-12-07"])
+finally:
+    os.chdir(_cwd2_sw)
+    _sw1d.review_issue_exists = _orig_exists1d
+    _sw1d.run_full_build = _orig_full1d
+check(_rc1d == 0 and _full_calls1d == [],
+      "Phase 1d orchestrator: --retry no-ops (exit 0, builds nothing) when the review Issue exists")
+
+# --- retry build failure: opens a failure Issue instead -----------------------
+_orig_exists2d = _sw1d.review_issue_exists
+_orig_full2d = _sw1d.run_full_build
+_orig_gh_issue1d = _sw1d.gh_create_issue
+_fail_titles1d = []
+_sw1d.review_issue_exists = lambda nnn: (False, None)
+
+
+def _raise_full1d(*a, **k):
+    raise _sw1d.OrchestratorError("simulated pipeline failure")
+
+
+_sw1d.run_full_build = _raise_full1d
+_sw1d.gh_create_issue = lambda title, body: (
+    _fail_titles1d.append(title) or 99)
+_cwd3_sw = os.getcwd()
+try:
+    _rc2d = _sw1d.main(["--retry", "--issue-date", "2026-12-07"])
+finally:
+    os.chdir(_cwd3_sw)
+    _sw1d.review_issue_exists = _orig_exists2d
+    _sw1d.run_full_build = _orig_full2d
+    _sw1d.gh_create_issue = _orig_gh_issue1d
+check(_rc2d == 1
+      and _fail_titles1d == ["SIGNAL #031 - weekly run failed"],
+      "Phase 1d orchestrator: failed --retry opens a 'weekly run failed' Issue and exits non-zero")
 
 
 # ─── SUMMARY ─────────────────────────────────────────────────────────────────
