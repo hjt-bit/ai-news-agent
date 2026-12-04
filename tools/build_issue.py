@@ -50,6 +50,35 @@ import qa_issue  # noqa: E402
 
 SCHEMA_PATH = os.path.join(os.path.dirname(_HERE), "issues", "content.schema.json")
 
+# Phase 1d: noindex handling. build_issue.py is the PREVIEW builder — every
+# web page it writes carries a noindex robots meta (drafts and final
+# previews alike), because the page is not published yet. The only path
+# that removes noindex is publish_issue() (the /publish step), which is
+# gated on a recorded /publish approval. A noindex page in newsletters/
+# is skipped by build_index.py, so a preview can never leak into the
+# archive.
+NOINDEX_META = '<meta name="robots" content="noindex">'
+
+
+def inject_noindex(html):
+    """Add a noindex robots meta to a rendered issue (draft/final preview)."""
+    if 'content="noindex"' in html:
+        return html
+    anchor = '<meta charset="UTF-8">'
+    if anchor in html:
+        return html.replace(anchor, anchor + "\n" + NOINDEX_META, 1)
+    return html.replace("<head>", "<head>\n" + NOINDEX_META, 1)
+
+
+def remove_noindex(html):
+    """Remove a noindex robots meta (publish step)."""
+    return html.replace(NOINDEX_META + "\n", "").replace(NOINDEX_META, "")
+
+
+def _is_under_newsletters(path):
+    parts = os.path.normpath(path).split(os.sep)
+    return parts[0] == "newsletters"
+
 
 class ContentError(ValueError):
     """A content file fails validation (schema or semantic rules)."""
@@ -296,15 +325,24 @@ def render_email(content, pairs, reading_time):
         hasan_angle=content.get("hasan_angle", ""))
 
 
-def build_issue(content_path, web_out=None, email_out=None, link_status_fn=None):
+def build_issue(content_path, web_out=None, email_out=None, link_status_fn=None,
+                draft=False):
     """Build one issue from a content file. Returns (web_path, email_path).
 
     Runs tools/qa_issue.py on the rendered web HTML first and refuses to
-    write anything when any check FAILs (raises SystemExit)."""
+    write anything when any check FAILs (raises SystemExit).
+
+    Phase 1d: draft=True builds a DRAFT preview — the take_approved gate
+    is bypassed (the take is not yet approved), the web page carries a
+    noindex meta, and the output is refused under newsletters/ (a draft
+    never enters the archive). draft=False is the FINAL build and still
+    requires take_approved: true (gate a). A preview written anywhere
+    other than newsletters/ always carries noindex; publish_issue() is
+    the only path that removes it."""
     with open(content_path, encoding="utf-8") as f:
         content = json.load(f)
     validate_content(content)
-    if not content.get("take_approved"):
+    if not content.get("take_approved") and not draft:
         print("  take_approved is false — the take has not been approved "
               "by Hasan; refusing to build")
         raise SystemExit(1)
@@ -312,14 +350,20 @@ def build_issue(content_path, web_out=None, email_out=None, link_status_fn=None)
     web_out = web_out or os.path.join("review", f"newsletter_{date.replace('-', '_')}.html")
     email_out = email_out or os.path.join(
         "review", f"newsletter_{date.replace('-', '_')}_email.html")
+    if draft and _is_under_newsletters(web_out):
+        print(f"  refusing to write a draft preview into newsletters/: {web_out}")
+        raise SystemExit(1)
     if content.get("demo"):
         for out in (web_out, email_out):
             if os.path.normpath(out).split(os.sep)[0] == "newsletters":
-                raise SystemExit(
-                    f"refusing to write demo content into newsletters/: {out}")
+                print(f"  refusing to write demo content into newsletters/: {out}")
+                raise SystemExit(1)
     pairs = content_to_pairs(content)
     html, reading_time = render_web(content, pairs)
     email_html = render_email(content, pairs, reading_time)
+    # Phase 1d: previews carry noindex; only publish_issue() removes it.
+    if not _is_under_newsletters(web_out):
+        html = inject_noindex(html)
 
     # QA gate: run qa_issue.py on the rendered web HTML before writing.
     with tempfile.NamedTemporaryFile("w", suffix=".html", delete=False,
@@ -344,13 +388,89 @@ def build_issue(content_path, web_out=None, email_out=None, link_status_fn=None)
     return web_out, email_out
 
 
+def publish_issue(content_path, state_path, web_out=None):
+    """Publish a reviewed issue: remove noindex, write to newsletters/,
+    rebuild the archive. Returns the published newsletter path.
+
+    Phase 1d gate (b): refuses unless the review state file records
+    publish_approved (set only by the /publish command handler). Also
+    refuses unless the content file has take_approved (gate a). The
+    approval is read from the state file, never from a comment alone.
+    The published file is the final preview with its noindex meta
+    removed; a preview that never had noindex publishes unchanged."""
+    with open(state_path, encoding="utf-8") as f:
+        state = json.load(f)
+    if not state.get("publish_approved"):
+        print("  publish_approved is not set in the review state — the "
+              "/publish command is required; refusing to publish")
+        raise SystemExit(1)
+    with open(content_path, encoding="utf-8") as f:
+        content = json.load(f)
+    if not content.get("take_approved"):
+        print("  take_approved is false — the take has not been approved; "
+              "refusing to publish")
+        raise SystemExit(1)
+    date = content["date"]
+    preview_path = state.get("preview_path") or os.path.join(
+        "preview", content["issue_number"],
+        f"newsletter_{date.replace('-', '_')}.html")
+    with open(preview_path, encoding="utf-8") as f:
+        html = f.read()
+    html = remove_noindex(html)
+    web_out = web_out or os.path.join(
+        "newsletters", f"newsletter_{date.replace('-', '_')}.html")
+    os.makedirs(os.path.dirname(os.path.abspath(web_out)), exist_ok=True)
+    with open(web_out, "w", encoding="utf-8") as f:
+        f.write(html)
+    print(f"  Published {web_out} ({len(html)} bytes)")
+    import build_index
+    build_index.build_index()
+    print("  Rebuilt index.html")
+    return web_out
+
+
 def main(argv):
     if len(argv) < 2 or argv[1] in ("-h", "--help"):
         print("usage: python tools/build_issue.py issues/content_YYYY_MM_DD.json "
-              "[--web-out PATH] [--email-out PATH]", file=sys.stderr)
+              "[--web-out PATH] [--email-out PATH] [--draft]", file=sys.stderr)
+        print("       python tools/build_issue.py --publish "
+              "issues/content_YYYY_MM_DD.json --state preview/NNN/review-state.json "
+              "[--web-out PATH]", file=sys.stderr)
         return 2
+    if argv[1] == "--publish":
+        # Publish mode: --publish <content> --state <state> [--web-out PATH]
+        content_path = None
+        state_path = None
+        web_out = None
+        i = 2
+        while i < len(argv):
+            if argv[i] == "--state" and i + 1 < len(argv):
+                state_path = argv[i + 1]
+                i += 2
+            elif argv[i] == "--web-out" and i + 1 < len(argv):
+                web_out = argv[i + 1]
+                i += 2
+            elif not argv[i].startswith("--"):
+                content_path = argv[i]
+                i += 1
+            else:
+                print(f"build_issue.py: unknown argument: {argv[i]}", file=sys.stderr)
+                return 2
+        if not content_path or not state_path:
+            print("build_issue.py --publish needs a content file and --state",
+                  file=sys.stderr)
+            return 2
+        try:
+            publish_issue(content_path, state_path, web_out)
+        except (ContentError, json.JSONDecodeError, OSError) as e:
+            print(f"build_issue.py: {e}", file=sys.stderr)
+            return 1
+        except SystemExit as e:
+            return int(e.code or 1)
+        return 0
     content_path = argv[1]
     web_out = email_out = None
+    draft = False
     i = 2
     while i < len(argv):
         if argv[i] == "--web-out" and i + 1 < len(argv):
@@ -359,11 +479,14 @@ def main(argv):
         elif argv[i] == "--email-out" and i + 1 < len(argv):
             email_out = argv[i + 1]
             i += 2
+        elif argv[i] == "--draft":
+            draft = True
+            i += 1
         else:
             print(f"build_issue.py: unknown argument: {argv[i]}", file=sys.stderr)
             return 2
     try:
-        build_issue(content_path, web_out, email_out)
+        build_issue(content_path, web_out, email_out, draft=draft)
     except (ContentError, json.JSONDecodeError) as e:
         print(f"build_issue.py: {e}", file=sys.stderr)
         return 1

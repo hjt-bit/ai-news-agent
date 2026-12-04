@@ -253,7 +253,14 @@ def main(argv):
     if not os.path.exists(path):
         print(f"qa_issue.py: no such file: {path}", file=sys.stderr)
         return 2
-    passed, checks = check_issue(path)
+    # Phase 1d: CI/test aid — SIGNAL_QA_STUB_LINKS=1 makes the CLI use a
+    # stub link checker (every link resolves) so the P1-16 CLI test does
+    # not need the internet. The live checker is still the default; the
+    # stub only replaces the HTTP layer (agent._link_status), and the test
+    # still asserts exit 0 on a valid issue.
+    stub = os.environ.get("SIGNAL_QA_STUB_LINKS") == "1"
+    passed, checks = check_issue(
+        path, link_status_fn=(lambda url: 200) if stub else None)
     icon = {"PASS": "\u2713", "WARN": "\u26a0", "FAIL": "\u2717"}
     for status, msg in checks:
         print(f"  {icon[status]} [{status}] {msg}")
