@@ -1,0 +1,90 @@
+issue,url,http_status,final_domain,flag,category,notes
+newsletter_2026_11_02.html,https://fonts.googleapis.com,404,fonts.googleapis.com,ok,font,bare preconnect base domain; root 404 is normal
+newsletter_2026_11_02.html,https://fonts.gstatic.com,404,fonts.gstatic.com,ok,font,bare preconnect base domain; root 404 is normal
+newsletter_2026_11_02.html,https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap,200,fonts.googleapis.com,ok,font,
+newsletter_2026_11_02.html,https://signal-6.kit.com/70ccec5969,200,signal-6.kit.com,ok,subscribe,
+newsletter_2026_11_02.html,https://dealroom.co/news/167596-anthropic-files-for-ipo-that-could-value-it-at-2t-raise-over-100b/,200,dealroom.co,ok,story,
+newsletter_2026_11_02.html,https://github.blog/news-insights/octoverse/octoverse-commits-pushes-reach-new-highs-in-2026-as-developers-build-with-agents/,200,github.blog,ok,story,
+newsletter_2026_11_02.html,https://mistral.ai/news/mistral-large-4-oss/,200,mistral.ai,ok,story,
+newsletter_2026_11_02.html,https://deepmind.google/blog/genie-4-a-new-generation-of-world-simulation/,200,deepmind.google,ok,story,
+newsletter_2026_11_02.html,https://www.wam.ae/en/article/c2xravs-emarat-g42-sign-mou-explore-ai-driven,200,www.wam.ae,ok,story,
+newsletter_2026_11_02.html,https://www.middleeastainews.com/p/scale-ai-opens-in-dubai-its-third,200,www.middleeastainews.com,ok,story,
+newsletter_2026_11_02.html,https://www.middleeastainews.com/p/43-billion-of-oman-data-centre-projects,200,www.middleeastainews.com,ok,story,
+newsletter_2026_11_02.html,https://buildindigital.com/gcc-data-centre-investment-tops-93bn/,000,buildindigital.com,broken,story,curl could not connect (000); rechecked 2026-11-28
+newsletter_2026_11_02.html,https://timesofdubai.ae/dubai-ai-campus-1000-companies-5000-jobs-2030/,200,timesofdubai.ae,ok,story,
+newsletter_2026_11_02.html,https://www.aramco.com/en/news-media/news/2026/pif-and-aramco-close-humain-transaction-to-accelerate-humains-global-growth,000,www.aramco.com,broken,story,curl could not connect (000); rechecked 2026-11-28
+newsletter_2026_11_02.html,https://workspaceupdates.googleblog.com/2026/10/create-preview-and-edit-files-directly-in-the-Gemini-app.html,200,workspaceupdates.googleblog.com,ok,story,
+newsletter_2026_11_02.html,https://workspaceupdates.googleblog.com/2026/10/edit-entire-presentations-with-gemini-in-Google-Slides.html?m=1,200,workspaceupdates.googleblog.com,ok,story,
+newsletter_2026_11_02.html,https://help.openai.com/en/articles/9624314-model-release-notes,200,help.openai.com,ok,story,
+newsletter_2026_11_02.html,https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Fhjt-bit.github.io%2Fai-news-agent%2Fnewsletters%2Fnewsletter_2026_11_02.html,403,www.linkedin.com,ok,share,HTTP 403 — bot-gated/paywall; server responded; link loads in a browser
+newsletter_2026_11_02.html,https://twitter.com/intent/tweet?url=https%3A%2F%2Fhjt-bit.github.io%2Fai-news-agent%2Fnewsletters%2Fnewsletter_2026_11_02.html&text=SIGNAL%20%23026%20%E2%80%94%20AI%20Intelligence%20Briefing,200,x.com,ok,share,redirects to https://x.com/i/jf/onboarding/web?redirect_after_login=%2Fintent%2Ftweet%3Furl%3Dhttps%253A%252F%252Fhjt-bit.github.io%252Fai-news-agent%252Fnewsletters%252Fnewsletter_2026_11_02.html%26text%3DSIGNAL%2B%2523026%2B%25E2%2580%2594%2BAI%2BIntelligence%2BBriefing&mode=login
+newsletter_2026_11_02.html,https://wa.me/?text=SIGNAL%20%23026%20%E2%80%94%20AI%20Intelligence%20Briefing%20https%3A%2F%2Fhjt-bit.github.io%2Fai-news-agent%2Fnewsletters%2Fnewsletter_2026_11_02.html,200,api.whatsapp.com,ok,share,redirects to https://api.whatsapp.com/send/?text=SIGNAL+%23026+%E2%80%94+AI+Intelligence+Briefing+https%3A%2F%2Fhjt-bit.github.io%2Fai-news-agent%2Fnewsletters%2Fnewsletter_2026_11_02.html&type=custom_url&app_absent=0
+newsletter_2026_11_09.html,https://fonts.googleapis.com,404,fonts.googleapis.com,ok,font,bare preconnect base domain; root 404 is normal
+newsletter_2026_11_09.html,https://fonts.gstatic.com,404,fonts.gstatic.com,ok,font,bare preconnect base domain; root 404 is normal
+newsletter_2026_11_09.html,https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap,200,fonts.googleapis.com,ok,font,
+newsletter_2026_11_09.html,https://signal-6.kit.com/70ccec5969,200,signal-6.kit.com,ok,subscribe,
+newsletter_2026_11_09.html,https://www.sec.gov/Archives/edgar/data/2130357/000162828026068676/anthropicpbc-sx1ax1.htm,403,www.sec.gov,ok,story,HTTP 403 — bot-gated/paywall; server responded; link loads in a browser
+newsletter_2026_11_09.html,https://investor.marvell.com/_assets/_4b2ef940d8378f4928a6a90255e70f76/marvell/news/2026-11-02_Marvell_and_Lumentum_to_Combine_Creating_a_1040.pdf,200,investor.marvell.com,ok,story,
+newsletter_2026_11_09.html,https://huggingface.co/moonshotai/Kimi-K3.1-Pro,200,huggingface.co,ok,story,
+newsletter_2026_11_09.html,https://openai.com/index/introducing-gpt-6-cyber/,200,openai.com,ok,story,
+newsletter_2026_11_09.html,http://datacenters.economictimes.indiatimes.com/amp/news/investments-deals/etihad-go-telecom-commits-us69-8-million-to-ai-data-center-expansion/135505799,200,datacenters.economictimes.indiatimes.com,ok,story,redirects to https://datacenters.economictimes.indiatimes.com/amp/news/investments-deals/etihad-go-telecom-commits-us69-8-million-to-ai-data-center-expansion/135505799
+newsletter_2026_11_09.html,https://dealroom.co/news/170141-bim-capital-axelerated-solutions-launch-180m-fund-for-ai-data-centres/,200,dealroom.co,ok,story,
+newsletter_2026_11_09.html,https://thegulfgazette.com/dubai-chamber-of-digital-economy-signs-mou-with-alibaba-cloud-to-advance-adoption-of-agentic-ai/,200,thegulfgazette.com,ok,story,
+newsletter_2026_11_09.html,https://www.mediaoffice.abudhabi/en/crown-prince-news/khaled-bin-mohamed-bin-zayed-meets-sam-altman-and-witnesses-signing-of-agreements-with-openai/,200,www.mediaoffice.abudhabi,ok,story,
+newsletter_2026_11_09.html,"https://www.thenationalnews.com/future/technology/2026/11/02/no-room-for-debate-over-human-control-of-ai-says-sam-altman/?utm_source=twitter&utm_medium=socialsharebtn&related=TheNatWorld,NationalComment,LifeNationalUAE,NatSportUAE&via=TheNationalNews",200,www.thenationalnews.com,ok,story,
+newsletter_2026_11_09.html,https://openai.com/index/introducing-images-2-6/,200,openai.com,ok,story,
+newsletter_2026_11_09.html,https://blog.google/innovation-and-ai/technology/developers-tools/introducing-gemini-omni-1-2-flash/,200,blog.google,ok,story,
+newsletter_2026_11_09.html,https://claude.com/blog/introducing-personal-finance-in-claude,200,claude.com,ok,story,redirects to https://claude.com/resources/articles/introducing-personal-finance-in-claude
+newsletter_2026_11_09.html,https://chatgpt.com,200,chatgpt.com,ok,story,redirects to https://chatgpt.com/
+newsletter_2026_11_09.html,https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Fhjt-bit.github.io%2Fai-news-agent%2Fnewsletters%2Fnewsletter_2026_11_09.html,403,www.linkedin.com,ok,share,HTTP 403 — bot-gated/paywall; server responded; link loads in a browser
+newsletter_2026_11_09.html,https://twitter.com/intent/tweet?url=https%3A%2F%2Fhjt-bit.github.io%2Fai-news-agent%2Fnewsletters%2Fnewsletter_2026_11_09.html&text=SIGNAL%20%23027%20%E2%80%94%20AI%20Intelligence%20Briefing,200,x.com,ok,share,redirects to https://x.com/i/jf/onboarding/web?redirect_after_login=%2Fintent%2Ftweet%3Furl%3Dhttps%253A%252F%252Fhjt-bit.github.io%252Fai-news-agent%252Fnewsletters%252Fnewsletter_2026_11_09.html%26text%3DSIGNAL%2B%2523027%2B%25E2%2580%2594%2BAI%2BIntelligence%2BBriefing&mode=login
+newsletter_2026_11_09.html,https://wa.me/?text=SIGNAL%20%23027%20%E2%80%94%20AI%20Intelligence%20Briefing%20https%3A%2F%2Fhjt-bit.github.io%2Fai-news-agent%2Fnewsletters%2Fnewsletter_2026_11_09.html,200,api.whatsapp.com,ok,share,redirects to https://api.whatsapp.com/send/?text=SIGNAL+%23027+%E2%80%94+AI+Intelligence+Briefing+https%3A%2F%2Fhjt-bit.github.io%2Fai-news-agent%2Fnewsletters%2Fnewsletter_2026_11_09.html&type=custom_url&app_absent=0
+newsletter_2026_11_16.html,https://fonts.googleapis.com,404,fonts.googleapis.com,ok,font,bare preconnect base domain; root 404 is normal
+newsletter_2026_11_16.html,https://fonts.gstatic.com,404,fonts.gstatic.com,ok,font,bare preconnect base domain; root 404 is normal
+newsletter_2026_11_16.html,https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap,200,fonts.googleapis.com,ok,font,
+newsletter_2026_11_16.html,https://signal-6.kit.com/70ccec5969,200,signal-6.kit.com,ok,subscribe,
+newsletter_2026_11_16.html,https://investor.nvidia.com/news/press-release-details/2026/NVIDIA-Announces-CEO-Transition/default.aspx,403,investor.nvidia.com,ok,story,HTTP 403 — bot-gated/paywall; server responded; link loads in a browser
+newsletter_2026_11_16.html,https://www.nytimes.com/2026/10/29/us/politics/nvidia-china-jensen-huang-trump.html,403,www.nytimes.com,ok,story,HTTP 403 — bot-gated/paywall; server responded; link loads in a browser
+newsletter_2026_11_16.html,https://www.nytimes.com/2026/11/11/technology/jensen-huang-nvidia-affair.html,403,www.nytimes.com,ok,story,HTTP 403 — bot-gated/paywall; server responded; link loads in a browser
+newsletter_2026_11_16.html,https://news.bloomberglaw.com/private-equity/alleged-chinese-spy-at-heart-of-nvidia-scandal-is-in-beijing-1,200,news.bloomberglaw.com,ok,story,
+newsletter_2026_11_16.html,https://www.reuters.com/technology/former-nvidia-ceo-huang-had-relationship-with-second-employee-sources-say-2026-11-12/,401,www.reuters.com,ok,story,HTTP 401 — bot-gated/paywall; server responded; link loads in a browser
+newsletter_2026_11_16.html,https://mailservices.isc.upenn.edu/computing/email/penno365/alerts/ms-incidents.html,200,mailservices.isc.upenn.edu,ok,story,
+newsletter_2026_11_16.html,https://openai.com/index/introducing-chatgpt-wallet/,200,openai.com,ok,story,
+newsletter_2026_11_16.html,https://www.anthropic.com/claude-fable-and-mythos-5-2,200,www.anthropic.com,ok,story,
+newsletter_2026_11_16.html,https://www.saudibusiness.news/infra-and-humain-sign-financing-agreements-of-up-to-sar-2-5-billion-to-advance-saudi-arabias-ai-infrastructure/,200,www.saudibusiness.news,ok,story,
+newsletter_2026_11_16.html,https://www.middleeastainews.com/p/humain-readies-limitless-startup,200,www.middleeastainews.com,ok,story,
+newsletter_2026_11_16.html,https://www.middleeastainews.com/p/damac-targets-10gw-of-data-centres,200,www.middleeastainews.com,ok,story,
+newsletter_2026_11_16.html,https://www.wam.ae/en/article/c37a8qw-presight-net-profit-rises-31-nine-month-profit,200,www.wam.ae,ok,story,
+newsletter_2026_11_16.html,https://www.arabnews.com/saudi-arabia/humain-ceo-unveils-december-ai-stack-rollout-humain-launch-plans-for-2027-3011422,200,www.arabnews.com,ok,story,
+newsletter_2026_11_16.html,https://ifm.ai/pan2/press-release/,403,ifm.ai,ok,story,HTTP 403 — bot-gated/paywall; server responded; link loads in a browser
+newsletter_2026_11_16.html,https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-4-hydrogen/,200,blog.google,ok,story,
+newsletter_2026_11_16.html,https://claude.com/resources/articles/sheets-whiteboards-data,200,claude.com,ok,story,
+newsletter_2026_11_16.html,https://blog.google/products-and-platforms/devices/pixel/november-2026-pixel-drop/,200,blog.google,ok,story,
+newsletter_2026_11_16.html,https://claude.com,200,claude.com,ok,story,redirects to https://claude.com/
+newsletter_2026_11_16.html,https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Fhjt-bit.github.io%2Fai-news-agent%2Fnewsletters%2Fnewsletter_2026_11_16.html,403,www.linkedin.com,ok,share,HTTP 403 — bot-gated/paywall; server responded; link loads in a browser
+newsletter_2026_11_16.html,https://twitter.com/intent/tweet?url=https%3A%2F%2Fhjt-bit.github.io%2Fai-news-agent%2Fnewsletters%2Fnewsletter_2026_11_16.html&text=SIGNAL%20%23028%20%E2%80%94%20AI%20Intelligence%20Briefing,200,x.com,ok,share,redirects to https://x.com/i/jf/onboarding/web?redirect_after_login=%2Fintent%2Ftweet%3Furl%3Dhttps%253A%252F%252Fhjt-bit.github.io%252Fai-news-agent%252Fnewsletters%252Fnewsletter_2026_11_16.html%26text%3DSIGNAL%2B%2523028%2B%25E2%2580%2594%2BAI%2BIntelligence%2BBriefing&mode=login
+newsletter_2026_11_16.html,https://wa.me/?text=SIGNAL%20%23028%20%E2%80%94%20AI%20Intelligence%20Briefing%20https%3A%2F%2Fhjt-bit.github.io%2Fai-news-agent%2Fnewsletters%2Fnewsletter_2026_11_16.html,200,api.whatsapp.com,ok,share,redirects to https://api.whatsapp.com/send/?text=SIGNAL+%23028+%E2%80%94+AI+Intelligence+Briefing+https%3A%2F%2Fhjt-bit.github.io%2Fai-news-agent%2Fnewsletters%2Fnewsletter_2026_11_16.html&type=custom_url&app_absent=0
+newsletter_2026_11_23.html,https://fonts.googleapis.com,404,fonts.googleapis.com,ok,font,bare preconnect base domain; root 404 is normal
+newsletter_2026_11_23.html,https://fonts.gstatic.com,404,fonts.gstatic.com,ok,font,bare preconnect base domain; root 404 is normal
+newsletter_2026_11_23.html,https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap,200,fonts.googleapis.com,ok,font,
+newsletter_2026_11_23.html,https://signal-6.kit.com/70ccec5969,200,signal-6.kit.com,ok,subscribe,
+newsletter_2026_11_23.html,https://www.anthropic.com/news/ipo-close,200,www.anthropic.com,ok,story,
+newsletter_2026_11_23.html,https://bis.gov/press-release/bis-issues-rule-addressing-remote-access-american-super-intelligence-technology,200,www.bis.gov,ok,story,redirects to https://www.bis.gov/press-release/bis-issues-rule-addressing-remote-access-american-super-intelligence-technology
+newsletter_2026_11_23.html,https://openai.com/index/introducing-gpt-6-2-astra-sol/,200,openai.com,ok,story,
+newsletter_2026_11_23.html,https://www.sec.gov/Archives/edgar/data/1045810/000104581026000088/q3fy27pr.htm,403,www.sec.gov,ok,story,HTTP 403 — bot-gated/paywall; server responded; link loads in a browser
+newsletter_2026_11_23.html,https://www.nasdaq.com/articles/nvidia-nvda-q3-2027-earnings-call-transcript,403,www.nasdaq.com,ok,story,HTTP 403 — bot-gated/paywall; server responded; link loads in a browser
+newsletter_2026_11_23.html,https://techcrunch.com/2026/11/17/jensen-huang-says-he-would-be-honored-if-allowed-to-return-as-nvidia-ceo/,200,techcrunch.com,ok,story,
+newsletter_2026_11_23.html,https://www.federalregister.gov/d/2026-23529,200,www.federalregister.gov,ok,story,redirects to https://www.federalregister.gov/documents/2026/11/19/2026-23529/addressing-remote-access-to-advanced-semiconductors
+newsletter_2026_11_23.html,https://www.arabnews.pk/saudi-arabia/sdaia-launches-year-of-artificial-intelligence-initiative-in-universities-3007500,200,www.arabnews.pk,ok,story,
+newsletter_2026_11_23.html,https://www.du.ae/about/media-centre/newsdetail/du-launches-National-HyperAI-to-Power-Sovereign-AI,200,www.du.ae,ok,story,
+newsletter_2026_11_23.html,https://arxiv.org/abs/2611.21003,200,arxiv.org,ok,story,
+newsletter_2026_11_23.html,https://www.wam.ae/en/article/c3cn53d-uae-office-undp-women-launch-initiative-empower,200,www.wam.ae,ok,story,
+newsletter_2026_11_23.html,https://www.middleeastainews.com/p/humain-launches-arabic-first-voice,200,www.middleeastainews.com,ok,story,
+newsletter_2026_11_23.html,https://mediaoffice.ae/en/news/2026/novemebr/18-11/hamdan-bin-mohammed-approves-smart-city-agent-initiative-attends-ai-challenge,200,mediaoffice.ae,typo,story,URL contains typo 'novemebr' (should be 'november'); HTTP 200 — the misspelled URL is the live URL mediaoffice.ae published
+newsletter_2026_11_23.html,https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-4-neon/,200,blog.google,ok,story,
+newsletter_2026_11_23.html,https://www.microsoft.com/en-us/copilot/blog/2026/11/17/copilot-at-microsoft-ignite-expanding-whats-possible-with-intelligence-built-for-work/,200,www.microsoft.com,ok,story,
+newsletter_2026_11_23.html,https://blog.google/innovation-and-ai/products/gemini-app/gemini-lower-memory-devices/,200,blog.google,ok,story,
+newsletter_2026_11_23.html,https://notebook.google.com,200,notebook.google.com,ok,story,redirects to https://notebook.google.com/
+newsletter_2026_11_23.html,https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Fhjt-bit.github.io%2Fai-news-agent%2Fnewsletters%2Fnewsletter_2026_11_23.html,403,www.linkedin.com,ok,share,HTTP 403 — bot-gated/paywall; server responded; link loads in a browser
+newsletter_2026_11_23.html,https://twitter.com/intent/tweet?url=https%3A%2F%2Fhjt-bit.github.io%2Fai-news-agent%2Fnewsletters%2Fnewsletter_2026_11_23.html&text=SIGNAL%20%23029%20%E2%80%94%20AI%20Intelligence%20Briefing,200,x.com,ok,share,redirects to https://x.com/i/jf/onboarding/web?redirect_after_login=%2Fintent%2Ftweet%3Furl%3Dhttps%253A%252F%252Fhjt-bit.github.io%252Fai-news-agent%252Fnewsletters%252Fnewsletter_2026_11_23.html%26text%3DSIGNAL%2B%2523029%2B%25E2%2580%2594%2BAI%2BIntelligence%2BBriefing&mode=login
+newsletter_2026_11_23.html,https://wa.me/?text=SIGNAL%20%23029%20%E2%80%94%20AI%20Intelligence%20Briefing%20https%3A%2F%2Fhjt-bit.github.io%2Fai-news-agent%2Fnewsletters%2Fnewsletter_2026_11_23.html,200,api.whatsapp.com,ok,share,redirects to https://api.whatsapp.com/send/?text=SIGNAL+%23029+%E2%80%94+AI+Intelligence+Briefing+https%3A%2F%2Fhjt-bit.github.io%2Fai-news-agent%2Fnewsletters%2Fnewsletter_2026_11_23.html&type=custom_url&app_absent=0
