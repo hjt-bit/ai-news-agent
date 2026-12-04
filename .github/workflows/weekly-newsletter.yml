@@ -66,10 +66,14 @@ jobs:
           # already exists); the 02:00 run is the full build. A manual
           # (workflow_dispatch) run is always a --dry-run: it builds the
           # draft + kit locally and commits nothing.
+          # Retry detection uses github.event.schedule, NOT the wall-clock
+          # hour: GitHub often delays scheduled runs, so a retry starting
+          # at 05:xx must still be a retry, not a full build (which would
+          # open a duplicate review Issue).
           ARGS=""
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
             ARGS="--dry-run"
-          elif [ "$(date -u +%H)" = "04" ]; then
+          elif [ "${{ github.event.schedule }}" = "0 4 * * 0" ]; then
             ARGS="--retry"
           fi
           if [ -n "${{ inputs.issue_date }}" ]; then

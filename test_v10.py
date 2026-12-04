@@ -4159,6 +4159,54 @@ check("issue_comment" in _wf_cmd
       and "ready for review" in _wf_cmd,
       "Phase 1d review workflow triggers only on hjt-bit comments on a review Issue")
 
+# Phase 1d review fix 2: two commands back to back must compose — the
+# second one sees the first one's committed state (no lost update).
+# Simulate the serialized runs the concurrency group enforces: run 1
+# applies /approve 2 and its files are re-read from disk before run 2
+# applies /swap.
+_cp2_cmd, _sp2_cmd = _pair_cmd(_tmp_cmd, "backtoback")
+_r1_cmd = _sc_cmd.handle_comment("hjt-bit", "/approve 2", _cp2_cmd, _sp2_cmd,
+                                 link_status_fn=_STUB200_CMD)
+_c_after1_cmd = _load1d(_cp2_cmd)
+_s_after1_cmd = _load1d(_sp2_cmd)
+_r2_cmd = _sc_cmd.handle_comment("hjt-bit", "/swap consumer1 1", _cp2_cmd,
+                                _sp2_cmd, link_status_fn=_STUB200_CMD)
+_c_final_cmd = _load1d(_cp2_cmd)
+_s_final_cmd = _load1d(_sp2_cmd)
+check(_r1_cmd.get("ignored") is False
+      and _r2_cmd.get("ignored") is False
+      and _c_after1_cmd["take"] == "Take option two: agents are the new customers."
+      and _c_final_cmd["take"] == "Take option two: agents are the new customers."
+      and _c_final_cmd["consumer"][0]["headline"] ==
+      "Reserve headline: a new AI gadget ships"
+      and _s_final_cmd["take_approved"] is True,
+      "Phase 1d back-to-back /approve 2 then /swap compose: no lost update")
+
+# Phase 1d review fix 2: the review workflow must serialize with the
+# weekly workflow (same concurrency group, no cancellation), and its
+# commit step must pull --rebase before pushing so a run that follows
+# another command's push does not fail on a non-fast-forward push.
+_wf_weekly_cmd = open(".github/workflows/weekly-newsletter.yml",
+                      encoding="utf-8").read()
+
+
+def _conc_group_cmd(text):
+    _m_cmd = re.search(r"concurrency:\s*\n\s*group:\s*(\S+)", text)
+    return _m_cmd.group(1) if _m_cmd else None
+
+
+check(_conc_group_cmd(_wf_cmd) == "signal-newsletter"
+      and _conc_group_cmd(_wf_cmd) == _conc_group_cmd(_wf_weekly_cmd)
+      and "cancel-in-progress: false" in _wf_cmd,
+      "Phase 1d review workflow shares the weekly concurrency group (signal-newsletter, no cancel)")
+_i_commit_cmd = _wf_cmd.find("git commit -m")
+_i_pull_cmd = _wf_cmd.find("git pull --rebase")
+_i_push_cmd = _wf_cmd.find("git push")
+check(_i_pull_cmd != -1
+      and _i_commit_cmd != -1 and _i_push_cmd != -1
+      and _i_commit_cmd < _i_pull_cmd < _i_push_cmd,
+      "Phase 1d review workflow pulls --rebase after commit, before push")
+
 banner("Phase 1d — Weekly orchestrator")
 # tools/signal_weekly.py: issue resolution, retry no-op, review-state
 # contract, review-Issue body, and the failure-Issue path. No internet
@@ -4475,6 +4523,51 @@ finally:
 check(_rc2d == 1
       and _fail_titles1d == ["SIGNAL #031 - weekly run failed"],
       "Phase 1d orchestrator: failed --retry opens a 'weekly run failed' Issue and exits non-zero")
+
+# --- review fix 1a: retry detection must use the triggering schedule, ------
+# not the wall-clock hour (GitHub delays scheduled runs; a retry starting
+# at 05:xx would otherwise run a full build and open a duplicate Issue).
+_wf_weekly1d = open(".github/workflows/weekly-newsletter.yml",
+                    encoding="utf-8").read()
+_retry_lines1d = [ln for ln in _wf_weekly1d.splitlines()
+                 if "0 4 * * 0" in ln]
+check(any("github.event.schedule" in ln for ln in _retry_lines1d)
+      and "date -u" not in _wf_weekly1d,
+      "Phase 1d retry detection uses github.event.schedule ('0 4 * * 0'), not date -u +%H")
+
+# --- review fix 1b: the FULL build is idempotent too -------------------------
+# A delayed 02:00 run that starts after the review Issue already exists
+# must exit 0 without building anything — not just the --retry run.
+_orig_exists3d = _sw1d.review_issue_exists
+_orig_full3d = _sw1d.run_full_build
+_full_calls3d = []
+_sw1d.review_issue_exists = lambda nnn: (True, 42)
+_sw1d.run_full_build = lambda *a, **k: _full_calls3d.append(1)
+_cwd4_sw = os.getcwd()
+try:
+    _rc3d = _sw1d.main(["--issue-date", "2026-12-07"])
+finally:
+    os.chdir(_cwd4_sw)
+    _sw1d.review_issue_exists = _orig_exists3d
+    _sw1d.run_full_build = _orig_full3d
+check(_rc3d == 0 and _full_calls3d == [],
+      "Phase 1d orchestrator: full build no-ops (exit 0, builds nothing) when the review Issue exists")
+
+# --- the idempotency guard must not block a normal first run ---------------
+_orig_exists4d = _sw1d.review_issue_exists
+_orig_full4d = _sw1d.run_full_build
+_full_calls4d = []
+_sw1d.review_issue_exists = lambda nnn: (False, None)
+_sw1d.run_full_build = lambda *a, **k: _full_calls4d.append(1)
+_cwd5_sw = os.getcwd()
+try:
+    _rc4d = _sw1d.main(["--issue-date", "2026-12-07"])
+finally:
+    os.chdir(_cwd5_sw)
+    _sw1d.review_issue_exists = _orig_exists4d
+    _sw1d.run_full_build = _orig_full4d
+check(_rc4d == 0 and _full_calls4d == [1],
+      "Phase 1d orchestrator: full build still builds when no review Issue exists")
 
 
 # ─── SUMMARY ─────────────────────────────────────────────────────────────────

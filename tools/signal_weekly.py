@@ -28,13 +28,14 @@ Usage:
   --issue-date YYYY-MM-DD  Pin the issue to a Monday (testing / reruns).
                            Must be a Monday; defaults to the upcoming
                            Monday via agent._issue_date().
-  --retry                  The 04:00 UTC retry run: if an open
+  --retry                  The 04:00 UTC retry run. Idempotency is checked
+                           for EVERY non-dry-run (see main()): if an open
                            "SIGNAL #NNN - ready for review" Issue already
                            exists, print "review issue already exists,
                            nothing to do" and exit 0 without building
                            anything. If the build then fails, open a
                            "SIGNAL #NNN - weekly run failed" Issue
-                           instead of the review Issue.
+                           instead of the review Issue (both runs failed).
   --dry-run                Stop after step 4 (kit build) and print what
                            would happen next. No git push, no Kit draft,
                            no GitHub Issue.
@@ -837,7 +838,14 @@ def main(argv):
           f"({'retry' if retry else 'scheduled'} run"
           f"{', dry-run' if dry_run else ''})")
 
-    if retry:
+    # Idempotency guard (review fix 1b): if the open review Issue already
+    # exists, exit 0 without building anything. This applies to the FULL
+    # build too, not just --retry — GitHub often delays scheduled runs, so
+    # a 02:00 run starting late (after the Issue already exists, e.g. from
+    # an earlier attempt) must not build a second time and open a
+    # duplicate Issue. A --dry-run never opens an Issue, so it skips the
+    # guard and always builds locally.
+    if not dry_run:
         try:
             exists, existing_no = review_issue_exists(issue_number)
         except OrchestratorError as e:

@@ -16,12 +16,23 @@ permissions:
                     # and must persist them back to main
   issues: write
 
+# Review fix 2: serialize with the weekly workflow (same group) so two
+# commands arriving back to back — or a command racing the weekly run —
+# cannot overlap and lose each other's edits. cancel-in-progress is
+# false: a queued run waits its turn instead of being dropped.
+concurrency:
+  group: signal-newsletter
+  cancel-in-progress: false
+
 jobs:
   review-command:
     if: github.event.comment.user.login == 'hjt-bit' && startsWith(github.event.issue.title, 'SIGNAL ') && contains(github.event.issue.title, 'ready for review')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0    # the commit step pulls --rebase before
+                            # pushing; a shallow clone cannot rebase
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -93,6 +104,11 @@ jobs:
             exit 0
           fi
           git commit -m "SIGNAL #${{ steps.review.outputs.issue_number }}: apply review command (issue #${ISSUE_NUMBER})"
+          # Review fix 2: a serialized run that follows another command's
+          # push must rebase onto the new main first, or the push fails
+          # as a non-fast-forward. (The concurrency group above makes
+          # runs sequential; this makes the sequence actually land.)
+          git pull --rebase
           git push
       - name: Post the reply comment
         if: steps.handle.outputs.exit_code == '0'
