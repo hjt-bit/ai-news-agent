@@ -1,7 +1,7 @@
 {
   "approved_take": "A",
   "build_block": null,
-  "build_status": "publishing",
+  "build_status": "kit_built",
   "content_path": "issues/content_2026_12_07.json",
   "date": "2026-12-07",
   "email_path": "preview/031/newsletter_2026_12_07_email.html",
@@ -18,9 +18,9 @@
     "OpenAI statement page shows no date in the crawl; Nov 30 via dated mirror (wyx.asia) and contemporaneous coverage."
   ],
   "issue_number": "031",
-  "kit_draft_id": null,
-  "kit_path": null,
-  "kit_url": null,
+  "kit_draft_id": 27490739,
+  "kit_path": "preview/031/kit.html",
+  "kit_url": "https://hjt-bit.github.io/ai-news-agent/preview/031/kit.html",
   "preview_path": "preview/031/newsletter_2026_12_07.html",
   "preview_url": "https://hjt-bit.github.io/ai-news-agent/preview/031/newsletter_2026_12_07.html",
   "publish_approved": true,
