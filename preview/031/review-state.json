@@ -1,7 +1,7 @@
 {
-  "approved_take": null,
+  "approved_take": "A",
   "build_block": null,
-  "build_status": "preview_built",
+  "build_status": "publishing",
   "content_path": "issues/content_2026_12_07.json",
   "date": "2026-12-07",
   "email_path": "preview/031/newsletter_2026_12_07_email.html",
@@ -23,7 +23,7 @@
   "kit_url": null,
   "preview_path": "preview/031/newsletter_2026_12_07.html",
   "preview_url": "https://hjt-bit.github.io/ai-news-agent/preview/031/newsletter_2026_12_07.html",
-  "publish_approved": false,
+  "publish_approved": true,
   "reserves": {
     "consumer": {
       "link": "https://openai.com/index/bringing-dots-to-more-people-in-chatgpt",
@@ -67,7 +67,7 @@
     }
   },
   "review_issue_number": null,
-  "take_approved": false,
+  "take_approved": true,
   "take_options": [
     {
       "angle": "The builders hit the brakes",

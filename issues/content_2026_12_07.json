@@ -1,1 +1,221 @@
-{"consumer":[{"bullets":["Charm, a pocket device for Muse, went on sale December 3.","$299 includes a year of Verizon 5G; the first run is limited."],"do_this_week":"Watch whether pocket AI earns a place beyond phones.","headline":"Meta starts selling its $299 Muse Charm","link":"https://about.fb.com/news/2026/12/meet-muse-charm-the-on-the-go-device-made-just-for-your-muse/","so_what":"The AI agent gets a body you can wear — bought by asking the agent itself.","source":"Meta","sources":[{"name":"Meta","url":"https://about.fb.com/news/2026/12/meet-muse-charm-the-on-the-go-device-made-just-for-your-muse/"}],"tag":"Product"},{"bullets":["Gemini 4 Live answers in 0.39 seconds, over 3x faster.","Live Translate covers 70+ languages, starting in under two seconds.","Both are rolling out in the Gemini app and Meet."],"do_this_week":"Try a live-translated call in Meet.","headline":"Google's AI voice answers in 0.39 seconds","link":"https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-4-live-gemini-4-live-translate/","so_what":"Voice is now the fastest interface — live translation changes multilingual meetings.","source":"Google","sources":[{"name":"Google","url":"https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-4-live-gemini-4-live-translate/"}],"tag":"Product"}],"date":"2026-12-07","demo":false,"gulf_watch":{"ksa":[{"link":"https://www.arabnews.com/eye-on-ai/saudi-arabia-tops-global-rankings-for-ai-use-in-healthcare-3014466","source":"Arab News","summary":"78% of Saudis use AI for health, versus 57% globally, EY found.","title":"Saudi leads the world in AI healthcare use"},{"link":"https://pmnsports.com/building-sovereign-tech-how-the-sap-powered-ai-lab-modernizes-saudi-defense/","source":"PMN Sports","summary":"The lab will build AI for defence, localising technology under Vision 2030.","title":"Saudi Defense Ministry launches AI lab with SAP"}],"uae":[{"link":"https://www.wam.ae/en/article/c3kdrv5-international-affairs-office-uae-presidential","source":"WAM","summary":"Launching Dec 8 at the UN Water Conference, it models shared river basins.","title":"UAE launches MaiWater AI for river basins"},{"link":"https://dubaihaber.com/iacad-unveils-ai-systems-managing-1000-dubai-mosquesquran-recitations-1051478-en.html","source":"Dubai Haber","summary":"IACAD now runs AI across 1,000 mosques, responding within seconds.","title":"Dubai puts AI in charge of 1,000 mosques"}]},"issue_number":"031","lead":{"bullets":["Anthropic delayed pretraining of its next model at least six weeks, November to January.","OpenAI called for evolving limits on superintelligence, with safeguard proof before each threshold.","Anthropic will wait 14 days before a new model helps build its successor.","Amodei proposed five principles for frontier AI law, including mandatory testing and audits."],"do_this_week":"Ask your AI vendors how they test models before release.","headline":"The labs that raced now want brakes","link":"https://darioamodei.com/post/we-must-pace-the-frontier-part-2","so_what":"The builders themselves say speed has outrun safety — and the fix they propose is law, not promises.","source":"Anthropic","sources":[{"name":"Anthropic","url":"https://darioamodei.com/post/we-must-pace-the-frontier-part-2"},{"name":"OpenAI","url":"https://openai.com/index/people-must-remain-in-control-of-the-future/"}],"tag":"Regulation"},"note":"Draft #031 (Step 2, FINAL PLAN Dec 3). Recommended take A; take_approved false; noindex; not in archive. Every source opened and dated inside the Nov 30–Dec 6, 2026 window. Amodei essay page carries month only ('November 2026'); Nov 30 date established from explicitly dated citations (CASRAI, Business Standard, Geo.tv, all Nov 30, 2026). Take options, reserves and FLAGS in preview/031/review-state.json.","number_of_week":{"context":"of DEWA's services now run on agentic AI","figure":"100%","story_link":"https://www.wam.ae/en/article/17k1dk7-dewa-transforms-100-services-into-agentic"},"region":[{"bullets":["DEWA converted 100% of its services to agentic AI in under five months.","That beats the government target: half of services within two years.","Permit approvals now take 95% less time, saving over 4,700 working hours a year."],"do_this_week":"Map which of your services an agent could run end to end.","headline":"DEWA turns every service into agentic AI","link":"https://www.wam.ae/en/article/17k1dk7-dewa-transforms-100-services-into-agentic","so_what":"The utility beat the government's two-year agentic target in five months, setting the pace for Gulf services.","source":"WAM","sources":[{"name":"WAM","url":"https://www.wam.ae/en/article/17k1dk7-dewa-transforms-100-services-into-agentic"}],"tag":"Gulf"},{"bullets":["Aramco's technologies generated about $5.3 billion in realized value last year.","Nearly half of that value came from AI solutions, Aramco said.","Its CyberMind platform now processes over one billion cyber threats a year."],"do_this_week":"Price your own AI pilots in realized value, not activity.","headline":"Aramco puts a price on its AI: $5.3 billion","link":"https://www.aramco.com/en/news-media/speeches/2026/remarks-by-ahmad-o-al-khowaiter-at-adopt-ai-2026","so_what":"Aramco now measures AI like a business line — and nearly half its technology value comes from it.","source":"Aramco","sources":[{"name":"Aramco","url":"https://www.aramco.com/en/news-media/speeches/2026/remarks-by-ahmad-o-al-khowaiter-at-adopt-ai-2026"}],"tag":"Gulf"}],"strategic":[{"bullets":["Ergo, an open-weight model for coding and agent work, launched December 1.","Ergo runs at over 400 tokens a second on Bedrock, on Trainium3 chips.","Greenlight, in preview, turns plain-language rules into limits agents cannot break."],"do_this_week":"Review what guardrails your agents run under today.","headline":"Amazon enters the model race with Ergo","link":"https://www.reuters.com/business/retail-consumer/amazon-unveils-new-open-weight-ai-model-faster-chip-annual-conference-2026-12-01/","so_what":"The cloud giant now sells the model, the chip and the guardrails — one agent stack, not just compute.","source":"Reuters","sources":[{"name":"Reuters","url":"https://www.reuters.com/business/retail-consumer/amazon-unveils-new-open-weight-ai-model-faster-chip-annual-conference-2026-12-01/"},{"name":"About Amazon","url":"https://www.aboutamazon.com/news/aws/aws-re-invent-2026-ai-news-updates"}],"tag":"Product"},{"bullets":["OpenAI and Anthropic found weaknesses in the cryptography guarding online data.","Both labs pulled their post-quantum migration forward to the first half of 2027.","The flaws pose no immediate threat to the public, the companies said."],"do_this_week":"Check when your encryption moves to post-quantum standards.","headline":"AI's own math puts internet encryption on notice","link":"https://www.reuters.com/technology/openai-anthropic-speed-up-efforts-prevent-cryptography-attacks-2026-12-05/","so_what":"The labs found the cracks themselves — now every company holding sensitive data faces a migration deadline.","source":"Reuters","sources":[{"name":"Reuters","url":"https://www.reuters.com/technology/openai-anthropic-speed-up-efforts-prevent-cryptography-attacks-2026-12-05/"}],"tag":"Regulation"}],"take":"The labs that spent the year racing just asked to slow down. Anthropic delayed its next model by six weeks and OpenAI called for limits on superintelligence — on the same day. Amazon answered with guardrails for agents; Dubai's DEWA showed what agentic AI already does at scale. The race is no longer about who ships fastest.","take_approved":false,"thirty_seconds":{"bullets":[{"story_link":"https://darioamodei.com/post/we-must-pace-the-frontier-part-2","text":"Anthropic and OpenAI called for limits on AI the same day."},{"story_link":"https://www.reuters.com/business/retail-consumer/amazon-unveils-new-open-weight-ai-model-faster-chip-annual-conference-2026-12-01/","text":"Amazon launched its own open-weight model, Ergo."},{"story_link":"https://www.reuters.com/technology/openai-anthropic-speed-up-efforts-prevent-cryptography-attacks-2026-12-05/","text":"The labs found flaws in internet encryption and sped up the fix."},{"story_link":"https://www.wam.ae/en/article/17k1dk7-dewa-transforms-100-services-into-agentic","text":"DEWA put all 21 services on agentic AI."},{"story_link":"https://www.aramco.com/en/news-media/speeches/2026/remarks-by-ahmad-o-al-khowaiter-at-adopt-ai-2026","text":"Aramco says AI drove nearly half its tech value."}]},"tip":{"link_label":"OpenAI","link_url":"https://openai.com/index/bringing-dots-to-more-people-in-chatgpt","title":"Give a Dot an ongoing job","try_this":"In ChatGPT, open Dots, give it one recurring task — say, a morning briefing — and check its activity view.","what":"Dots are ChatGPT's always-on agents: hand one a recurring task and it works in the background, then reports back."}}
+{
+  "consumer": [
+    {
+      "bullets": [
+        "Charm, a pocket device for Muse, went on sale December 3.",
+        "$299 includes a year of Verizon 5G; the first run is limited."
+      ],
+      "do_this_week": "Watch whether pocket AI earns a place beyond phones.",
+      "headline": "Meta starts selling its $299 Muse Charm",
+      "link": "https://about.fb.com/news/2026/12/meet-muse-charm-the-on-the-go-device-made-just-for-your-muse/",
+      "so_what": "The AI agent gets a body you can wear — bought by asking the agent itself.",
+      "source": "Meta",
+      "sources": [
+        {
+          "name": "Meta",
+          "url": "https://about.fb.com/news/2026/12/meet-muse-charm-the-on-the-go-device-made-just-for-your-muse/"
+        }
+      ],
+      "tag": "Product"
+    },
+    {
+      "bullets": [
+        "Gemini 4 Live answers in 0.39 seconds, over 3x faster.",
+        "Live Translate covers 70+ languages, starting in under two seconds.",
+        "Both are rolling out in the Gemini app and Meet."
+      ],
+      "do_this_week": "Try a live-translated call in Meet.",
+      "headline": "Google's AI voice answers in 0.39 seconds",
+      "link": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-4-live-gemini-4-live-translate/",
+      "so_what": "Voice is now the fastest interface — live translation changes multilingual meetings.",
+      "source": "Google",
+      "sources": [
+        {
+          "name": "Google",
+          "url": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-4-live-gemini-4-live-translate/"
+        }
+      ],
+      "tag": "Product"
+    }
+  ],
+  "date": "2026-12-07",
+  "demo": false,
+  "gulf_watch": {
+    "ksa": [
+      {
+        "link": "https://www.arabnews.com/eye-on-ai/saudi-arabia-tops-global-rankings-for-ai-use-in-healthcare-3014466",
+        "source": "Arab News",
+        "summary": "78% of Saudis use AI for health, versus 57% globally, EY found.",
+        "title": "Saudi leads the world in AI healthcare use"
+      },
+      {
+        "link": "https://pmnsports.com/building-sovereign-tech-how-the-sap-powered-ai-lab-modernizes-saudi-defense/",
+        "source": "PMN Sports",
+        "summary": "The lab will build AI for defence, localising technology under Vision 2030.",
+        "title": "Saudi Defense Ministry launches AI lab with SAP"
+      }
+    ],
+    "uae": [
+      {
+        "link": "https://www.wam.ae/en/article/c3kdrv5-international-affairs-office-uae-presidential",
+        "source": "WAM",
+        "summary": "Launching Dec 8 at the UN Water Conference, it models shared river basins.",
+        "title": "UAE launches MaiWater AI for river basins"
+      },
+      {
+        "link": "https://dubaihaber.com/iacad-unveils-ai-systems-managing-1000-dubai-mosquesquran-recitations-1051478-en.html",
+        "source": "Dubai Haber",
+        "summary": "IACAD now runs AI across 1,000 mosques, responding within seconds.",
+        "title": "Dubai puts AI in charge of 1,000 mosques"
+      }
+    ]
+  },
+  "issue_number": "031",
+  "lead": {
+    "bullets": [
+      "Anthropic delayed pretraining of its next model at least six weeks, November to January.",
+      "OpenAI called for evolving limits on superintelligence, with safeguard proof before each threshold.",
+      "Anthropic will wait 14 days before a new model helps build its successor.",
+      "Amodei proposed five principles for frontier AI law, including mandatory testing and audits."
+    ],
+    "do_this_week": "Ask your AI vendors how they test models before release.",
+    "headline": "The labs that raced now want brakes",
+    "link": "https://darioamodei.com/post/we-must-pace-the-frontier-part-2",
+    "so_what": "The builders themselves say speed has outrun safety — and the fix they propose is law, not promises.",
+    "source": "Anthropic",
+    "sources": [
+      {
+        "name": "Anthropic",
+        "url": "https://darioamodei.com/post/we-must-pace-the-frontier-part-2"
+      },
+      {
+        "name": "OpenAI",
+        "url": "https://openai.com/index/people-must-remain-in-control-of-the-future/"
+      }
+    ],
+    "tag": "Regulation"
+  },
+  "note": "Draft #031 (Step 2, FINAL PLAN Dec 3). Recommended take A; take_approved false; noindex; not in archive. Every source opened and dated inside the Nov 30–Dec 6, 2026 window. Amodei essay page carries month only ('November 2026'); Nov 30 date established from explicitly dated citations (CASRAI, Business Standard, Geo.tv, all Nov 30, 2026). Take options, reserves and FLAGS in preview/031/review-state.json.",
+  "number_of_week": {
+    "context": "of DEWA's services now run on agentic AI",
+    "figure": "100%",
+    "story_link": "https://www.wam.ae/en/article/17k1dk7-dewa-transforms-100-services-into-agentic"
+  },
+  "region": [
+    {
+      "bullets": [
+        "DEWA converted 100% of its services to agentic AI in under five months.",
+        "That beats the government target: half of services within two years.",
+        "Permit approvals now take 95% less time, saving over 4,700 working hours a year."
+      ],
+      "do_this_week": "Map which of your services an agent could run end to end.",
+      "headline": "DEWA turns every service into agentic AI",
+      "link": "https://www.wam.ae/en/article/17k1dk7-dewa-transforms-100-services-into-agentic",
+      "so_what": "The utility beat the government's two-year agentic target in five months, setting the pace for Gulf services.",
+      "source": "WAM",
+      "sources": [
+        {
+          "name": "WAM",
+          "url": "https://www.wam.ae/en/article/17k1dk7-dewa-transforms-100-services-into-agentic"
+        }
+      ],
+      "tag": "Gulf"
+    },
+    {
+      "bullets": [
+        "Aramco's technologies generated about $5.3 billion in realized value last year.",
+        "Nearly half of that value came from AI solutions, Aramco said.",
+        "Its CyberMind platform now processes over one billion cyber threats a year."
+      ],
+      "do_this_week": "Price your own AI pilots in realized value, not activity.",
+      "headline": "Aramco puts a price on its AI: $5.3 billion",
+      "link": "https://www.aramco.com/en/news-media/speeches/2026/remarks-by-ahmad-o-al-khowaiter-at-adopt-ai-2026",
+      "so_what": "Aramco now measures AI like a business line — and nearly half its technology value comes from it.",
+      "source": "Aramco",
+      "sources": [
+        {
+          "name": "Aramco",
+          "url": "https://www.aramco.com/en/news-media/speeches/2026/remarks-by-ahmad-o-al-khowaiter-at-adopt-ai-2026"
+        }
+      ],
+      "tag": "Gulf"
+    }
+  ],
+  "strategic": [
+    {
+      "bullets": [
+        "Ergo, an open-weight model for coding and agent work, launched December 1.",
+        "Ergo runs at over 400 tokens a second on Bedrock, on Trainium3 chips.",
+        "Greenlight, in preview, turns plain-language rules into limits agents cannot break."
+      ],
+      "do_this_week": "Review what guardrails your agents run under today.",
+      "headline": "Amazon enters the model race with Ergo",
+      "link": "https://www.reuters.com/business/retail-consumer/amazon-unveils-new-open-weight-ai-model-faster-chip-annual-conference-2026-12-01/",
+      "so_what": "The cloud giant now sells the model, the chip and the guardrails — one agent stack, not just compute.",
+      "source": "Reuters",
+      "sources": [
+        {
+          "name": "Reuters",
+          "url": "https://www.reuters.com/business/retail-consumer/amazon-unveils-new-open-weight-ai-model-faster-chip-annual-conference-2026-12-01/"
+        },
+        {
+          "name": "About Amazon",
+          "url": "https://www.aboutamazon.com/news/aws/aws-re-invent-2026-ai-news-updates"
+        }
+      ],
+      "tag": "Product"
+    },
+    {
+      "bullets": [
+        "OpenAI and Anthropic found weaknesses in the cryptography guarding online data.",
+        "Both labs pulled their post-quantum migration forward to the first half of 2027.",
+        "The flaws pose no immediate threat to the public, the companies said."
+      ],
+      "do_this_week": "Check when your encryption moves to post-quantum standards.",
+      "headline": "AI's own math puts internet encryption on notice",
+      "link": "https://www.reuters.com/technology/openai-anthropic-speed-up-efforts-prevent-cryptography-attacks-2026-12-05/",
+      "so_what": "The labs found the cracks themselves — now every company holding sensitive data faces a migration deadline.",
+      "source": "Reuters",
+      "sources": [
+        {
+          "name": "Reuters",
+          "url": "https://www.reuters.com/technology/openai-anthropic-speed-up-efforts-prevent-cryptography-attacks-2026-12-05/"
+        }
+      ],
+      "tag": "Regulation"
+    }
+  ],
+  "take": "The labs that spent the year racing just asked to slow down. Anthropic delayed its next model by six weeks and OpenAI called for limits on superintelligence — on the same day. Amazon answered with guardrails for agents; Dubai's DEWA showed what agentic AI already does at scale. The race is no longer about who ships fastest.",
+  "take_approved": true,
+  "thirty_seconds": {
+    "bullets": [
+      {
+        "story_link": "https://darioamodei.com/post/we-must-pace-the-frontier-part-2",
+        "text": "Anthropic and OpenAI called for limits on AI the same day."
+      },
+      {
+        "story_link": "https://www.reuters.com/business/retail-consumer/amazon-unveils-new-open-weight-ai-model-faster-chip-annual-conference-2026-12-01/",
+        "text": "Amazon launched its own open-weight model, Ergo."
+      },
+      {
+        "story_link": "https://www.reuters.com/technology/openai-anthropic-speed-up-efforts-prevent-cryptography-attacks-2026-12-05/",
+        "text": "The labs found flaws in internet encryption and sped up the fix."
+      },
+      {
+        "story_link": "https://www.wam.ae/en/article/17k1dk7-dewa-transforms-100-services-into-agentic",
+        "text": "DEWA put all 21 services on agentic AI."
+      },
+      {
+        "story_link": "https://www.aramco.com/en/news-media/speeches/2026/remarks-by-ahmad-o-al-khowaiter-at-adopt-ai-2026",
+        "text": "Aramco says AI drove nearly half its tech value."
+      }
+    ]
+  },
+  "tip": {
+    "link_label": "OpenAI",
+    "link_url": "https://openai.com/index/bringing-dots-to-more-people-in-chatgpt",
+    "title": "Give a Dot an ongoing job",
+    "try_this": "In ChatGPT, open Dots, give it one recurring task — say, a morning briefing — and check its activity view.",
+    "what": "Dots are ChatGPT's always-on agents: hand one a recurring task and it works in the background, then reports back."
+  }
+}
