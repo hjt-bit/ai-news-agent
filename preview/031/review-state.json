@@ -1,0 +1,91 @@
+{
+  "approved_take": null,
+  "build_block": null,
+  "build_status": "preview_built",
+  "content_path": "issues/content_2026_12_07.json",
+  "date": "2026-12-07",
+  "email_path": "preview/031/newsletter_2026_12_07_email.html",
+  "flags": [
+    "Aramco Region 2 link: QA failed on the 06:00 run (no connection from this VM); re-verified live (HTTP 200) and the preview rebuilt with QA PASS (0 fail, 5 warn, 44 pass) on Dec 6. Awaiting Hasan: keep Aramco vs swap to Region reserve, plus take approval.",
+    "QA WARN: take block renders 69 words (budget 60); #030 shipped with its take at 73 words — WARN only, not a FAIL.",
+    "QA WARN: Reuters links return 401 to the QA checker (bot-gated) but were opened and verified in the browser; per rule 14, 401 is WARN, not FAIL.",
+    "Anthropic IPO figure conflict: $93.5B (Motley Fool, prior issues' standing figure) vs $81B raised (WSJ Dec 4) — left out; needs primary verification.",
+    "Nvidia week left out, NOT verified by me: Huang testified Dec 1 (House Foreign Affairs, per Reuters Breakingviews Dec 2); shares fell 7.8% Dec 4; quarterly filing delayed citing financial-reporting control weaknesses (WSJ Dec 4); plus a Reuters market-wrap reference to Huang's 'abrupt ouster as Nvidia CEO and swift reinstatement' — unverified.",
+    "HUMAIN+ (Arab News Dec 5 update): launch was Nov 19, 2026 — outside the Nov 30–Dec 6 window; left out.",
+    "xAI–HUMAIN 500 MW data centre: announced during the November US visit — outside the window; left out.",
+    "Anthropic lattice-cryptography papers (Nov 30): the theoretical findings behind the NSA warning; papers themselves not opened — Reuters Dec 5 covers the consequences; papers not cited in the issue.",
+    "Amodei essay page shows only 'November 2026' (no day); Nov 30 established via explicitly dated citations (CASRAI, Business Standard, Geo.tv).",
+    "OpenAI statement page shows no date in the crawl; Nov 30 via dated mirror (wyx.asia) and contemporaneous coverage."
+  ],
+  "issue_number": "031",
+  "kit_draft_id": null,
+  "kit_path": null,
+  "kit_url": null,
+  "preview_path": "preview/031/newsletter_2026_12_07.html",
+  "preview_url": "https://hjt-bit.github.io/ai-news-agent/preview/031/newsletter_2026_12_07.html",
+  "publish_approved": false,
+  "reserves": {
+    "consumer": {
+      "link": "https://openai.com/index/bringing-dots-to-more-people-in-chatgpt",
+      "note": "Also the Tip subject — note the overlap if used as a Consumer story.",
+      "source": "OpenAI",
+      "summary": "Dots, ChatGPT's always-on agents, opened to Plus users worldwide on Dec 2.",
+      "title": "OpenAI brings Dots to ChatGPT Plus"
+    },
+    "gulf_watch_ksa": {
+      "link": null,
+      "note": "Date NOT verified by opening; found via search ~Dec 5. Verify the link and date before use.",
+      "source": "Arab News",
+      "summary": "Saudi data-centre capacity was 440 MW in 2025, 467 MW in Q1 2026, heading for 3 GW by 2030.",
+      "title": "Saudi Arabia's AI race puts power infrastructure to the test"
+    },
+    "gulf_watch_uae": null,
+    "lead": {
+      "link": "https://www.wsj.com/tech/ai/anthropic-ipo-openai-funding-a98add56",
+      "source": "WSJ",
+      "summary": "OpenAI ended November at $50B annualized revenue, ~20% below its internal Q4 outlook.",
+      "title": "OpenAI trails internal revenue targets"
+    },
+    "region": {
+      "link": "https://www.arabnews.com/saudi-arabia/eastern-province-launches-ai-tool-to-match-student-volunteers-with-opportunities-3015205",
+      "source": "Arab News",
+      "summary": "Eastern Province launched Compass of Giving, an AI tool matching student volunteers to opportunities.",
+      "title": "Eastern Province launches AI tool to match student volunteers"
+    },
+    "strategic": {
+      "link": "https://www.reuters.com/technology/openai-expects-cash-burn-surge-45-billion-2026-information-reports-2026-12-01/",
+      "source": "Reuters",
+      "summary": "OpenAI is on track to burn $45B cash in 2026 and another $40B in 2027, per The Information.",
+      "title": "OpenAI expects cash burn to surge to $45 billion in 2026"
+    },
+    "tip": {
+      "link": "https://workspaceupdates.googleblog.com/2026/12/faster-more-accurate-real-time-speech-translation-in-Google-Meet-with-Gemini-4-Live-Translate.html",
+      "note": "Verified via search snippet only, not opened — verify before use.",
+      "source": "Google",
+      "summary": "Gemini 4 Live Translate in Google Meet: faster, more accurate real-time speech translation.",
+      "title": "Live Translate in Google Meet"
+    }
+  },
+  "review_issue_number": null,
+  "take_approved": false,
+  "take_options": [
+    {
+      "angle": "The builders hit the brakes",
+      "id": "A",
+      "recommended": true,
+      "text": "The labs that spent the year racing just asked to slow down. Anthropic delayed its next model by six weeks and OpenAI called for limits on superintelligence — on the same day. Amazon answered with guardrails for agents; Dubai's DEWA showed what agentic AI already does at scale. The race is no longer about who ships fastest."
+    },
+    {
+      "angle": "Trust becomes the product",
+      "id": "B",
+      "recommended": false,
+      "text": "This week, AI's biggest sellers started selling trust. AWS launched rules agents cannot break, Anthropic and OpenAI moved their encryption upgrades forward, and Meta put its agent in your pocket. The companies winning next year will be the ones whose AI you can hand real work — and real data."
+    },
+    {
+      "angle": "The Gulf builds, the labs pause",
+      "id": "C",
+      "recommended": false,
+      "text": "While the labs paused, the Gulf kept building. DEWA put every service on agentic AI in five months and Aramco put a $5.3 billion value on its AI. The region is no longer waiting for the technology to arrive — it is setting the pace for using it."
+    }
+  ]
+}
