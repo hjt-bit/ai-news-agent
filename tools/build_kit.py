@@ -4,11 +4,17 @@ approved content file. Generalizes preview/030/build_kit.py.
 
 Usage:
     python tools/build_kit.py issues/content_YYYY_MM_DD.json preview/NNN
+    python tools/build_kit.py issues/content_YYYY_MM_DD.json preview/NNN \
+        --subject-headline "Short headline for the email subject"
 
 All copy uses only fields from the content file (no new facts). The take
 headline is the take's first sentence, used word for word everywhere; the
 Kit email subject uses a headline excerpt only when the full headline
-would break the 60-char subject limit. Every link carries UTM tags
+would break the 60-char subject limit. --subject-headline supplies
+Hasan's own approved short headline for the subject (e.g. the take's
+angle label) when the first sentence cannot be excerpted to fit; it is
+validated against the same 60-char limit and the kit is NOT written if
+it does not fit. Every link carries UTM tags
 (utm_source=<channel>&utm_medium=social|email&utm_campaign=signal-NNN).
 Every character limit is checked before writing; any FAIL is reported
 and the kit is NOT written (same fail-closed rule as the #030 builder).
@@ -141,16 +147,24 @@ def _linkedin_body(content, headline, base, issue_number):
     return "\n".join(parts).strip()
 
 
-def build_texts(content):
+def build_texts(content, subject_headline_override=None):
     """Build every channel text from a content dict. Pure (no I/O).
 
     Returns a dict with the texts plus the pieces the checks and the
-    HTML renderer need (headline, rows, chosen row subsets)."""
+    HTML renderer need (headline, rows, chosen row subsets).
+    subject_headline_override, when given, is Hasan's approved short
+    headline for the Kit email subject (used only there); every other
+    channel text still uses the take's first sentence word for word.
+    The override is validated by check_texts against the same 60-char
+    subject limit — it is NOT silently truncated."""
     nnn = content["issue_number"]
     date = content["date"]
     take = content["take"]
     headline = take_headline(take)
-    subj = subject_headline(headline, nnn)
+    if subject_headline_override is not None:
+        subj = subject_headline_override.strip()
+    else:
+        subj = subject_headline(headline, nnn)
     base = (f"{PAGES_BASE_URL}/newsletters/"
             f"newsletter_{date.replace('-', '_')}.html")
     rows = [b["text"] for b in content["thirty_seconds"]["bullets"]]
@@ -373,7 +387,7 @@ def render_kit_html(content, texts, preview_dir):
     return kit
 
 
-def build_kit(content_path, preview_dir):
+def build_kit(content_path, preview_dir, subject_headline_override=None):
     """Build the distribution kit from a content file.
 
     Returns (kit_path, fails): on success the path of the written
@@ -386,7 +400,7 @@ def build_kit(content_path, preview_dir):
                   "gulf_watch", "consumer", "tip"):
         if field not in content:
             raise ValueError(f"build_kit: content file is missing '{field}'")
-    texts = build_texts(content)
+    texts = build_texts(content, subject_headline_override)
     fails = check_texts(texts)
     if fails:
         print("\nFAILURES — not writing kit:")
@@ -403,12 +417,24 @@ def build_kit(content_path, preview_dir):
 
 
 def main(argv):
-    if len(argv) != 3 or argv[1] in ("-h", "--help"):
+    if len(argv) < 3 or argv[1] in ("-h", "--help"):
         print("usage: python tools/build_kit.py "
-              "issues/content_YYYY_MM_DD.json preview/NNN", file=sys.stderr)
+              "issues/content_YYYY_MM_DD.json preview/NNN "
+              "[--subject-headline TEXT]", file=sys.stderr)
         return 2
+    subject_headline_override = None
+    i = 3
+    while i < len(argv):
+        if argv[i] == "--subject-headline" and i + 1 < len(argv):
+            subject_headline_override = argv[i + 1]
+            i += 2
+        else:
+            print(f"build_kit.py: unknown argument: {argv[i]}",
+                  file=sys.stderr)
+            return 2
     try:
-        _kit_path, fails = build_kit(argv[1], argv[2])
+        _kit_path, fails = build_kit(argv[1], argv[2],
+                                     subject_headline_override)
     except (ValueError, json.JSONDecodeError, OSError) as e:
         print(f"build_kit.py: {e}", file=sys.stderr)
         return 1

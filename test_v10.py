@@ -3766,6 +3766,47 @@ check(_kit_path1d_c is None and len(_kit_fails1d_c) > 0
       and not os.path.exists(os.path.join(_pvlong1d, "kit.html")),
       "Phase 1d kit builder FAILs on a too-long take headline and writes nothing")
 
+# --subject-headline override: Hasan's approved short headline for the
+# subject when the first sentence cannot be excerpted to fit (the #031
+# case: first sentence 60 chars, no commas to drop). The fixture take
+# mirrors #031's first sentence so every other channel text still fits.
+_ovr1d = _load1d_kit("issues/content_2026_11_30.json")
+_ovr1d["take"] = ("The labs that spent the year racing just asked to slow "
+                  "down. Anthropic delayed its next model by six weeks and "
+                  "OpenAI called for limits on superintelligence.")
+_povr1d = os.path.join(_tmpkit1d, "content_override.json")
+open(_povr1d, "w", encoding="utf-8").write(json.dumps(_ovr1d))
+_pvovr1d = os.path.join(_tmpkit1d, "preview", "031-override")
+_kit_path1d_d, _kit_fails1d_d = _bk1d.build_kit(
+    _povr1d, _pvovr1d, "The builders hit the brakes")
+_txt1d_d = _bk1d.build_texts(_load1d_kit(_povr1d),
+                             "The builders hit the brakes")
+check(_kit_fails1d_d == [] and _kit_path1d_d is not None
+      and os.path.exists(_kit_path1d_d),
+      "Phase 1d kit --subject-headline override builds when the take "
+      "headline cannot be excerpted to fit")
+check(_txt1d_d["subject"] == "SIGNAL #030: The builders hit the brakes"
+      and len(_txt1d_d["subject"]) <= 60
+      and _txt1d_d["subject_headline"] == "The builders hit the brakes",
+      "Phase 1d kit --subject-headline override sets the subject to "
+      "Hasan's approved short headline")
+_headlong1d = _bk1d.take_headline(_ovr1d["take"])
+check(_headlong1d in _txt1d_d["linkedin_post"]
+      and _headlong1d in _txt1d_d["x_post"]
+      and _headlong1d in _txt1d_d["threads_post"]
+      and _headlong1d in _txt1d_d["whatsapp_post"],
+      "Phase 1d kit --subject-headline override leaves other channel "
+      "texts on the take's first sentence")
+# Override that still does not fit: FAILs and writes nothing.
+_pvovr2d = os.path.join(_tmpkit1d, "preview", "031-override-long")
+_kit_path1d_e, _kit_fails1d_e = _bk1d.build_kit(
+    _povr1d, _pvovr2d,
+    "A far too long subject headline that will never fit in sixty chars")
+check(_kit_path1d_e is None and len(_kit_fails1d_e) > 0
+      and not os.path.exists(os.path.join(_pvovr2d, "kit.html")),
+      "Phase 1d kit --subject-headline override that does not fit FAILs "
+      "and writes nothing")
+
 banner("Phase 1d — Review commands")
 # Review commands on the "SIGNAL #NNN - ready for review" issue: only
 # hjt-bit may command; /approve (approval 1), /swap, /change, /publish
