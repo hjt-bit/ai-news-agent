@@ -6,12 +6,18 @@
   "date": "2026-12-14",
   "email_path": "preview/032/newsletter_2026_12_14_email.html",
   "flags": [
-    "Kit subject: all three take first sentences fit the 60-char limit with the 'SIGNAL #032: ' prefix (A: 56 chars, B: 52, C: 57) — no short subject needed.",
+    "REVISION (Hasan, Dec 13): Muse GCC launch is the new Lead; GPT-6.3 Astra moved to Lead reserve; all three take options reworked to feature Muse. Previous takes A/B/C superseded.",
+    "Kit subject: all three NEW take first sentences fit the 60-char limit with the 'SIGNAL #032: ' prefix (A: 49 chars, B: 49, C: 53) — no short subject needed.",
+    "Muse launch verified in three sources, all Dec 10, 2026: Arab News exclusive (published 06:55 UTC), Gulf News (15:59 GST), Khaleej Times (14:41 GST). All confirm the Dec 10 launch, six Gulf states (Saudi, UAE, Qatar, Kuwait, Bahrain, Oman), 18+, 40+ languages incl. Arabic, iOS/Android/muse.ai/WhatsApp.",
+    "Muse facts verified but NOT stated in the issue: powered by Muse Spark, first model from Meta Superintelligence Labs (Arab News); 10M+ US downloads in first 40 days and 30+ countries (Arab News); 3,000+ Connector submissions (Arab News); 'Ya hala!' greeting and karak theme (Khaleej Times); safeguards — always asks before sending email or purchase, cannot see passwords or card details (Gulf News); AI glasses in coming months (Gulf News).",
+    "Muse facts NOT verified against a source I opened, left out: Dec 10 additions beyond the Gulf (Norway, Iceland, Liechtenstein, South Korea, Taiwan, Hong Kong, New Zealand); EU launch date Dec 7 and US launch Sep 8 (only 'days after EU' / 'almost three months after US' in Arab News, no dates).",
+    "Critical coverage in Arab News (unprompted behaviour reports, an unauthorised Airbnb booking, bug bounty) verified but not stated in the issue; the take's 'judge what it finishes' carries the scrutiny angle instead.",
+    "Consumer: NO Muse Charm item in #032 (it was #031's Consumer story). Consumer is Nano Banana 3 + Gemini glasses; no duplication with the Muse launch — kept as-is.",
+    "Old Lead reserve (OpenAI abc conjecture proof, GitHub, Dec 12) dropped from reserves — displaced by GPT-6.3 Astra as Lead reserve.",
     "Tip link https://claude.ai/duet returns 403 to the QA checker (bot-gated, WARN not FAIL); browser fetch confirms the Claude Duet page exists (title 'Claude Duet').",
     "Bayan WAM link percent-encoded in the content file (publisher's curly quotes as %E2%80%98/%E2%80%99): same resource; the raw curly-quote URL returns 200 via curl and in the browser but the QA checker reports 'no connection' on it.",
     "KSA.com link (SDAIA Book Fair) returns 403 to curl from this VM (bot-gated, WARN not FAIL); page opened and verified in the browser, dated Dec 10, 2026.",
     "Bayan WAM URL contains the publisher's own curly quote (inception42-launches-‘bayan’-voice-built-for-way); curl returns 200 on the raw URL.",
-    "OpenAI GPT-6.3 Astra page shows no date in the crawl; Dec 11, 2026 established from the page's own metadata (system card publicationDate 2026-12-11) and the OpenAI newsroom listing.",
     "UAE decree-law: decree number, Gazette text and entry-into-force date are NOT published — none stated in the issue.",
     "Khazna 200MW is construction-complete and entering commissioning, NOT yet serving customers — stated as such in the issue.",
     "Bayan 97% / 84.71% are Inception42 company-reported figures, not independent benchmarks — the Gulf Watch line attributes them ('it says').",
@@ -54,11 +60,11 @@
       "title": "Core42 previews Compass One sovereign AI platform"
     },
     "lead": {
-      "link": "https://github.com/openai/math",
-      "note": "Not opened by me; facts from search results (Dec 12, 2026). Papers unrefereed; MIT recheck passed 3 of 4 abc checks; one four-term variant failed. Verify before use.",
+      "link": "https://openai.com/index/introducing-gpt-6-3-astra/",
+      "note": "Was the #032 Lead until the Muse GCC launch replaced it (Hasan's word, Dec 13). Page shows no date in the crawl; Dec 11, 2026 established from the page's own metadata (system card publicationDate 2026-12-11) and the OpenAI newsroom listing.",
       "source": "OpenAI",
-      "summary": "OpenAI posted proofs of the abc conjecture and extended Riemann hypothesis; MIT's recheck passed the core claims.",
-      "title": "OpenAI posts abc conjecture proof, MIT recheck passes"
+      "summary": "GPT-6.3 Astra understands audio and video natively; persistent mode in Codex works one request for hours; API prices flat.",
+      "title": "OpenAI's GPT-6.3 Astra sees, hears, works for hours"
     },
     "region": {
       "link": "https://www.wam.ae/en/article/17kiirh-dewa-highlights-future-water-sector-jobs-human",
@@ -86,22 +92,22 @@
   "take_approved": false,
   "take_options": [
     {
-      "angle": "Agents stopped demoing and started working",
+      "angle": "Muse brings the agent race to the Gulf",
       "id": "A",
       "recommended": true,
-      "text": "Agents stopped demoing and started working. This week, Google put an agent inside Workspace, Anthropic's Duet now acts without being asked, and the UAE wrote the rules for AI in government. Next quarter, pick one workflow to hand an agent — with a human approving each step."
+      "text": "Muse landed in the Gulf, in Arabic. Meta's agent arrived in six Gulf states, speaking Arabic and wired into local brands. The agent race is now local — the winner fits daily life here. Next quarter, give an agent one workflow and judge what it finishes."
     },
     {
-      "angle": "The race is now about governing agents",
+      "angle": "The agent that speaks Arabic wins",
       "id": "B",
       "recommended": false,
-      "text": "The race is now about governing agents. The winners set the rules: Google embedded an agent in Workspace, Anthropic shipped one that acts alone, and the UAE legislated how government AI must behave. Decide where agents act and where humans stay in charge."
+      "text": "The Gulf's new agent speaks Arabic. Muse arrived in six Gulf states, with local partners from Careem to LuLu — agents now do the work, not just answer. Next quarter, hand an agent the workflow your team repeats most."
     },
     {
-      "angle": "AI learned to see, hear, and work overnight",
+      "angle": "Agents arrive where you live",
       "id": "C",
       "recommended": false,
-      "text": "AI learned to see, hear, and work overnight. GPT-6.3 Astra watches video and listens to audio, then works one request for hours. Google's glasses carry Gemini, and Nano Banana edits photos object by object. Give your team one AI that works while they do not."
+      "text": "Muse is here — and it does the errands. Meta's agent launched in the Gulf, in Arabic, ordering groceries and booking rides through local brands. Google and Anthropic shipped agents that act too. Next quarter, let an agent run one errand end to end."
     }
   ]
 }

@@ -78,25 +78,29 @@
   "issue_number": "032",
   "lead": {
     "bullets": [
-      "Native audio and video understanding: it hears tone and watches motion directly.",
-      "Persistent mode in Codex works one request for hours, sometimes over a day.",
-      "Usage triples for Plus, Pro and Business users; API prices stay flat.",
-      "Terminal-Bench cost is $4.40 a task, about a tenth of Claude Fable 5.2's $49.98."
+      "Live in six Gulf states — Saudi, UAE, Qatar, Kuwait, Bahrain and Oman — from Thursday.",
+      "Works in 40+ languages including Arabic, on iOS, Android, muse.ai and WhatsApp.",
+      "Eleven regional partners named, from Careem and noon to LuLu and Bayut.",
+      "Free for most needs, with a usage cap; UAE paid-plan prices not announced."
     ],
-    "do_this_week": "Ask your team which long job an agent could run overnight.",
-    "headline": "OpenAI's GPT-6.3 Astra sees, hears, works for hours",
-    "link": "https://openai.com/index/introducing-gpt-6-3-astra/",
-    "so_what": "Frontier models are becoming colleagues that stay on a job, not tools you prompt once — and this one costs no more than the last.",
-    "source": "OpenAI",
+    "do_this_week": "Hand Muse one real errand — a grocery order or a ride.",
+    "headline": "Muse arrives in the Gulf, in Arabic",
+    "link": "https://www.arabnews.com/media/exclusive-meta-rolls-out-muse-in-the-region-as-personal-ai-agents-gain-traction-3015876",
+    "so_what": "Meta's bet: the agent that fits daily life here wins — and it arrives wired into the brands the Gulf already uses.",
+    "source": "Arab News",
     "sources": [
       {
-        "name": "OpenAI",
-        "url": "https://openai.com/index/introducing-gpt-6-3-astra/"
+        "name": "Arab News",
+        "url": "https://www.arabnews.com/media/exclusive-meta-rolls-out-muse-in-the-region-as-personal-ai-agents-gain-traction-3015876"
+      },
+      {
+        "name": "Gulf News",
+        "url": "https://gulfnews.com/amp/story/business%2Fmetas-muse-ai-agent-goes-live-in-uae-what-can-it-do-and-how-to-use-it-1.500778541"
       }
     ],
-    "tag": "Product"
+    "tag": "Gulf"
   },
-  "note": "Draft #032 (manual build, like #031; Phase 1d unmerged). Recommended take A; take_approved false; noindex; not in archive. Every source opened and dated inside the Dec 7–13, 2026 window. OpenAI GPT-6.3 Astra page shows no date in the crawl; Dec 11, 2026 established from the page's own metadata (system card publicationDate 2026-12-11) and the OpenAI newsroom listing. Take options, reserves and FLAGS in preview/032/review-state.json.",
+  "note": "Draft #032 REVISED (manual build, like #031; Phase 1d unmerged). Muse GCC launch is the new Lead; GPT-6.3 Astra moved to Lead reserve. Three NEW take options, all featuring Muse; recommended take A; take_approved false; noindex; not in archive. Every source opened and dated inside the Dec 7–13, 2026 window. Muse launch verified in Arab News (Dec 10, 06:55 UTC), Gulf News (Dec 10, 15:59 GST) and Khaleej Times (Dec 10, 14:41 GST): Dec 10 launch, six Gulf states, 18+, 40+ languages incl. Arabic, iOS/Android/muse.ai/WhatsApp. Take options, reserves and FLAGS in preview/032/review-state.json.",
   "number_of_week": {
     "context": "of AI compute now built at the UAE-US AI Campus",
     "figure": "200MW",
@@ -182,13 +186,13 @@
       "tag": "Product"
     }
   ],
-  "take": "Agents stopped demoing and started working. This week, Google put an agent inside Workspace, Anthropic's Duet now acts without being asked, and the UAE wrote the rules for AI in government. Next quarter, pick one workflow to hand an agent — with a human approving each step.",
+  "take": "Muse landed in the Gulf, in Arabic. Meta's agent arrived in six Gulf states, speaking Arabic and wired into local brands. The agent race is now local — the winner fits daily life here. Next quarter, give an agent one workflow and judge what it finishes.",
   "take_approved": false,
   "thirty_seconds": {
     "bullets": [
       {
-        "story_link": "https://openai.com/index/introducing-gpt-6-3-astra/",
-        "text": "OpenAI's GPT-6.3 Astra understands video and audio natively."
+        "story_link": "https://www.arabnews.com/media/exclusive-meta-rolls-out-muse-in-the-region-as-personal-ai-agents-gain-traction-3015876",
+        "text": "Muse launched in six Gulf states, in Arabic."
       },
       {
         "story_link": "https://workspace.google.com/blog/product-announcements/introducing-the-gemini-agent-and-minis-in-google-workspace",
