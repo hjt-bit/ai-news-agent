@@ -1,0 +1,218 @@
+{
+  "consumer": [
+    {
+      "bullets": [
+        "Tap or prompt to isolate one object, then edit it.",
+        "Split images into layers, or export transparent logos.",
+        "Every image carries SynthID and C2PA credentials."
+      ],
+      "do_this_week": "Edit one object in a photo with Gemini.",
+      "headline": "Nano Banana 3 edits one object only",
+      "link": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/nano-banana-3/",
+      "so_what": "Image editing becomes surgery, not repainting — change one thing, the rest stays.",
+      "source": "Google",
+      "sources": [
+        {
+          "name": "Google",
+          "url": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/nano-banana-3/"
+        }
+      ],
+      "tag": "Product"
+    },
+    {
+      "bullets": [
+        "Warby Parker from $395; Gentle Monster from $449.",
+        "No display: Gemini answers via open-ear speakers and a camera.",
+        "Live translation in 70+ languages, spoken into your ear."
+      ],
+      "do_this_week": "Watch shoppers buy AI they wear.",
+      "headline": "Gemini glasses on sale at $395",
+      "link": "https://blog.google/innovation-and-ai/technology/xr-ar/google-intelligent-eyewear-on-shelf/",
+      "so_what": "AI moves from pocket to face — a voice assistant that sees what you see.",
+      "source": "Google",
+      "sources": [
+        {
+          "name": "Google",
+          "url": "https://blog.google/innovation-and-ai/technology/xr-ar/google-intelligent-eyewear-on-shelf/"
+        },
+        {
+          "name": "Chrome Unboxed",
+          "url": "https://chromeunboxed.com/the-wait-is-over-google-and-samsungs-smart-glasses-are-officially-available-to-buy/"
+        }
+      ],
+      "tag": "Product"
+    }
+  ],
+  "date": "2026-12-14",
+  "demo": false,
+  "gulf_watch": {
+    "ksa": [
+      {
+        "link": "https://meatechwatch.com/saudi-foreign-ministry-solutions-stc-contract/",
+        "source": "MEA Tech Watch",
+        "summary": "The foreign ministry hired solutions by stc for digital and data systems, including AI.",
+        "title": "Saudi ministry hires solutions by stc"
+      },
+      {
+        "link": "https://www.ksa.com/science/sdaia-riyadh-international-book-fair-2026-ai-workshops/",
+        "source": "KSA.com",
+        "summary": "Five workshops on AI writing, design and Saudi dialects, plus 1,000 AI publications.",
+        "title": "SDAIA's AI workshops at Book Fair"
+      }
+    ],
+    "uae": [
+      {
+        "link": "https://www.wam.ae/en/article/c3ncyem-inception42-launches-%E2%80%98bayan%E2%80%99-voice-built-for-way",
+        "source": "WAM",
+        "summary": "Inception42's voice AI handles Gulf dialects; it says its voice scored 97% with Emirati listeners.",
+        "title": "Bayan speaks Emirati Arabic"
+      },
+      {
+        "link": "https://www.wam.ae/en/article/3d0zgl4s-abu-dhabi-advances-machine-readable-government",
+        "source": "WAM",
+        "summary": "Fateen guides buyers from request to award recommendation, with human approval at each stage.",
+        "title": "Abu Dhabi launches AI procurement assistant"
+      }
+    ]
+  },
+  "issue_number": "032",
+  "lead": {
+    "bullets": [
+      "Native audio and video understanding: it hears tone and watches motion directly.",
+      "Persistent mode in Codex works one request for hours, sometimes over a day.",
+      "Usage triples for Plus, Pro and Business users; API prices stay flat.",
+      "Terminal-Bench cost is $4.40 a task, about a tenth of Claude Fable 5.2's $49.98."
+    ],
+    "do_this_week": "Ask your team which long job an agent could run overnight.",
+    "headline": "OpenAI's GPT-6.3 Astra sees, hears, works for hours",
+    "link": "https://openai.com/index/introducing-gpt-6-3-astra/",
+    "so_what": "Frontier models are becoming colleagues that stay on a job, not tools you prompt once — and this one costs no more than the last.",
+    "source": "OpenAI",
+    "sources": [
+      {
+        "name": "OpenAI",
+        "url": "https://openai.com/index/introducing-gpt-6-3-astra/"
+      }
+    ],
+    "tag": "Product"
+  },
+  "note": "Draft #032 (manual build, like #031; Phase 1d unmerged). Recommended take A; take_approved false; noindex; not in archive. Every source opened and dated inside the Dec 7–13, 2026 window. OpenAI GPT-6.3 Astra page shows no date in the crawl; Dec 11, 2026 established from the page's own metadata (system card publicationDate 2026-12-11) and the OpenAI newsroom listing. Take options, reserves and FLAGS in preview/032/review-state.json.",
+  "number_of_week": {
+    "context": "of AI compute now built at the UAE-US AI Campus",
+    "figure": "200MW",
+    "story_link": "https://www.wam.ae/en/article/c3ncxko-g42-completes-major-construction-milestone-uae-us"
+  },
+  "region": [
+    {
+      "bullets": [
+        "Federal entities may use AI for statutory functions without amending each law.",
+        "AI may assist but not replace entities; risk checks run before and during use.",
+        "It covers federal entities only, not the private sector or free zones."
+      ],
+      "do_this_week": "If you sell to federal entities, ask how procurement changes.",
+      "headline": "UAE writes the law for government AI",
+      "link": "https://www.wam.ae/en/article/c3ncxte-uae-government-issues-federal-decree-law",
+      "so_what": "This decree-law draws the line on what AI may decide — the guardrail Gulf government AI plans now need.",
+      "source": "WAM",
+      "sources": [
+        {
+          "name": "WAM",
+          "url": "https://www.wam.ae/en/article/c3ncxte-uae-government-issues-federal-decree-law"
+        }
+      ],
+      "tag": "Gulf"
+    },
+    {
+      "bullets": [
+        "Construction is complete on two buildings delivering the first 200MW.",
+        "The project now enters commissioning; the next phase is mobilising.",
+        "Khazna's 100MW Ajman facility also hit a milestone, with handover coming."
+      ],
+      "do_this_week": "Watch which workloads move in once commissioning ends.",
+      "headline": "Khazna completes first phase of UAE-US AI Campus",
+      "link": "https://www.wam.ae/en/article/c3ncxko-g42-completes-major-construction-milestone-uae-us",
+      "so_what": "Announced capacity is becoming poured concrete — and the Gulf's AI race is now decided by who can deliver power on schedule.",
+      "source": "WAM",
+      "sources": [
+        {
+          "name": "WAM",
+          "url": "https://www.wam.ae/en/article/c3ncxko-g42-completes-major-construction-milestone-uae-us"
+        }
+      ],
+      "tag": "Gulf"
+    }
+  ],
+  "strategic": [
+    {
+      "bullets": [
+        "The agent works across Gmail, Docs, Sheets, Slides, Drive, Chat and Calendar.",
+        "Minis are specialist agents; team minis get their own email, Drive and calendar.",
+        "You can run Claude models inside it now; OpenAI models follow in preview."
+      ],
+      "do_this_week": "List three recurring tasks a Workspace mini could own.",
+      "headline": "Google puts a Gemini agent inside Workspace",
+      "link": "https://workspace.google.com/blog/product-announcements/introducing-the-gemini-agent-and-minis-in-google-workspace",
+      "so_what": "The agent lives where the work already happens, and every delegated task gets its own account to audit.",
+      "source": "Google",
+      "sources": [
+        {
+          "name": "Google",
+          "url": "https://workspace.google.com/blog/product-announcements/introducing-the-gemini-agent-and-minis-in-google-workspace"
+        }
+      ],
+      "tag": "Enterprise"
+    },
+    {
+      "bullets": [
+        "Duet checks email and calendar, then picks up tasks without being asked.",
+        "It runs on Claude Opus 5.5, with its own cloud computer and browser.",
+        "Out of preview for Pro, Max, Ultra and Team; no waitlist."
+      ],
+      "do_this_week": "Give Duet one recurring check, like your morning inbox.",
+      "headline": "Anthropic's Claude Duet acts before you ask",
+      "link": "https://claude.com/resources/articles/claude-duet-waitlist-lifted",
+      "so_what": "The proactive agent is the real shift: software that notices work and starts it, not software that waits for a prompt.",
+      "source": "Anthropic",
+      "sources": [
+        {
+          "name": "Anthropic",
+          "url": "https://claude.com/resources/articles/claude-duet-waitlist-lifted"
+        }
+      ],
+      "tag": "Product"
+    }
+  ],
+  "take": "Agents stopped demoing and started working. This week, Google put an agent inside Workspace, Anthropic's Duet now acts without being asked, and the UAE wrote the rules for AI in government. Next quarter, pick one workflow to hand an agent — with a human approving each step.",
+  "take_approved": false,
+  "thirty_seconds": {
+    "bullets": [
+      {
+        "story_link": "https://openai.com/index/introducing-gpt-6-3-astra/",
+        "text": "OpenAI's GPT-6.3 Astra understands video and audio natively."
+      },
+      {
+        "story_link": "https://workspace.google.com/blog/product-announcements/introducing-the-gemini-agent-and-minis-in-google-workspace",
+        "text": "Google put a Gemini agent inside Workspace."
+      },
+      {
+        "story_link": "https://claude.com/resources/articles/claude-duet-waitlist-lifted",
+        "text": "Anthropic's Claude Duet now acts without being asked."
+      },
+      {
+        "story_link": "https://www.wam.ae/en/article/c3ncxte-uae-government-issues-federal-decree-law",
+        "text": "The UAE wrote the law for AI in government."
+      },
+      {
+        "story_link": "https://www.wam.ae/en/article/c3ncxko-g42-completes-major-construction-milestone-uae-us",
+        "text": "Khazna hit a construction milestone at the UAE-US AI Campus."
+      }
+    ]
+  },
+  "tip": {
+    "link_label": "Anthropic",
+    "link_url": "https://claude.ai/duet",
+    "title": "Ask Duet for a morning brief",
+    "try_this": "Open Claude Duet and ask for your morning brief — meetings, unread email, and what needs you first.",
+    "what": "Duet is Anthropic's proactive agent: it checks your email and calendar, then starts tasks itself."
+  }
+}

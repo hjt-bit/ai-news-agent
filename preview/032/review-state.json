@@ -1,0 +1,107 @@
+{
+  "approved_take": null,
+  "build_block": null,
+  "build_status": "draft",
+  "content_path": "issues/content_2026_12_14.json",
+  "date": "2026-12-14",
+  "email_path": "preview/032/newsletter_2026_12_14_email.html",
+  "flags": [
+    "Kit subject: all three take first sentences fit the 60-char limit with the 'SIGNAL #032: ' prefix (A: 56 chars, B: 52, C: 57) — no short subject needed.",
+    "Tip link https://claude.ai/duet returns 403 to the QA checker (bot-gated, WARN not FAIL); browser fetch confirms the Claude Duet page exists (title 'Claude Duet').",
+    "Bayan WAM link percent-encoded in the content file (publisher's curly quotes as %E2%80%98/%E2%80%99): same resource; the raw curly-quote URL returns 200 via curl and in the browser but the QA checker reports 'no connection' on it.",
+    "KSA.com link (SDAIA Book Fair) returns 403 to curl from this VM (bot-gated, WARN not FAIL); page opened and verified in the browser, dated Dec 10, 2026.",
+    "Bayan WAM URL contains the publisher's own curly quote (inception42-launches-‘bayan’-voice-built-for-way); curl returns 200 on the raw URL.",
+    "OpenAI GPT-6.3 Astra page shows no date in the crawl; Dec 11, 2026 established from the page's own metadata (system card publicationDate 2026-12-11) and the OpenAI newsroom listing.",
+    "UAE decree-law: decree number, Gazette text and entry-into-force date are NOT published — none stated in the issue.",
+    "Khazna 200MW is construction-complete and entering commissioning, NOT yet serving customers — stated as such in the issue.",
+    "Bayan 97% / 84.71% are Inception42 company-reported figures, not independent benchmarks — the Gulf Watch line attributes them ('it says').",
+    "Tawakkalna / Saudi personal AI agent (announced Nov 25) left out: already covered in #030, and outside the Dec 7–13 window.",
+    "UAE agentic-AI training for 1,000 staff left out: the programme launched Nov 27 (Presight, Nov 30); Dec 9–10 coverage is a re-report, outside the window.",
+    "SAP AI Engineering Lab left out: announced Dec 3 / reported Dec 6 — outside the window; also already a Gulf Watch item in #031.",
+    "HUMAIN full sovereign AI stack left out: launch is Dec 15, after the window (future event, not yet happened).",
+    "Saudi data-centre capacity 467 MW (Arab News Dec 5) left out: outside the window; was already a #031 reserve.",
+    "DEWA 11 customer centres (WAM Dec 11) left out of the issue: new detail, but a follow-up to #031's DEWA story — kept as Region reserve.",
+    "GPT-5 and o3 retirement on Dec 11 noted in early research but NOT verified against the OpenAI page — not stated in the issue.",
+    "Anthropic IPO $93.5B vs $81B figure conflict from #031 still unresolved — not in this issue."
+  ],
+  "issue_number": "032",
+  "kit_draft_id": null,
+  "kit_path": null,
+  "kit_url": null,
+  "preview_path": "preview/032/newsletter_2026_12_14.html",
+  "preview_url": "https://hjt-bit.github.io/ai-news-agent/preview/032/newsletter_2026_12_14.html",
+  "publish_approved": false,
+  "reserves": {
+    "consumer": {
+      "link": "https://research.meta.ai/blog/muse-ember-1-1",
+      "note": "Not opened by me; facts from search results (Dec 8, 2026). Verify the link and date before use.",
+      "source": "Meta",
+      "summary": "Muse Ember 1.1 costs $0.07/$0.35 per million tokens, 30% below 1.0, free through Dec 15.",
+      "title": "Meta cuts its cheapest model 30%"
+    },
+    "gulf_watch_ksa": {
+      "link": "https://saudishopper.com.sa/en/gitex-global-2026-day-three/",
+      "note": "Day-roundup page, not a dedicated article; deal details thin. Verify before use.",
+      "source": "Saudi Shopper",
+      "summary": "Magna AI and OmniOps signed a deal at GITEX to advance sovereign AI inference in Saudi Arabia.",
+      "title": "Magna AI and OmniOps sign Saudi sovereign-inference deal"
+    },
+    "gulf_watch_uae": {
+      "link": "https://www.gulftoday.ae/business/2026/12/12/core42-showcases-sovereign-cloud-and-ai-stack-at-gitex-global-2026",
+      "note": "Compass One was PREVIEWED, not launched; no GA date or pricing disclosed. Describe as a preview.",
+      "source": "Gulf Today",
+      "summary": "Core42 previewed Compass One, routing AI requests by customer policy across Azure and sovereign clouds.",
+      "title": "Core42 previews Compass One sovereign AI platform"
+    },
+    "lead": {
+      "link": "https://github.com/openai/math",
+      "note": "Not opened by me; facts from search results (Dec 12, 2026). Papers unrefereed; MIT recheck passed 3 of 4 abc checks; one four-term variant failed. Verify before use.",
+      "source": "OpenAI",
+      "summary": "OpenAI posted proofs of the abc conjecture and extended Riemann hypothesis; MIT's recheck passed the core claims.",
+      "title": "OpenAI posts abc conjecture proof, MIT recheck passes"
+    },
+    "region": {
+      "link": "https://www.wam.ae/en/article/17kiirh-dewa-highlights-future-water-sector-jobs-human",
+      "note": "Follow-up to #031's DEWA story (100% agentic, Dec 3); new detail is the 11 centres closed and 160 staff retrained. WAM, Dec 11, 2026.",
+      "source": "WAM",
+      "summary": "DEWA closed 11 customer centres after agentic AI covered all services, retraining 160 staff.",
+      "title": "DEWA closes 11 centres as agents take over"
+    },
+    "strategic": {
+      "link": "https://modelbrief.app/midjourney-v9/articles/launch-overview/",
+      "note": "Not opened by me; facts from search results (Dec 9, 2026). No benchmarks published; edit model still outputs V8.2. Verify before use.",
+      "source": "Midjourney",
+      "summary": "Midjourney V9 became the default for all users, with live preview, a 4K upscaler and Thinking Mode.",
+      "title": "Midjourney V9 becomes the default"
+    },
+    "tip": {
+      "link": "https://openai.com/index/introducing-gpt-6-3-astra/",
+      "note": "Technical (Codex); for developers rather than general executives. Verify the persistent-mode settings path before use.",
+      "source": "OpenAI",
+      "summary": "Enable persistent mode in Codex and let GPT-6.3 Astra work one request for hours.",
+      "title": "Let Codex work a task overnight"
+    }
+  },
+  "review_issue_number": null,
+  "take_approved": false,
+  "take_options": [
+    {
+      "angle": "Agents stopped demoing and started working",
+      "id": "A",
+      "recommended": true,
+      "text": "Agents stopped demoing and started working. This week, Google put an agent inside Workspace, Anthropic's Duet now acts without being asked, and the UAE wrote the rules for AI in government. Next quarter, pick one workflow to hand an agent — with a human approving each step."
+    },
+    {
+      "angle": "The race is now about governing agents",
+      "id": "B",
+      "recommended": false,
+      "text": "The race is now about governing agents. The winners set the rules: Google embedded an agent in Workspace, Anthropic shipped one that acts alone, and the UAE legislated how government AI must behave. Decide where agents act and where humans stay in charge."
+    },
+    {
+      "angle": "AI learned to see, hear, and work overnight",
+      "id": "C",
+      "recommended": false,
+      "text": "AI learned to see, hear, and work overnight. GPT-6.3 Astra watches video and listens to audio, then works one request for hours. Google's glasses carry Gemini, and Nano Banana edits photos object by object. Give your team one AI that works while they do not."
+    }
+  ]
+}

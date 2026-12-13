@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>SIGNAL // AI Intelligence Briefing - Issue #032 - 2026-12-14</title>
+<meta name="description" content="SIGNAL Issue #032 — The AI stories that matter, in five minutes flat.">
+<meta name="signal:issue" content="032">
+<meta name="signal:tags" content="Enterprise, Gulf, Product">
+<meta name="signal:lead" content="OpenAI&#x27;s GPT-6.3 Astra sees, hears, works for hours">
+<meta property="og:type" content="article">
+<meta property="og:title" content="SIGNAL #032 — AI Intelligence Briefing">
+<meta property="og:description" content="The AI stories that matter this week, in five minutes flat. Curated for leaders and curious minds.">
+<meta property="og:url" content="https://hjt-bit.github.io/ai-news-agent/newsletters/newsletter_2026_12_14.html">
+<meta property="og:image" content="https://hjt-bit.github.io/ai-news-agent/assets/signal_og_card.png">
+<meta property="og:site_name" content="SIGNAL Weekly">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="SIGNAL #032 — AI Intelligence Briefing">
+<meta name="twitter:description" content="The AI stories that matter this week, in five minutes flat.">
+<meta name="twitter:image" content="https://hjt-bit.github.io/ai-news-agent/assets/signal_og_card.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --sg-bg: #FFFFFF;
+    --sg-surface: #F3F6FB;
+    --sg-text: #111827;
+    --sg-text-2: #374151;
+    --sg-muted: #4A5468;
+    --sg-accent: #0E7490;
+    --sg-decor: #00D4FF;
+    --sg-line: #E5E9F0;
+    --sg-header: #0B1220;
+    --sg-header-accent: #22D3EE;
+    --sg-header-muted: #9AA4B8;
+    --sg-on-dark: #FFFFFF;
+    --sg-chip: #0B5566;
+    --sg-chip-bg: #E6F4F7;
+    --sg-chip-gulf: #9A3412;
+    --sg-chip-gulf-bg: #FDF0E6;
+    --sg-tip-bg: #FDF6E3;
+    --sg-tip-rule: #C49A2C;
+    --sg-tip-try-bg: rgba(255,255,255,0.7);
+    /* Phase 1c part 3: section-header number tab, Gulf accent and band. */
+    --sg-tab-bg: #0B1220;
+    --sg-tab-fg: #22D3EE;
+    --sg-gulf-tab-bg: #9A3412;
+    --sg-gulf-tab-fg: #FFFFFF;
+    --sg-gulf-band: #FFF8F2;
+    --sg-gulf-accent: #9A3412;
+  }
+  /* D13 (Phase 1b / V5): JetBrains Mono ONLY on section numbers, the
+     issue/date line, tag chips and the mono labels (THE WEEK IN ONE LINE,
+     THIS WEEK IN 30 SECONDS, NUMBER OF THE WEEK). */
+  .take-label, .site-meta, .section-tab,
+  .thirty-label, .tag-chip, .number-label { font-family: "JetBrains Mono", monospace; }
+  /* Phase 1 / P1-11a (design C): dark header, thesis-first take. */
+  .site-header {
+    background: var(--sg-header); padding: 20px 44px 16px;
+  }
+  .site-header-top {
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .site-wordmark {
+    font-family: "Space Grotesk", sans-serif; font-size: 24px; font-weight: 700;
+    color: var(--sg-on-dark); letter-spacing: -0.5px; margin: 0;
+  }
+  .site-wordmark .accent { color: var(--sg-header-accent); }
+  .header-subscribe {
+    font-size: 13px; font-weight: 600; color: var(--sg-header-accent);
+    text-decoration: none; min-height: 44px; display: inline-flex; align-items: center;
+  }
+  .site-meta {
+    font-size: 11px; color: var(--sg-header-muted); margin: 10px 0 0; letter-spacing: 1px;
+  }
+  .take-block { margin: 24px 44px 0; }
+  .take-label {
+    font-size: 11px; letter-spacing: 2.4px; text-transform: uppercase;
+    color: var(--sg-accent); margin: 0 0 8px 0;
+  }
+  .take-headline {
+    font-family: "Space Grotesk", sans-serif; font-size: 26px; font-weight: 600;
+    line-height: 1.18; color: var(--sg-text); margin: 0 0 10px;
+  }
+  .take-rest { font-size: 14.5px; line-height: 1.6; color: var(--sg-text-2); margin: 0 0 12px; }
+  .take-byline {
+    display: flex; align-items: center; gap: 8px;
+    font-size: 13px; color: var(--sg-muted);
+  }
+  .take-byline img { width: 32px; height: 32px; border-radius: 50%; object-fit: cover; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    background: var(--sg-bg);
+    color: var(--sg-text);
+    padding: 40px 16px;
+    line-height: 1.6;
+    font-size: 17px;
+    font-weight: 400;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap {
+    max-width: 640px;
+    margin: 0 auto;
+    background: var(--sg-bg);
+    border: 1px solid var(--sg-line);
+    border-radius: 6px;
+    overflow: hidden;
+    box-shadow: 0 1px 3px rgba(5,13,31,0.05), 0 16px 50px rgba(5,13,31,0.10);
+  }
+  .hasan-angle {
+    margin: 0 44px; padding: 10px 14px;
+    border-left: 3px solid var(--sg-accent);
+    font-size: 13px; color: var(--sg-text-2); font-style: italic;
+    background: rgba(0,212,255,0.04);
+  }
+  .gulf-empty-note {
+    font-size: 12.5px; color: var(--sg-muted); font-style: italic;
+    padding: 0 18px 14px; margin: 0;
+  }
+  /* Phase 1c part 3: clearer section headers — a 28x28 number tab, a
+     title, a purpose line and a short accent bar. No long hairline.
+     Spacing: 32px above the header, 14px below it. */
+  .section-header {
+    padding: 32px 44px 14px;
+  }
+  .section-head-row {
+    display: flex; align-items: center; gap: 12px;
+  }
+  .section-tab {
+    display: inline-flex; align-items: center; justify-content: center;
+    flex: none; width: 28px; height: 28px; border-radius: 6px;
+    background: var(--sg-tab-bg); color: var(--sg-tab-fg);
+    font-size: 12px;
+  }
+  .section-header h2 {
+    font-family: "Space Grotesk", sans-serif;
+    font-size: 22px; font-weight: 700; margin: 0; color: var(--sg-text);
+    letter-spacing: -0.3px;
+  }
+  .section-purpose {
+    font-size: 14px; color: var(--sg-muted);
+    margin: 8px 0 0 40px;
+  }
+  .section-bar {
+    display: block; width: 32px; height: 2px;
+    background: var(--sg-accent); margin: 10px 0 0 40px;
+  }
+  /* Phase 1c part 3: the Gulf section uses the orange accent. */
+  .section-header-gulf .section-tab {
+    background: var(--sg-gulf-tab-bg); color: var(--sg-gulf-tab-fg);
+  }
+  .section-header-gulf .section-bar {
+    background: var(--sg-gulf-accent);
+  }
+  /* Phase 1c part 3: the Gulf section sits on the --sg-gulf-band. */
+  .gulf-band {
+    background: var(--sg-gulf-band);
+    padding-bottom: 22px;
+  }
+  .card {
+    margin: 0 44px 22px; padding: 22px 26px;
+    border: 1px solid var(--sg-line); border-radius: 5px;
+    background: var(--sg-bg);
+    transition: box-shadow 0.15s ease, border-color 0.15s ease;
+  }
+  .card:hover {
+    border-color: var(--sg-line);
+    box-shadow: 0 2px 12px rgba(14,116,144,0.08);
+  }
+  .card .card-title {
+    font-family: "Space Grotesk", sans-serif;
+    font-size: 17px; font-weight: 700; color: var(--sg-text);
+    margin: 0 0 10px; line-height: 1.3; letter-spacing: -0.2px;
+  }
+  .card .card-tldr {
+    font-size: 14.5px; color: var(--sg-text); margin: 0 0 10px;
+    line-height: 1.5; font-weight: 400;
+  }
+  .card .card-angle {
+    font-size: 14.5px; color: var(--sg-text); margin: 0 0 10px;
+    line-height: 1.5; font-weight: 400;
+  }
+  .card .card-body {
+    font-size: 13.5px; color: var(--sg-text-2); margin: 0 0 10px; line-height: 1.6;
+  }
+  .card-action {
+    font-size: 13px; line-height: 1.6; margin: 0 0 12px; color: var(--sg-text);
+    border-left: 3px solid var(--sg-accent); background: var(--sg-surface);
+    padding: 10px 12px; border-radius: 0 3px 3px 0;
+  }
+  /* Phase 1b: the five-part story format. */
+  .card-sowhat {
+    font-size: 14.5px; color: var(--sg-text); margin: 0 0 10px;
+    line-height: 1.5; font-weight: 400;
+  }
+  .card-bullets {
+    font-size: 13.5px; color: var(--sg-text-2); margin: 0 0 10px; line-height: 1.6;
+    padding-left: 18px;
+  }
+  .card-bullets li { margin-bottom: 4px; }
+  .sources-line {
+    font-size: 12px; color: var(--sg-muted); margin: 0;
+  }
+  .sources-line a { color: var(--sg-accent); text-decoration: none; }
+  .card > .tag-chip { margin-bottom: 8px; }
+  .card .meta-grid {
+    display: grid; grid-template-columns: auto 1fr; gap: 4px 12px;
+    font-size: 12.5px; line-height: 1.6;
+  }
+  .card .meta-grid .label {
+    
+    font-size: 10.5px; letter-spacing: 1.2px; text-transform: uppercase;
+    color: var(--sg-muted); font-weight: 700; padding-top: 2px;
+  }
+  .card .meta-grid .value { color: var(--sg-text-2); }
+  .card .source-link {
+    display: inline-block; margin-top: 12px;
+    
+    font-size: 10px; letter-spacing: 1px; text-transform: uppercase;
+    color: var(--sg-accent); text-decoration: none;
+    border-bottom: 1px dashed var(--sg-accent);
+    padding-bottom: 1px;
+  }
+  .card .source-link:hover { color: var(--sg-accent); border-color: var(--sg-accent); }
+  /* Viral lead special styling */
+  .card.viral {
+    border: 2px solid var(--sg-header);
+    background: var(--sg-bg);
+    box-shadow: 0 4px 20px rgba(14,26,43,0.10);
+  }
+  .card.viral .card-title {
+    font-size: 20px;
+  }
+  /* Phase 1c part 3: Gulf Watch is a plain list under the region cards,
+     titled "Also this week in the Gulf", KSA items then UAE items. */
+  .gulf-watch-list {
+    margin: 0 44px 22px;
+  }
+  .gulf-list-title {
+    font-family: "Space Grotesk", sans-serif;
+    font-size: 15px; font-weight: 700; color: var(--sg-text);
+    margin: 0 0 12px;
+  }
+  .gulf-country { font-size: 12px; font-weight: 700; color: var(--sg-text); margin: 0 0 6px; }
+  .gulf-item { display: block; margin-bottom: 9px; text-decoration: none; }
+  .gulf-item:last-child { margin-bottom: 0; }
+  .gulf-headline { display: block; font-size: 13px; line-height: 1.45; color: var(--sg-text-2); }
+  .gulf-item:hover .gulf-headline { color: var(--sg-accent); }
+  .gulf-source {
+    font-size: 9px; letter-spacing: 1px; text-transform: uppercase; color: var(--sg-muted);
+  }
+  .gulf-summary {
+    display: block; font-size: 12.5px; line-height: 1.5; color: var(--sg-muted);
+    margin: 2px 0 4px;
+  }
+  .gulf-lens {
+    margin: 6px 0 0; font-size: 14px; line-height: 1.55; color: var(--sg-muted);
+  }
+  .gulf-lens strong { color: var(--sg-text); }
+  /* Tip of the Week */
+  .tip-block {
+    margin: 0 44px 22px; padding: 22px 26px;
+    border: 1px solid var(--sg-tip-rule); border-radius: 5px;
+    background: var(--sg-tip-bg);
+    border-left: 4px solid var(--sg-tip-rule);
+  }
+  .tip-block .tip-title {
+    font-family: "Space Grotesk", sans-serif;
+    font-size: 16px; font-weight: 700; color: var(--sg-text); margin: 0 0 8px;
+  }
+  .tip-block .tip-what {
+    font-size: 14px; color: var(--sg-text-2); margin-bottom: 10px; line-height: 1.5;
+  }
+  .tip-block .tip-try {
+    font-size: 13px; color: var(--sg-muted); margin-bottom: 10px;
+    padding: 8px 12px; background: var(--sg-tip-try-bg); border-radius: 3px;
+  }
+  .tip-block .tip-try strong { color: var(--sg-text-2); }
+  .tip-block .tip-link {
+    display: inline-block;
+    
+    font-size: 10px; letter-spacing: 1px; text-transform: uppercase;
+    color: var(--sg-tip-rule); text-decoration: none;
+    border-bottom: 1px dashed var(--sg-tip-rule);
+  }
+  /* CTA */
+  .cta-section {
+    text-align: center; padding: 36px 44px;
+    border-top: 1px solid var(--sg-line);
+    background: var(--sg-surface);
+  }
+  .cta-section .cta-text {
+    font-size: 14px; color: var(--sg-muted); margin-bottom: 16px;
+  }
+  .cta-section .button {
+    display: inline-block; min-height: 44px;
+    
+    font-size: 11px; letter-spacing: 2px; text-transform: uppercase;
+    color: var(--sg-on-dark); background: var(--sg-text);
+    padding: 14px 28px; border-radius: 3px; text-decoration: none;
+    transition: background 0.15s ease, transform 0.15s ease;
+    margin: 4px;
+  }
+  .cta-section .button:hover { background: var(--sg-accent); transform: translateY(-1px); }
+  .cta-section .button.alt {
+    background: var(--sg-accent);
+  }
+  .cta-section .button.alt:hover { background: var(--sg-accent); }
+  /* Footer */
+  .footer {
+    padding: 24px 44px; text-align: center;
+    font-size: 11px; color: var(--sg-muted);
+    border-top: 1px solid var(--sg-line);
+  }
+  .footer .footer-tagline {
+    font-family: "Space Grotesk", sans-serif;
+    font-size: 13px; font-weight: 600; color: var(--sg-text); margin: 0 0 4px;
+  }
+  .footer .footer-curated {
+    font-size: 11px; color: var(--sg-muted); margin: 0 0 12px;
+  }
+  .footer a { color: var(--sg-accent); text-decoration: none; }
+  /* Share buttons */
+  .share-bar {
+    display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
+    padding: 16px 44px;
+    border-top: 1px solid var(--sg-line);
+    background: var(--sg-surface);
+  }
+  .share-bar .share-label {
+    
+    font-size: 10px; letter-spacing: 1.5px; text-transform: uppercase;
+    color: var(--sg-muted); margin-right: 8px;
+  }
+  .share-bar a.share-btn {
+    display: inline-flex; align-items: center; gap: 6px; min-height: 44px;
+    font-size: 12px; font-weight: 500; color: var(--sg-text-2);
+    text-decoration: none; padding: 7px 14px;
+    border: 1px solid var(--sg-line); border-radius: 4px;
+    background: var(--sg-bg);
+    transition: border-color 0.15s ease, background 0.15s ease;
+  }
+  .share-bar a.share-btn:hover {
+    border-color: var(--sg-accent); background: rgba(14,116,144,0.04);
+  }
+  .share-bar a.share-btn svg { width: 14px; height: 14px; fill: currentColor; }
+  /* Email subscribe box (prominent) */
+  .email-capture {
+    margin: 28px 44px; padding: 28px 30px;
+    border: 2px solid var(--sg-accent); border-radius: 6px;
+    background: var(--sg-surface);
+    text-align: center;
+  }
+  .email-capture .ec-headline {
+    font-family: "Space Grotesk", sans-serif;
+    font-size: 18px; font-weight: 700; color: var(--sg-text);
+    margin: 0 0 8px;
+  }
+  .email-capture .ec-sub {
+    font-size: 14px; color: var(--sg-muted); margin: 0 0 18px; line-height: 1.5;
+  }
+  .email-capture a.ec-button {
+    display: inline-block; min-height: 44px;
+    
+    font-size: 12px; letter-spacing: 1.5px; text-transform: uppercase;
+    color: var(--sg-on-dark); background: var(--sg-accent);
+    padding: 14px 32px; border-radius: 4px; text-decoration: none;
+    transition: background 0.15s ease, transform 0.15s ease;
+  }
+  .email-capture a.ec-button:hover { background: var(--sg-accent); transform: translateY(-1px); }
+  .thirty-seconds {
+    margin: 18px 44px 0;
+    border-top: 1px solid var(--sg-line); padding-top: 16px;
+  }
+  .thirty-label {
+     font-size: 11px;
+    letter-spacing: 2.4px; text-transform: uppercase; color: var(--sg-accent);
+    margin: 0 0 10px 0;
+  }
+  .ts-row {
+    display: block; font-size: 15px; line-height: 1.4; color: var(--sg-text);
+    text-decoration: none; margin: 0 0 8px; min-height: 44px;
+  }
+  .tag-chip {
+    display: inline-block; 
+    font-size: 10px; letter-spacing: 1px; text-transform: uppercase;
+    color: var(--sg-chip); background: var(--sg-chip-bg); padding: 2px 7px; border-radius: 3px;
+    margin-right: 8px; vertical-align: 1px;
+  }
+  .tag-chip.tag-gulf { color: var(--sg-chip-gulf); background: var(--sg-chip-gulf-bg); }
+  .number-card {
+    margin: 18px 44px 0; background: var(--sg-surface);
+    border-radius: 12px; padding: 14px 18px;
+  }
+  .number-label {
+     font-size: 11px;
+    letter-spacing: 2.4px; text-transform: uppercase; color: var(--sg-accent);
+    margin: 0 0 6px 0;
+  }
+  .number-figure {
+    font-family: "Space Grotesk", sans-serif; font-size: 36px; font-weight: 700;
+    color: var(--sg-text); margin: 0; line-height: 1.1;
+  }
+  .number-context { font-size: 14px; color: var(--sg-text-2); margin: 6px 0 0; }
+  .number-link {
+    display: inline-block; margin-top: 8px; font-size: 12px;
+    color: var(--sg-accent); text-decoration: none;
+  }
+  @media (max-width: 600px) {
+    body { padding: 0; }
+    .wrap { border: none; box-shadow: none; border-radius: 0; }
+    .site-header, .section-header, .card, .tip-block, .cta-section, .footer, .share-bar {
+      padding-left: 20px; padding-right: 20px;
+    }
+    .take-block, .thirty-seconds, .number-card {
+      margin-left: 20px; margin-right: 20px;
+    }
+    .email-capture { margin-left: 12px; margin-right: 12px; }
+    .card { margin-left: 12px; margin-right: 12px; }
+    .gulf-watch-list { margin-left: 20px; margin-right: 20px; }
+    .tip-block { margin-left: 12px; margin-right: 12px; }
+  }
+  @media (min-width: 601px) {
+    body { font-size: 18px; }
+  }
+  /* Phase 1 / P1-12: dark mode — D11 dark values. The header band is
+     already dark in light mode, so it keeps its colour; the tag chips are
+     self-contained light surfaces and keep their colours. */
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --sg-bg: #0B1220;
+      --sg-surface: #131B2E;
+      --sg-text: #E6EAF2;
+      --sg-text-2: #E6EAF2;
+      --sg-muted: #9AA4B8;
+      --sg-accent: #22D3EE;
+      --sg-line: #24334D;
+      /* Phase 1b / D10: the tip block uses dark tokens too. */
+      --sg-tip-bg: #131B2E;
+      --sg-tip-rule: #D9A441;
+      --sg-tip-try-bg: rgba(255,255,255,0.08);
+      /* Phase 1c part 3: the number tab inverts; the Gulf tab is a light
+         chip on the dark band, and the Gulf accent bar stays #9A3412. */
+      --sg-tab-bg: #22D3EE;
+      --sg-tab-fg: #0B1220;
+      --sg-gulf-tab-bg: #FDF0E6;
+      --sg-gulf-tab-fg: #9A3412;
+      --sg-gulf-band: #1A1410;
+    }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="site-header">
+    <div class="site-header-top">
+      <h1 class="site-wordmark">SIGN<span class="accent">AL</span></h1>
+      <a class="header-subscribe" href="https://signal-6.kit.com/70ccec5969">Get it every Monday →</a>
+    </div>
+    <p class="site-meta">ISSUE #032 · 14 DEC 2026 · 4-MIN READ</p>
+  </header>
+    <div class="take-block" id="take">
+    <p class="take-label">THE WEEK IN ONE LINE</p>
+    <p class="take-headline">Agents stopped demoing and started working.</p>
+    <p class="take-rest">This week, Google put an agent inside Workspace, Anthropic&#x27;s Duet now acts without being asked, and the UAE wrote the rules for AI in government. Next quarter, pick one workflow to hand an agent — with a human approving each step.</p>
+    <div class="take-byline"><img class="take-photo" src="https://hjt-bit.github.io/ai-news-agent/assets/hasan-headshot.jpg" alt="Hasan Jad" width="32" height="32"><span>Hasan Jad&#8217;s take &middot; AI, decoded for MENA leaders</span></div>
+  </div>
+  <div class="thirty-seconds"><p class="thirty-label mono-label">This week in 30 seconds</p><a class="ts-row" href="#story-0"><span class="tag-chip">Product</span>OpenAI&#x27;s GPT-6.3 Astra understands video and audio natively.</a><a class="ts-row" href="#story-1"><span class="tag-chip">Enterprise</span>Google put a Gemini agent inside Workspace.</a><a class="ts-row" href="#story-2"><span class="tag-chip">Product</span>Anthropic&#x27;s Claude Duet now acts without being asked.</a><a class="ts-row" href="#story-3"><span class="tag-chip tag-gulf">Gulf</span>The UAE wrote the law for AI in government.</a><a class="ts-row" href="#story-4"><span class="tag-chip tag-gulf">Gulf</span>Khazna hit a construction milestone at the UAE-US AI Campus.</a></div>
+  <div class="number-card"><p class="number-label mono-label">Number of the week</p><p class="number-figure">200MW</p><p class="number-context">of AI compute now built at the UAE-US AI Campus</p><a class="number-link" href="#story-4" target="_blank" rel="noopener">Read the story &rarr;</a></div>
+  <div class="section-header" id="lead">
+    <div class="section-head-row">
+      <span class="section-tab">01</span>
+      <h2>The Lead</h2>
+    </div>
+    <p class="section-purpose">The one story to know this week</p>
+    <span class="section-bar"></span>
+  </div>
+  
+    <div class="card viral" id="story-0">
+      <span class="tag-chip">Product</span>
+      <h3 class="card-title">OpenAI&#x27;s GPT-6.3 Astra sees, hears, works for hours</h3>
+      <p class="card-sowhat"><strong>So what:</strong> Frontier models are becoming colleagues that stay on a job, not tools you prompt once — and this one costs no more than the last.</p>
+      <ul class="card-bullets"><li>Native audio and video understanding: it hears tone and watches motion directly.</li><li>Persistent mode in Codex works one request for hours, sometimes over a day.</li><li>Usage triples for Plus, Pro and Business users; API prices stay flat.</li><li>Terminal-Bench cost is $4.40 a task, about a tenth of Claude Fable 5.2&#x27;s $49.98.</li></ul>
+      <p class="card-action"><strong>Do this week:</strong> Ask your team which long job an agent could run overnight.</p>
+            <p class="sources-line"><strong>Source:</strong> <a href="https://openai.com/index/introducing-gpt-6-3-astra/" target="_blank" rel="noopener">OpenAI &rarr;</a></p>
+    </div>
+  <!-- v12.14 rule 7 / Phase 1b D6: Hasan's voice under the lead (filled at
+       review, never by the agent). An empty angle renders nothing. -->
+  
+  <!-- Phase 1 / P1-11a (rule 8): one subscribe box after the Lead -->
+  <div class="email-capture">
+      <p class="ec-headline">Get SIGNAL every Monday</p>
+      <a class="ec-button" href="https://signal-6.kit.com/70ccec5969" target="_blank" rel="noopener">Subscribe</a>
+    </div>
+  <div class="section-header" id="strategy">
+    <div class="section-head-row">
+      <span class="section-tab">02</span>
+      <h2>Strategy</h2>
+    </div>
+    <p class="section-purpose">Moves that change your AI decisions</p>
+    <span class="section-bar"></span>
+  </div>
+  
+    <div class="card strategic" id="story-1">
+      <span class="tag-chip">Enterprise</span>
+      <h3 class="card-title">Google puts a Gemini agent inside Workspace</h3>
+      <p class="card-sowhat"><strong>So what:</strong> The agent lives where the work already happens, and every delegated task gets its own account to audit.</p>
+      <ul class="card-bullets"><li>The agent works across Gmail, Docs, Sheets, Slides, Drive, Chat and Calendar.</li><li>Minis are specialist agents; team minis get their own email, Drive and calendar.</li><li>You can run Claude models inside it now; OpenAI models follow in preview.</li></ul>
+      <p class="card-action"><strong>Do this week:</strong> List three recurring tasks a Workspace mini could own.</p>
+            <p class="sources-line"><strong>Source:</strong> <a href="https://workspace.google.com/blog/product-announcements/introducing-the-gemini-agent-and-minis-in-google-workspace" target="_blank" rel="noopener">Google &rarr;</a></p>
+    </div>
+    <div class="card strategic" id="story-2">
+      <span class="tag-chip">Product</span>
+      <h3 class="card-title">Anthropic&#x27;s Claude Duet acts before you ask</h3>
+      <p class="card-sowhat"><strong>So what:</strong> The proactive agent is the real shift: software that notices work and starts it, not software that waits for a prompt.</p>
+      <ul class="card-bullets"><li>Duet checks email and calendar, then picks up tasks without being asked.</li><li>It runs on Claude Opus 5.5, with its own cloud computer and browser.</li><li>Out of preview for Pro, Max, Ultra and Team; no waitlist.</li></ul>
+      <p class="card-action"><strong>Do this week:</strong> Give Duet one recurring check, like your morning inbox.</p>
+            <p class="sources-line"><strong>Source:</strong> <a href="https://claude.com/resources/articles/claude-duet-waitlist-lifted" target="_blank" rel="noopener">Anthropic &rarr;</a></p>
+    </div>
+  <div class="gulf-band">
+    <div class="section-header section-header-gulf" id="region">
+      <div class="section-head-row">
+        <span class="section-tab">03</span>
+        <h2>The Gulf</h2>
+      </div>
+      <p class="section-purpose">What moved in Saudi Arabia and the UAE</p>
+      <span class="section-bar"></span>
+    </div>
+    
+        <div class="card region" id="story-3">
+          <span class="tag-chip tag-gulf">Gulf</span>
+          <h3 class="card-title">UAE writes the law for government AI</h3>
+      <p class="card-sowhat"><strong>So what:</strong> This decree-law draws the line on what AI may decide — the guardrail Gulf government AI plans now need.</p>
+      <ul class="card-bullets"><li>Federal entities may use AI for statutory functions without amending each law.</li><li>AI may assist but not replace entities; risk checks run before and during use.</li><li>It covers federal entities only, not the private sector or free zones.</li></ul>
+      <p class="card-action"><strong>Do this week:</strong> If you sell to federal entities, ask how procurement changes.</p>
+                <p class="sources-line"><strong>Source:</strong> <a href="https://www.wam.ae/en/article/c3ncxte-uae-government-issues-federal-decree-law" target="_blank" rel="noopener">WAM &rarr;</a></p>
+        </div>
+        <div class="card region" id="story-4">
+          <span class="tag-chip tag-gulf">Gulf</span>
+          <h3 class="card-title">Khazna completes first phase of UAE-US AI Campus</h3>
+      <p class="card-sowhat"><strong>So what:</strong> Announced capacity is becoming poured concrete — and the Gulf&#x27;s AI race is now decided by who can deliver power on schedule.</p>
+      <ul class="card-bullets"><li>Construction is complete on two buildings delivering the first 200MW.</li><li>The project now enters commissioning; the next phase is mobilising.</li><li>Khazna&#x27;s 100MW Ajman facility also hit a milestone, with handover coming.</li></ul>
+      <p class="card-action"><strong>Do this week:</strong> Watch which workloads move in once commissioning ends.</p>
+                <p class="sources-line"><strong>Source:</strong> <a href="https://www.wam.ae/en/article/c3ncxko-g42-completes-major-construction-milestone-uae-us" target="_blank" rel="noopener">WAM &rarr;</a></p>
+        </div><div class="gulf-watch-list"><p class="gulf-list-title">Also this week in the Gulf</p><p class="gulf-country">Saudi Arabia</p><a class="gulf-item" href="https://meatechwatch.com/saudi-foreign-ministry-solutions-stc-contract/" target="_blank" rel="noopener"><span class="gulf-headline">Saudi ministry hires solutions by stc</span><span class="gulf-summary">The foreign ministry hired solutions by stc for digital and data systems, including AI</span><span class="gulf-source">MEA Tech Watch</span></a><a class="gulf-item" href="https://www.ksa.com/science/sdaia-riyadh-international-book-fair-2026-ai-workshops/" target="_blank" rel="noopener"><span class="gulf-headline">SDAIA&#x27;s AI workshops at Book Fair</span><span class="gulf-summary">Five workshops on AI writing, design and Saudi dialects, plus 1,000 AI publications</span><span class="gulf-source">KSA.com</span></a><p class="gulf-country">UAE</p><a class="gulf-item" href="https://www.wam.ae/en/article/c3ncyem-inception42-launches-%E2%80%98bayan%E2%80%99-voice-built-for-way" target="_blank" rel="noopener"><span class="gulf-headline">Bayan speaks Emirati Arabic</span><span class="gulf-summary">Inception42&#x27;s voice AI handles Gulf dialects; it says its voice scored 97% with Emirati listeners</span><span class="gulf-source">WAM</span></a><a class="gulf-item" href="https://www.wam.ae/en/article/3d0zgl4s-abu-dhabi-advances-machine-readable-government" target="_blank" rel="noopener"><span class="gulf-headline">Abu Dhabi launches AI procurement assistant</span><span class="gulf-summary">Fateen guides buyers from request to award recommendation, with human approval at each stage</span><span class="gulf-source">WAM</span></a></div>
+  </div>
+  <div class="section-header" id="consumer">
+    <div class="section-head-row">
+      <span class="section-tab">04</span>
+      <h2>Consumer</h2>
+    </div>
+    <p class="section-purpose">What your customers will use next</p>
+    <span class="section-bar"></span>
+  </div>
+  
+    <div class="card consumer" id="story-5">
+      <span class="tag-chip">Product</span>
+      <h3 class="card-title">Nano Banana 3 edits one object only</h3>
+      <p class="card-sowhat"><strong>So what:</strong> Image editing becomes surgery, not repainting — change one thing, the rest stays.</p>
+      <ul class="card-bullets"><li>Tap or prompt to isolate one object, then edit it.</li><li>Split images into layers, or export transparent logos.</li><li>Every image carries SynthID and C2PA credentials.</li></ul>
+      <p class="card-action"><strong>Do this week:</strong> Edit one object in a photo with Gemini.</p>
+            <p class="sources-line"><strong>Source:</strong> <a href="https://blog.google/innovation-and-ai/models-and-research/gemini-models/nano-banana-3/" target="_blank" rel="noopener">Google &rarr;</a></p>
+    </div>
+    <div class="card consumer" id="story-6">
+      <span class="tag-chip">Product</span>
+      <h3 class="card-title">Gemini glasses on sale at $395</h3>
+      <p class="card-sowhat"><strong>So what:</strong> AI moves from pocket to face — a voice assistant that sees what you see.</p>
+      <ul class="card-bullets"><li>Warby Parker from $395; Gentle Monster from $449.</li><li>No display: Gemini answers via open-ear speakers and a camera.</li><li>Live translation in 70+ languages, spoken into your ear.</li></ul>
+      <p class="card-action"><strong>Do this week:</strong> Watch shoppers buy AI they wear.</p>
+            <p class="sources-line"><strong>Sources:</strong> <a href="https://blog.google/innovation-and-ai/technology/xr-ar/google-intelligent-eyewear-on-shelf/" target="_blank" rel="noopener">Google &rarr;</a> · <a href="https://chromeunboxed.com/the-wait-is-over-google-and-samsungs-smart-glasses-are-officially-available-to-buy/" target="_blank" rel="noopener">Chrome Unboxed &rarr;</a></p>
+    </div>
+  
+    <div class="section-header" id="tip">
+      <div class="section-head-row">
+        <span class="section-tab">05</span>
+        <h2>Tip of the week</h2>
+      </div>
+      <p class="section-purpose">One thing to try this week</p>
+      <span class="section-bar"></span>
+    </div>
+    <div class="tip-block">
+      <div class="tip-title">Ask Duet for a morning brief</div>
+      <div class="tip-what">Duet is Anthropic&#x27;s proactive agent: it checks your email and calendar, then starts tasks itself.</div>
+      <div class="tip-try"><strong>Try this:</strong> Open Claude Duet and ask for your morning brief — meetings, unread email, and what needs you first.</div>
+      <a class="tip-link" href="https://claude.ai/duet" target="_blank" rel="noopener">Anthropic</a>
+    </div>
+  <!-- v12.14 rule 8: subscribe block 2 of 2 (at the end) -->
+  <div class="email-capture">
+      <p class="ec-headline">Get SIGNAL every Monday</p>
+      <a class="ec-button" href="https://signal-6.kit.com/70ccec5969" target="_blank" rel="noopener">Subscribe</a>
+    </div>
+  <!-- v12.14 rule 8: share buttons — once, at the end -->
+  <div class="cta-section">
+    <p class="cta-text">Enjoyed this issue? Share SIGNAL with a colleague who wants to stay sharp on AI.</p>
+    <div class="share-bar">
+      <span class="share-label">Share this issue</span>
+      <a class="share-btn" href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Fhjt-bit.github.io%2Fai-news-agent%2Fnewsletters%2Fnewsletter_2026_12_14.html" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
+        LinkedIn
+      </a>
+      <a class="share-btn" href="https://twitter.com/intent/tweet?url=https%3A%2F%2Fhjt-bit.github.io%2Fai-news-agent%2Fnewsletters%2Fnewsletter_2026_12_14.html&text=SIGNAL%20%23032%20%E2%80%94%20AI%20Intelligence%20Briefing" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+        X
+      </a>
+      <a class="share-btn" href="https://wa.me/?text=SIGNAL%20%23032%20%E2%80%94%20AI%20Intelligence%20Briefing%20https%3A%2F%2Fhjt-bit.github.io%2Fai-news-agent%2Fnewsletters%2Fnewsletter_2026_12_14.html" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+        WhatsApp
+      </a>
+      <a class="share-btn" href="#" onclick="navigator.clipboard.writeText('https://hjt-bit.github.io/ai-news-agent/newsletters/newsletter_2026_12_14.html');this.textContent='Copied!';return false;">
+        &#128279; Copy link
+      </a>
+    </div>
+  </div>
+  <div class="footer">
+    <p class="footer-tagline">The AI stories that matter, in five minutes flat.</p>
+    <p class="footer-curated">Curated for leaders &amp; curious minds &middot; Every Monday &middot; Dubai 08:00 GST</p>
+    SIGNAL is curated each week by <strong>Hasan Jad</strong> (AI, decoded for MENA leaders).<br>I help the region&#x27;s biggest brands put AI to work.<br>
+    <em>Represents my own views and not that of my employer.</em><br><br>
+    
+  </div>
+</div>
+</body>
+</html>
