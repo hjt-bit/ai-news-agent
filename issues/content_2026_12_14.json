@@ -101,7 +101,7 @@
     ],
     "tag": "Gulf"
   },
-  "note": "Draft #032 REVISED x3 (manual build, like #031; Phase 1d unmerged). Muse GCC launch is the Lead; GPT-6.3 Astra moved to Lead reserve. Three NEW take options, all featuring Muse; recommended take A; take_approved false; noindex; not in archive. REVISION 2 (Hasan, Dec 13): Tip replaced with a Muse tip (order groceries via Carrefour/noon, Gulf News Dec 10 example); old Duet tip is now the Tip reserve. Issue branded 'Muse Launch Edition' (edition_name; renders under the issue/date line in web + email). muse.ai added to the Tip URL allow-list so the Tip links to the product, not the fallback. REVISION 3 (Hasan, Dec 13): Lead partner list now follows Muse's own Instagram carousel (Dec 11) — Bayut, Careem, Carrefour, LuLu, Landmark Group, Ninja, Noon — not Arab News's 11. One-time muse.ai QA pass authorized by Hasan Dec 13 (VM egress proxy blocks muse.ai; URL verified by Gulf News/Arab News/Khaleej Times + Muse's own Instagram). Every source opened and dated inside the Dec 7–13, 2026 window. Take options, reserves and FLAGS in preview/032/review-state.json.",
+  "note": "Draft #032 REVISED x3 (manual build, like #031; Phase 1d unmerged). Muse GCC launch is the Lead; GPT-6.3 Astra moved to Lead reserve. Three NEW take options, all featuring Muse; recommended take A; take_approved false; noindex; not in archive. REVISION 2 (Hasan, Dec 13): Tip replaced with a Muse tip (order groceries via Carrefour/noon, Gulf News Dec 10 example); old Duet tip is now the Tip reserve. Issue branded 'Muse Launch Edition' (edition_name; renders under the issue/date line in web + email). muse.ai added to the Tip URL allow-list so the Tip links to the product, not the fallback. REVISION 3 (Hasan, Dec 13): Lead partner list now follows Muse's own Instagram carousel (Dec 11) — Bayut, Careem, Carrefour, LuLu, Landmark Group, Ninja, Noon — not Arab News's 11. One-time muse.ai QA pass authorized by Hasan Dec 13 (VM egress proxy blocks muse.ai; URL verified by Gulf News/Arab News/Khaleej Times + Muse's own Instagram). Every source opened and dated inside the Dec 7–13, 2026 window. Take options, reserves and FLAGS in preview/032/review-state.json. REVISION 4 (Hasan, Dec 13): Tip now covers UAE + KSA — UAE example (Carrefour via noon, under Dh200) unchanged, KSA example added (run your shopping list on Ninja, per Muse's Instagram carousel Dec 11). One-time muse.ai QA pass re-applied for this rebuild under the same Hasan authorization.",
   "number_of_week": {
     "context": "of AI compute now built at the UAE-US AI Campus",
     "figure": "200MW",
@@ -217,7 +217,7 @@
     "link_label": "muse.ai",
     "link_url": "https://muse.ai",
     "title": "Ask Muse to order your groceries",
-    "try_this": "Ask Muse: order my weekly groceries from Carrefour via noon, under Dh200, and ask me before checkout.",
-    "what": "Muse is Meta's agent, live in the UAE since Thursday. It does tasks — ordering groceries, booking rides — through local brands, and always asks before it spends."
+    "try_this": "Ask Muse: order my weekly groceries from Carrefour via noon, under Dh200, and ask me before checkout. In KSA, ask it to run your shopping list on Ninja.",
+    "what": "Muse is Meta's agent, live across the Gulf since Thursday. It does tasks — ordering groceries, booking rides — through local brands, and always asks before it spends."
   }
 }
