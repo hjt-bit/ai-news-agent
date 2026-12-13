@@ -345,7 +345,7 @@ TIP_URL_ALLOWLIST_DOMAINS = (
     "learnprompting.org", "deeplearning.ai", "github.com", "elevenlabs.io",
     "suno.com", "perplexity.ai", "gemini.google.com", "claude.ai",
     "huggingface.co", "platform.openai.com", "signalweekly.beehiiv.com",
-    "blog.google", "androidauthority.com",
+    "blog.google", "androidauthority.com", "muse.ai",
 )
 TIP_URL_FALLBACK = "https://hjt-bit.github.io/ai-news-agent"
 
@@ -3907,6 +3907,11 @@ HTML_TEMPLATE = """<!DOCTYPE html>
   .site-meta {{
     font-size: 11px; color: var(--sg-header-muted); margin: 10px 0 0; letter-spacing: 1px;
   }}
+  .site-edition {{
+    font-family: "Space Grotesk", sans-serif; font-size: 12px; font-weight: 700;
+    letter-spacing: 2px; text-transform: uppercase;
+    color: var(--sg-header-accent); margin: 8px 0 0;
+  }}
   .take-block {{ margin: 24px 44px 0; }}
   .take-label {{
     font-size: 11px; letter-spacing: 2.4px; text-transform: uppercase;
@@ -4294,6 +4299,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
       <a class="header-subscribe" href="{signup_url}">Get it every Monday →</a>
     </div>
     <p class="site-meta">ISSUE #{issue_number} · {date_short} · {reading_time}</p>
+{edition_label}
   </header>
   {take_block}
   {thirty_seconds_block}
@@ -4853,7 +4859,8 @@ def build_email_html(issue_number_str, today, viral=None, viral_data=None,
                      biz_pairs=None, eve_pairs=None, me_items=None,
                      gulf_watch=None, tip=None, thirty_seconds=None,
                      number_of_week=None, story_tags=None,
-                     take_text=None, reading_time="", hasan_angle=""):
+                     take_text=None, reading_time="", hasan_angle="",
+                     edition_name=""):
     """v12.9: build the email-safe HTML version of the issue for Kit broadcasts.
     Phase 1b: the five-part story format, and the HASAN'S ANGLE row renders
     only when angle text is given (D6: an empty angle renders nothing)."""
@@ -4867,12 +4874,18 @@ def build_email_html(issue_number_str, today, viral=None, viral_data=None,
     _meta = f"ISSUE #{_h(issue_number_str)} &middot; {_h(_date_short_display(today))}"
     if reading_time:
         _meta += f" &middot; {_h(reading_time)}"
+    _edition = ""
+    if edition_name:
+        _edition = (
+            f'<p style="margin:8px 0 0 0;font-family:{_EMAIL_FONT};font-size:12px;'
+            f'font-weight:bold;letter-spacing:2px;color:#22d3ee;">'
+            f'{_h(str(edition_name).upper())}</p>')
     body.append(
         f'<tr><td style="background:#0b1220;padding:20px 28px 16px 28px;">'
         f'<p style="margin:0;font-family:{_EMAIL_FONT};font-size:24px;font-weight:bold;'
         f'color:#ffffff;">SIGN<span style="color:#22d3ee;">AL</span></p>'
         f'<p style="margin:8px 0 0 0;font-family:{_EMAIL_FONT};font-size:11px;'
-        f'color:#9aa4b8;">{_meta}</p></td></tr>')
+        f'color:#9aa4b8;">{_meta}</p>{_edition}</td></tr>')
     # Phase 1 / P1-11a (design C): the take, thesis-first.
     body.append(_email_take(take_text))
 
@@ -6096,6 +6109,7 @@ def generate_newsletter(publish=False, force_lead=None, force_issue=None):
         viral_block=viral_html,
         tip_block=tip_html,
         hasan_angle="",  # Phase 1b / D6: the agent never writes Hasan's angle
+        edition_label="",  # no edition name in the legacy builder
         **_author_context(),
         take_block=render_take_block(HASAN_TAKE_PLACEHOLDER,
                                      _author_context()["author_photo_html"]),

@@ -6,29 +6,37 @@
   "date": "2026-12-14",
   "email_path": "preview/032/newsletter_2026_12_14_email.html",
   "flags": [
+    "REVISION 3 (Hasan, Dec 13): Lead partner list now follows Muse's own Instagram carousel, Dec 11, 2026 (https://www.instagram.com/p/Dg0LzFKpUk7/ — 'So many of your favourite local brands and services are now available on Muse in the UAE and Saudi Arabia'), NOT Arab News's 11 and NOT the @mena.startup carousel (Hasan: those names are not accurate). The seven brand groups in the Lead: Bayut, Careem, Carrefour, LuLu, Landmark Group, Ninja, Noon. Full Landmark sub-brand list in the Instagram post: Centrepoint, Babyshop, Shoemart, Splash, Max, Homecentre, Home Box, Emax. The Instagram carousel does NOT show dubizzle, FACES, myAster or Salla, which Arab News named — no claim is made about whether those four are (or are not) connectors.",
+    "ONE-TIME PASS authorized by Hasan Dec 13 (his words: 'Can you do it exceptionally? As a one time pass, this time?'): the muse.ai link (Tip) is verified by Gulf News / Arab News / Khaleej Times + Muse's own Instagram ('Download the app at muse.ai'); the QA FAIL is the VM egress proxy blocking muse.ai (same as gemini.google.com), not a dead link. Browser verification is also policy-blocked from this environment. The pass applies to THIS build only: a targeted link_status_fn override for muse.ai only — every other link got a real live check, all other QA checks ran unchanged, and the QA checker code was NOT modified. SIGNAL_QA_STUB_LINKS was NOT used. Gate code unchanged.",
+    "REVISION 2 (Hasan, Dec 13): Tip replaced with a Muse tip (order groceries from Carrefour via noon, under Dh200, ask before checkout \u2014 Gulf News Dec 10 worked example); old Duet tip is now the Tip reserve; the Codex overnight tip dropped out of reserves. Issue branded 'Muse Launch Edition' (edition_name renders under the issue/date line in web + email).",
+    "Tip URL allow-list: muse.ai ADDED to TIP_URL_ALLOWLIST_DOMAINS in agent.py and agent_v10.py (Meta's own product, subject of this issue); the Tip link now renders https://muse.ai instead of the archive fallback. Verified in the built HTML.",
+    "Builder change: edition_name support added (agent.py + agent_v10.py HTML_TEMPLATE/CSS, build_email_html param, tools/build_issue.py render_web/render_email, content schema). Renders as an uppercase accent line under the issue/date line in web ('.site-edition', Space Grotesk, not mono \u2014 no allow-list impact) and in the email dark header cell. Absent edition_name renders nothing; the legacy builder passes an empty label. Does not change the Kit subject or LinkedIn title.",
+    "Muse tip verified against Gulf News Dec 10 (opened): 'It can order groceries, book a ride to the airport...'; UAE partners include Careem and Carrefour; the worked example is 'order my weekly groceries from Carrefour via noon, same list as last week, don't spend over Dh200 and ask me before checkout'; 'Muse will always ask before sending an email or making a purchase.' The tip follows that example in substance. The tip links to muse.ai (product page); the email version shows the tip text without a link, as with all tips.",
+    "Tip word budget: title + what + try_this + link label = 52 words (budget 70).",
+    "Take subjects unchanged: A 49, B 49, C 53 chars with the 'SIGNAL #032: ' prefix \u2014 all fit 60.",
     "REVISION (Hasan, Dec 13): Muse GCC launch is the new Lead; GPT-6.3 Astra moved to Lead reserve; all three take options reworked to feature Muse. Previous takes A/B/C superseded.",
-    "Kit subject: all three NEW take first sentences fit the 60-char limit with the 'SIGNAL #032: ' prefix (A: 49 chars, B: 49, C: 53) — no short subject needed.",
+    "Kit subject: all three NEW take first sentences fit the 60-char limit with the 'SIGNAL #032: ' prefix (A: 49 chars, B: 49, C: 53) \u2014 no short subject needed.",
     "Muse launch verified in three sources, all Dec 10, 2026: Arab News exclusive (published 06:55 UTC), Gulf News (15:59 GST), Khaleej Times (14:41 GST). All confirm the Dec 10 launch, six Gulf states (Saudi, UAE, Qatar, Kuwait, Bahrain, Oman), 18+, 40+ languages incl. Arabic, iOS/Android/muse.ai/WhatsApp.",
-    "Muse facts verified but NOT stated in the issue: powered by Muse Spark, first model from Meta Superintelligence Labs (Arab News); 10M+ US downloads in first 40 days and 30+ countries (Arab News); 3,000+ Connector submissions (Arab News); 'Ya hala!' greeting and karak theme (Khaleej Times); safeguards — always asks before sending email or purchase, cannot see passwords or card details (Gulf News); AI glasses in coming months (Gulf News).",
+    "Muse facts verified but NOT stated in the issue: powered by Muse Spark, first model from Meta Superintelligence Labs (Arab News); 10M+ US downloads in first 40 days and 30+ countries (Arab News); 3,000+ Connector submissions (Arab News); 'Ya hala!' greeting and karak theme (Khaleej Times); safeguards \u2014 always asks before sending email or purchase, cannot see passwords or card details (Gulf News); AI glasses in coming months (Gulf News).",
     "Muse facts NOT verified against a source I opened, left out: Dec 10 additions beyond the Gulf (Norway, Iceland, Liechtenstein, South Korea, Taiwan, Hong Kong, New Zealand); EU launch date Dec 7 and US launch Sep 8 (only 'days after EU' / 'almost three months after US' in Arab News, no dates).",
     "Critical coverage in Arab News (unprompted behaviour reports, an unauthorised Airbnb booking, bug bounty) verified but not stated in the issue; the take's 'judge what it finishes' carries the scrutiny angle instead.",
-    "Consumer: NO Muse Charm item in #032 (it was #031's Consumer story). Consumer is Nano Banana 3 + Gemini glasses; no duplication with the Muse launch — kept as-is.",
-    "Old Lead reserve (OpenAI abc conjecture proof, GitHub, Dec 12) dropped from reserves — displaced by GPT-6.3 Astra as Lead reserve.",
+    "Consumer: NO Muse Charm item in #032 (it was #031's Consumer story). Consumer is Nano Banana 3 + Gemini glasses; no duplication with the Muse launch \u2014 kept as-is.",
+    "Old Lead reserve (OpenAI abc conjecture proof, GitHub, Dec 12) dropped from reserves \u2014 displaced by GPT-6.3 Astra as Lead reserve.",
     "Tip link https://claude.ai/duet returns 403 to the QA checker (bot-gated, WARN not FAIL); browser fetch confirms the Claude Duet page exists (title 'Claude Duet').",
     "Bayan WAM link percent-encoded in the content file (publisher's curly quotes as %E2%80%98/%E2%80%99): same resource; the raw curly-quote URL returns 200 via curl and in the browser but the QA checker reports 'no connection' on it.",
     "KSA.com link (SDAIA Book Fair) returns 403 to curl from this VM (bot-gated, WARN not FAIL); page opened and verified in the browser, dated Dec 10, 2026.",
-    "Bayan WAM URL contains the publisher's own curly quote (inception42-launches-‘bayan’-voice-built-for-way); curl returns 200 on the raw URL.",
-    "UAE decree-law: decree number, Gazette text and entry-into-force date are NOT published — none stated in the issue.",
-    "Khazna 200MW is construction-complete and entering commissioning, NOT yet serving customers — stated as such in the issue.",
-    "Bayan 97% / 84.71% are Inception42 company-reported figures, not independent benchmarks — the Gulf Watch line attributes them ('it says').",
-    "Tawakkalna / Saudi personal AI agent (announced Nov 25) left out: already covered in #030, and outside the Dec 7–13 window.",
-    "UAE agentic-AI training for 1,000 staff left out: the programme launched Nov 27 (Presight, Nov 30); Dec 9–10 coverage is a re-report, outside the window.",
-    "SAP AI Engineering Lab left out: announced Dec 3 / reported Dec 6 — outside the window; also already a Gulf Watch item in #031.",
+    "Bayan WAM URL contains the publisher's own curly quote (inception42-launches-\u2018bayan\u2019-voice-built-for-way); curl returns 200 on the raw URL.",
+    "UAE decree-law: decree number, Gazette text and entry-into-force date are NOT published \u2014 none stated in the issue.",
+    "Khazna 200MW is construction-complete and entering commissioning, NOT yet serving customers \u2014 stated as such in the issue.",
+    "Bayan 97% / 84.71% are Inception42 company-reported figures, not independent benchmarks \u2014 the Gulf Watch line attributes them ('it says').",
+    "Tawakkalna / Saudi personal AI agent (announced Nov 25) left out: already covered in #030, and outside the Dec 7\u201313 window.",
+    "UAE agentic-AI training for 1,000 staff left out: the programme launched Nov 27 (Presight, Nov 30); Dec 9\u201310 coverage is a re-report, outside the window.",
+    "SAP AI Engineering Lab left out: announced Dec 3 / reported Dec 6 \u2014 outside the window; also already a Gulf Watch item in #031.",
     "HUMAIN full sovereign AI stack left out: launch is Dec 15, after the window (future event, not yet happened).",
     "Saudi data-centre capacity 467 MW (Arab News Dec 5) left out: outside the window; was already a #031 reserve.",
-    "DEWA 11 customer centres (WAM Dec 11) left out of the issue: new detail, but a follow-up to #031's DEWA story — kept as Region reserve.",
-    "GPT-5 and o3 retirement on Dec 11 noted in early research but NOT verified against the OpenAI page — not stated in the issue.",
-    "Anthropic IPO $93.5B vs $81B figure conflict from #031 still unresolved — not in this issue."
+    "DEWA 11 customer centres (WAM Dec 11) left out of the issue: new detail, but a follow-up to #031's DEWA story \u2014 kept as Region reserve.",
+    "GPT-5 and o3 retirement on Dec 11 noted in early research but NOT verified against the OpenAI page \u2014 not stated in the issue.",
+    "Anthropic IPO $93.5B vs $81B figure conflict from #031 still unresolved \u2014 not in this issue."
   ],
   "issue_number": "032",
   "kit_draft_id": null,
@@ -81,11 +89,11 @@
       "title": "Midjourney V9 becomes the default"
     },
     "tip": {
-      "link": "https://openai.com/index/introducing-gpt-6-3-astra/",
-      "note": "Technical (Codex); for developers rather than general executives. Verify the persistent-mode settings path before use.",
-      "source": "OpenAI",
-      "summary": "Enable persistent mode in Codex and let GPT-6.3 Astra work one request for hours.",
-      "title": "Let Codex work a task overnight"
+      "link": "https://claude.ai/duet",
+      "note": "Was the #032 Tip until the Muse revision (Hasan's word, Dec 13). Link returns 403 to the QA checker (bot-gated); browser fetch confirms the Claude Duet page exists.",
+      "source": "Anthropic",
+      "summary": "Open Claude Duet and ask for a morning brief \u2014 meetings, unread email, and what needs you first.",
+      "title": "Ask Duet for a morning brief"
     }
   },
   "review_issue_number": null,
@@ -95,19 +103,19 @@
       "angle": "Muse brings the agent race to the Gulf",
       "id": "A",
       "recommended": true,
-      "text": "Muse landed in the Gulf, in Arabic. Meta's agent arrived in six Gulf states, speaking Arabic and wired into local brands. The agent race is now local — the winner fits daily life here. Next quarter, give an agent one workflow and judge what it finishes."
+      "text": "Muse landed in the Gulf, in Arabic. Meta's agent arrived in six Gulf states, speaking Arabic and wired into local brands. The agent race is now local \u2014 the winner fits daily life here. Next quarter, give an agent one workflow and judge what it finishes."
     },
     {
       "angle": "The agent that speaks Arabic wins",
       "id": "B",
       "recommended": false,
-      "text": "The Gulf's new agent speaks Arabic. Muse arrived in six Gulf states, with local partners from Careem to LuLu — agents now do the work, not just answer. Next quarter, hand an agent the workflow your team repeats most."
+      "text": "The Gulf's new agent speaks Arabic. Muse arrived in six Gulf states, with local partners from Careem to LuLu \u2014 agents now do the work, not just answer. Next quarter, hand an agent the workflow your team repeats most."
     },
     {
       "angle": "Agents arrive where you live",
       "id": "C",
       "recommended": false,
-      "text": "Muse is here — and it does the errands. Meta's agent launched in the Gulf, in Arabic, ordering groceries and booking rides through local brands. Google and Anthropic shipped agents that act too. Next quarter, let an agent run one errand end to end."
+      "text": "Muse is here \u2014 and it does the errands. Meta's agent launched in the Gulf, in Arabic, ordering groceries and booking rides through local brands. Google and Anthropic shipped agents that act too. Next quarter, let an agent run one errand end to end."
     }
   ]
 }

@@ -45,6 +45,7 @@
   ],
   "date": "2026-12-14",
   "demo": false,
+  "edition_name": "Muse Launch Edition",
   "gulf_watch": {
     "ksa": [
       {
@@ -80,7 +81,7 @@
     "bullets": [
       "Live in six Gulf states — Saudi, UAE, Qatar, Kuwait, Bahrain and Oman — from Thursday.",
       "Works in 40+ languages including Arabic, on iOS, Android, muse.ai and WhatsApp.",
-      "Eleven regional partners named, from Careem and noon to LuLu and Bayut.",
+      "Local brands live from day one: Bayut, Careem, Carrefour, LuLu, Landmark Group, Ninja and Noon.",
       "Free for most needs, with a usage cap; UAE paid-plan prices not announced."
     ],
     "do_this_week": "Hand Muse one real errand — a grocery order or a ride.",
@@ -100,7 +101,7 @@
     ],
     "tag": "Gulf"
   },
-  "note": "Draft #032 REVISED (manual build, like #031; Phase 1d unmerged). Muse GCC launch is the new Lead; GPT-6.3 Astra moved to Lead reserve. Three NEW take options, all featuring Muse; recommended take A; take_approved false; noindex; not in archive. Every source opened and dated inside the Dec 7–13, 2026 window. Muse launch verified in Arab News (Dec 10, 06:55 UTC), Gulf News (Dec 10, 15:59 GST) and Khaleej Times (Dec 10, 14:41 GST): Dec 10 launch, six Gulf states, 18+, 40+ languages incl. Arabic, iOS/Android/muse.ai/WhatsApp. Take options, reserves and FLAGS in preview/032/review-state.json.",
+  "note": "Draft #032 REVISED x3 (manual build, like #031; Phase 1d unmerged). Muse GCC launch is the Lead; GPT-6.3 Astra moved to Lead reserve. Three NEW take options, all featuring Muse; recommended take A; take_approved false; noindex; not in archive. REVISION 2 (Hasan, Dec 13): Tip replaced with a Muse tip (order groceries via Carrefour/noon, Gulf News Dec 10 example); old Duet tip is now the Tip reserve. Issue branded 'Muse Launch Edition' (edition_name; renders under the issue/date line in web + email). muse.ai added to the Tip URL allow-list so the Tip links to the product, not the fallback. REVISION 3 (Hasan, Dec 13): Lead partner list now follows Muse's own Instagram carousel (Dec 11) — Bayut, Careem, Carrefour, LuLu, Landmark Group, Ninja, Noon — not Arab News's 11. One-time muse.ai QA pass authorized by Hasan Dec 13 (VM egress proxy blocks muse.ai; URL verified by Gulf News/Arab News/Khaleej Times + Muse's own Instagram). Every source opened and dated inside the Dec 7–13, 2026 window. Take options, reserves and FLAGS in preview/032/review-state.json.",
   "number_of_week": {
     "context": "of AI compute now built at the UAE-US AI Campus",
     "figure": "200MW",
@@ -213,10 +214,10 @@
     ]
   },
   "tip": {
-    "link_label": "Anthropic",
-    "link_url": "https://claude.ai/duet",
-    "title": "Ask Duet for a morning brief",
-    "try_this": "Open Claude Duet and ask for your morning brief — meetings, unread email, and what needs you first.",
-    "what": "Duet is Anthropic's proactive agent: it checks your email and calendar, then starts tasks itself."
+    "link_label": "muse.ai",
+    "link_url": "https://muse.ai",
+    "title": "Ask Muse to order your groceries",
+    "try_this": "Ask Muse: order my weekly groceries from Carrefour via noon, under Dh200, and ask me before checkout.",
+    "what": "Muse is Meta's agent, live in the UAE since Thursday. It does tasks — ordering groceries, booking rides — through local brands, and always asks before it spends."
   }
 }
