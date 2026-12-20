@@ -1,17 +1,20 @@
 {
-  "approved_take": null,
+  "approved_take": "A-revised",
+  "approved_take_text": "Agents are learning to act first. Muse already takes initiative; now Gemini nudges before you check and Skydive drives your computer. Proactive agents are becoming the default — with access still gated by country, plan and vetting. Next quarter, give one agent one workflow, with approval gates you set.",
   "build_block": null,
-  "build_status": "draft",
+  "build_status": "final",
   "content_path": "issues/content_2026_12_21.json",
   "date": "2026-12-21",
   "email_path": "preview/033/newsletter_2026_12_21_email.html",
   "flags": [
-    "DRAFT ONLY for Approval 1 (take): take_approved false, noindex preview, NOT in archive/index, NO Kit draft created, nothing scheduled or posted. Dec 27 issue skipped per Hasan. Content file carries recommended Take A as placeholder text only.",
-    "QA: PASS (0 fail, 2 warn, 44 pass), reading area 795 words. Both WARNs are bot-gated 403s: tip link https://claude.ai (rendered href verified in HTML; allow-listed domain) and the template twitter.com share-intent link. No muse.ai link in this issue; the #032 one-time pass was NOT reused; SIGNAL_QA_STUB_LINKS not used; QA checker unmodified. Test suite: 803 passed, 0 failed.",
+    "FINAL for Approval 2: Approval 1 given in main chat Dec 20, 2026. Approved take is Hasan's directed revision of Take A, recorded word for word in approved_take_text. publish_approved false; noindex preview; NOT in archive/index; Kit draft 27756893 only and unscheduled; nothing scheduled or posted. Dec 27 issue skipped per Hasan.",
+    "FINAL QA: PASS (0 fail, 3 warn, 44 pass), reading area 796 words. WARNs: take block counted 61/60 because QA includes fixed label/byline chrome around Hasan's approved 48-word take (approved text unchanged); tip link https://claude.ai 403 bot-gated (rendered href verified; allow-listed domain); template twitter.com share-intent link 403 bot-gated. No muse.ai link in this issue; the #032 one-time pass was NOT reused; SIGNAL_QA_STUB_LINKS not used; QA checker/gates unmodified. Test suite: 803 passed, 0 failed.",
+    "Distribution kit built at preview/033/kit.html; all channel limits PASS (subject 46/60, preview 61/90, LinkedIn post 547/1300, X 153/280 X-counted, Threads 341/500, WhatsApp 342/400). Kit contains checklist, Kit email subject/preview, full five-part LinkedIn newsletter body, LinkedIn post, X post + optional thread, Threads and WhatsApp copy boxes. GAPS vs Section 10: no 1200x630 share-033.png and no 1920x1080 linkedin-cover-033.png yet; web og:image/title/description remain generic rather than per-issue headline/Number/share image; kit's LinkedIn newsletter box is the full five-part body, while Hasan's highlights version is generated separately for posting; kit email box labels the HTML as email-033.html although the built file is preview/033/newsletter_2026_12_21_email.html.",
+    "Kit draft 27756893 created and re-read: status draft, public false, send_at null, published_at null; subject 'SIGNAL #033: Agents are learning to act first.'; preview 'Gemini agent now works proactively, free — in four countries.'; content exactly matches preview/033/newsletter_2026_12_21_email.html. No test email, scheduling or sending.",
     "Lead Gemini agent (Google, published Dec 14, 2026): free rollout starts US/Canada/Australia/South Korea only — Gulf not in first wave, stated in issue. Gemini Live agentic features are global in 70+ languages. Distinct from #032 Google Workspace agent/minis story.",
     "Consumer Muse Video 2/Image 2 (Meta Newsroom, published Dec 16, 2026) is a genuinely new in-window media-model launch, NOT the #032 Muse Gulf launch. No API prices stated (secondary only).",
     "HUMAIN (Arab News, Dec 17, 2026): Q1 2027 campus opening and 2.7-trillion-parameter model are CEO targets/plans, not delivery; 250MW powered land phased, not operating — stated as such. Customer names (Amazon, SpaceX, xAI, Luma) omitted: article says infrastructure is being prepared to receive them, not that contracts are signed. Earlier 3-trillion-parameter/Dec 15 full-stack expectation not claimed as launched. Arab News spells 'Humain'; issue uses HUMAIN per SPA/company styling and style lint.",
-    "HUMAIN appears twice (Region + Gulf Watch KSA power contracts, SPA Dec 17): different news (campus target vs signed power contracts), flagged for Hasan to swap if he prefers diversity. SPA gives no contract value/capacity/sites; secondary 335MVA/318km figures omitted.",
+    "HUMAIN appears twice (Region + Gulf Watch KSA power contracts, SPA Dec 17): different news (campus target vs signed power contracts). Flag stands as-is for final; Hasan did not call a swap. SPA gives no contract value/capacity/sites; secondary 335MVA/318km figures omitted.",
     "Omantel Salalah (CNA media release, dateline Dec 14, 2026, published Dec 15): plan/target language throughout; Radiant 'envisaged' as co-investor; no customers named in release. US export licence / no binding offtake points come from secondary reporting and are not stated in the issue.",
     "Titanium figures are Google-reported (140 Chromium vulnerabilities; 100+ zero-days by five early testers in 48 hours, responsible disclosure). No pricing stated (secondary only).",
     "Mistral 5 (Mistral, published Dec 17, 2026): preview release; licence described in Mistral's own words (modified MIT, free unless model hosters/big companies profit). Benchmark superiority claims not stated.",
@@ -22,81 +25,81 @@
     "Left out: Claude Conjectures (strategic reserve; article page shows no visible date in crawl, Dec 17 from Anthropic announcements listing); GPT-Live-1.2 live video (secondary-sourced, overlaps Gemini Live); ChatGPT Dots watch app (no dated OpenAI primary opened); AWS Saudi expansion (old commitments possibly re-reported, primary not verified); Qatar autonomous patrols and Al Jazeera/Qai (primary not opened); Digital Dubai ISO (Gulf Watch UAE reserve; WAM primary not opened, auditor/scope unnamed in secondary)."
   ],
   "issue_number": "033",
-  "kit_draft_id": null,
-  "kit_path": null,
-  "kit_url": null,
+  "kit_draft_id": 27756893,
+  "kit_path": "preview/033/kit.html",
+  "kit_url": "https://hjt-bit.github.io/ai-news-agent/preview/033/kit.html",
   "preview_path": "preview/033/newsletter_2026_12_21.html",
   "preview_url": "https://hjt-bit.github.io/ai-news-agent/preview/033/newsletter_2026_12_21.html",
   "publish_approved": false,
   "reserves": {
-    "lead": {
-      "title": "OpenAI's Skydive drives your computer by voice",
-      "link": "https://openai.com/index/meet-skydive/",
-      "source": "OpenAI",
-      "summary": "Promotion option: Skydive is Consumer 1 in the draft; could lead if Hasan prefers interface over delegation.",
-      "note": "Page visible date Dec 18, 2026 (Windows update)."
-    },
-    "strategic": {
-      "title": "Anthropic pays scientists to test Claude's conjectures",
-      "link": "https://www.anthropic.com/conjectures",
-      "source": "Anthropic",
-      "summary": "Several hundred biology conjectures from Claude agents; up to $100 million in grants to test them.",
-      "note": "Article page shows no visible date in crawl; Dec 17, 2026 from Anthropic announcements listing. Conjectures are not confirmed discoveries."
-    },
-    "region": {
-      "title": "Abu Dhabi developing AI water warning system",
-      "link": "https://gulfnews.com/uae/environment/abu-dhabi-develops-ai-early-warning-system-to-protect-its-water-supply-1.500789172",
-      "source": "Gulf News",
-      "summary": "Promotion option: currently Gulf Watch UAE; ADQCC/M42 system in development, not operating.",
-      "note": "Published Dec 18, 2026."
-    },
     "consumer": {
-      "title": "Claude builds your phone widgets",
       "link": "https://claude.com/resources/articles/make-widgets",
+      "note": "Published Dec 14, 2026; opened and verified.",
       "source": "Anthropic",
       "summary": "Describe a Home Screen widget; Claude builds it. Beta on Pro, Max and Ultra.",
-      "note": "Published Dec 14, 2026; opened and verified."
+      "title": "Claude builds your phone widgets"
     },
     "gulf_watch_ksa": {
-      "title": "HUMAIN signs quantum MoU with Pasqal",
       "link": "https://www.arabnews.com/business/saudi-arabias-humain-targets-early-2027-opening-for-ai-campus-3016822",
+      "note": "Verify primary HUMAIN/Pasqal release before use; describe as MoU only.",
       "source": "Arab News",
       "summary": "MoU signed in Riyadh alongside campus update; non-binding, no terms stated.",
-      "note": "Verify primary HUMAIN/Pasqal release before use; describe as MoU only."
+      "title": "HUMAIN signs quantum MoU with Pasqal"
     },
     "gulf_watch_uae": {
-      "title": "Digital Dubai wins two ISO AI certifications",
       "link": "https://www.uaenews.net/news/279511328/digital-dubai-wins-two-international-certifications-reinforcing-its-commitment-to-enhancing-trust-in-data-ai",
+      "note": "WAM Dec 18, 2026 via syndication; WAM primary not opened; auditor/scope/validity unnamed in secondary reports.",
       "source": "UAE News (WAM)",
       "summary": "ISO certificates for ML data quality and AI system impact assessment.",
-      "note": "WAM Dec 18, 2026 via syndication; WAM primary not opened; auditor/scope/validity unnamed in secondary reports."
+      "title": "Digital Dubai wins two ISO AI certifications"
+    },
+    "lead": {
+      "link": "https://openai.com/index/meet-skydive/",
+      "note": "Page visible date Dec 18, 2026 (Windows update).",
+      "source": "OpenAI",
+      "summary": "Promotion option: Skydive is Consumer 1 in the draft; could lead if Hasan prefers interface over delegation.",
+      "title": "OpenAI's Skydive drives your computer by voice"
+    },
+    "region": {
+      "link": "https://gulfnews.com/uae/environment/abu-dhabi-develops-ai-early-warning-system-to-protect-its-water-supply-1.500789172",
+      "note": "Published Dec 18, 2026.",
+      "source": "Gulf News",
+      "summary": "Promotion option: currently Gulf Watch UAE; ADQCC/M42 system in development, not operating.",
+      "title": "Abu Dhabi developing AI water warning system"
+    },
+    "strategic": {
+      "link": "https://www.anthropic.com/conjectures",
+      "note": "Article page shows no visible date in crawl; Dec 17, 2026 from Anthropic announcements listing. Conjectures are not confirmed discoveries.",
+      "source": "Anthropic",
+      "summary": "Several hundred biology conjectures from Claude agents; up to $100 million in grants to test them.",
+      "title": "Anthropic pays scientists to test Claude's conjectures"
     },
     "tip": {
-      "title": "Remix a song with Suno Spin sliders",
       "link": "https://techcrunch.com/2026/12/17/sunos-new-spin-feature-lets-users-remix-ai-music-without-writing-prompts/",
+      "note": "Published Dec 17, 2026; verify Suno product link live before use as tip.",
       "source": "TechCrunch",
       "summary": "Steer instruments, tempo and mood with sliders instead of prompts, on iOS/Android.",
-      "note": "Published Dec 17, 2026; verify Suno product link live before use as tip."
+      "title": "Remix a song with Suno Spin sliders"
     }
   },
   "review_issue_number": null,
-  "take_approved": false,
+  "take_approved": true,
   "take_options": [
     {
-      "id": "A",
       "angle": "Agents act before being asked; access is gated",
+      "id": "A",
       "recommended": true,
       "text": "Agents stopped waiting to be asked. Gemini nudges before you check, Skydive drives your computer, Claude types what you say. AI is shifting from answering to acting — with access gated by country, plan and vetting. Next quarter, give one agent one workflow, with approval gates you set."
     },
     {
-      "id": "B",
       "angle": "Voice and delegation become the interface",
+      "id": "B",
       "recommended": false,
       "text": "The agent now acts before you ask. Gemini watches your inbox, Skydive works your desktop, Etisalat's voices answer customers. Voice and delegation, not chat, are becoming the interface. Next quarter, pick one customer or employee workflow and let an agent run it, supervised."
     },
     {
-      "id": "C",
       "angle": "Access and eligibility as the advantage",
+      "id": "C",
       "recommended": false,
       "text": "Access is the new AI advantage. Titanium is vetted-only, Gemini's agent starts in four countries, Skydive is Pro-only — while Mistral gives weights away. Capability is tiered by eligibility. Next quarter, audit which frontier tools your teams can actually access, and qualify early."
     }
