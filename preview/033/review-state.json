@@ -7,6 +7,7 @@
   "date": "2026-12-21",
   "email_path": "preview/033/newsletter_2026_12_21_email.html",
   "flags": [
+    "APPROVAL 2 + ONE-TIME muse.ai PASS: Hasan said 'All approved proceed' in main chat Dec 20, 2026 — authorizes Approval 2 to publish #033 AND a one-time QA pass on the muse.ai tip link for #033 only (does not carry forward). Pass applied via uncommitted /tmp/build_033_onetime.py using build_issue link_status_fn: 200 ONLY for muse.ai, real live checker for every other link (incl. signal-6.kit.com subscribe link, which passed); QA code/gates/allow-lists unmodified; SIGNAL_QA_STUB_LINKS not used. Rebuild QA: 0 FAIL, 2 WARN (take block 61/60 incl. fixed chrome around approved take; twitter share link 403 bot-gated), reading area 780 words. Tip replaced with Muse tip per Hasan (Claude Quick Write removed everywhere); take unchanged word for word. Kit rebuilt, all channel limits PASS. Test suite 803 passed, 0 failed. Kit draft to be replaced (old 27756893 deleted) before publishing; draft only, never scheduled/sent. No channel posts by Merlin.",
     "FINAL for Approval 2: Approval 1 given in main chat Dec 20, 2026. Approved take is Hasan's directed revision of Take A, recorded word for word in approved_take_text. publish_approved false; noindex preview; NOT in archive/index; Kit draft 27756893 only and unscheduled; nothing scheduled or posted. Dec 27 issue skipped per Hasan.",
     "FINAL QA: PASS (0 fail, 3 warn, 44 pass), reading area 796 words. WARNs: take block counted 61/60 because QA includes fixed label/byline chrome around Hasan's approved 48-word take (approved text unchanged); tip link https://claude.ai 403 bot-gated (rendered href verified; allow-listed domain); template twitter.com share-intent link 403 bot-gated. No muse.ai link in this issue; the #032 one-time pass was NOT reused; SIGNAL_QA_STUB_LINKS not used; QA checker/gates unmodified. Test suite: 803 passed, 0 failed.",
     "Distribution kit built at preview/033/kit.html; all channel limits PASS (subject 46/60, preview 61/90, LinkedIn post 547/1300, X 153/280 X-counted, Threads 341/500, WhatsApp 342/400). Kit contains checklist, Kit email subject/preview, full five-part LinkedIn newsletter body, LinkedIn post, X post + optional thread, Threads and WhatsApp copy boxes. GAPS vs Section 10: no 1200x630 share-033.png and no 1920x1080 linkedin-cover-033.png yet; web og:image/title/description remain generic rather than per-issue headline/Number/share image; kit's LinkedIn newsletter box is the full five-part body, while Hasan's highlights version is generated separately for posting; kit email box labels the HTML as email-033.html although the built file is preview/033/newsletter_2026_12_21_email.html.",
@@ -30,7 +31,7 @@
   "kit_url": "https://hjt-bit.github.io/ai-news-agent/preview/033/kit.html",
   "preview_path": "preview/033/newsletter_2026_12_21.html",
   "preview_url": "https://hjt-bit.github.io/ai-news-agent/preview/033/newsletter_2026_12_21.html",
-  "publish_approved": false,
+  "publish_approved": true,
   "reserves": {
     "consumer": {
       "link": "https://claude.com/resources/articles/make-widgets",

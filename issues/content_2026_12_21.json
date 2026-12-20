@@ -205,10 +205,10 @@
     ]
   },
   "tip": {
-    "link_label": "claude.ai",
-    "link_url": "https://claude.ai",
-    "title": "Dictate anywhere with Claude Quick Write",
-    "try_this": "Update Claude desktop, enable Quick Write in Settings, then dictate one email reply. Check before sending; dictations save as text.",
-    "what": "Claude's desktop app now types where your cursor is. Hold a shortcut, speak, and cleaned-up text lands in email, chat or docs — beta, including Free plan."
+    "link_label": "muse.ai",
+    "link_url": "https://muse.ai",
+    "title": "Give Muse one thing to watch",
+    "try_this": "Ask it to track a price, a flight, or a listing and only message you when something changes — proactive agents earn their keep on the boring checks you'd otherwise forget.",
+    "what": ""
   }
 }
