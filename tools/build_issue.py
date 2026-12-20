@@ -154,6 +154,9 @@ def validate_content(content):
     if "take" in content:
         _check(isinstance(content["take"], str) and content["take"].strip(),
                "take must be a non-empty string", errors)
+    if "disclosure" in content:
+        _check(isinstance(content["disclosure"], str),
+               "disclosure must be a string", errors)
     if "lead" in content:
         _check_story(content["lead"], "lead", errors, kind="lead")
     for section in ("strategic", "region", "consumer"):
@@ -298,6 +301,8 @@ def render_web(content, pairs):
         **agent._author_context(),
         take_block=agent.render_take_block(
             content["take"], agent._author_context()["author_photo_html"]),
+        disclosure_block=agent.render_disclosure_block(
+            content.get("disclosure", "")),
         signup_url=agent.KIT_SIGNUP_URL,
         date_short=agent._date_short_display(date),
         issue_url=issue_url,
@@ -330,7 +335,8 @@ def render_email(content, pairs, reading_time):
         story_tags=story_tags, take_text=content["take"],
         reading_time=reading_time,
         hasan_angle=content.get("hasan_angle", ""),
-        edition_name=(content.get("edition_name") or "").strip())
+        edition_name=(content.get("edition_name") or "").strip(),
+        disclosure=content.get("disclosure", ""))
 
 
 def build_issue(content_path, web_out=None, email_out=None, link_status_fn=None,
