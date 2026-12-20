@@ -3913,6 +3913,10 @@ HTML_TEMPLATE = """<!DOCTYPE html>
     color: var(--sg-header-accent); margin: 8px 0 0;
   }}
   .take-block {{ margin: 24px 44px 0; }}
+  .disclosure {{
+    margin: 8px 44px 0; font-size: 12.5px; line-height: 1.5;
+    color: var(--sg-muted);
+  }}
   .take-label {{
     font-size: 11px; letter-spacing: 2.4px; text-transform: uppercase;
     color: var(--sg-accent); margin: 0 0 8px 0;
@@ -4253,7 +4257,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
     .site-header, .section-header, .card, .tip-block, .cta-section, .footer, .share-bar {{
       padding-left: 20px; padding-right: 20px;
     }}
-    .take-block, .thirty-seconds, .number-card {{
+    .take-block, .disclosure, .thirty-seconds, .number-card {{
       margin-left: 20px; margin-right: 20px;
     }}
     .email-capture {{ margin-left: 12px; margin-right: 12px; }}
@@ -4418,9 +4422,7 @@ def render_disclosure_block(disclosure):
     text = (disclosure or "").strip()
     if not text:
         return ""
-    return (f'  <p class="disclosure" style="margin:8px clamp(20px,7vw,44px) 0;'
-            f'font-size:12.5px;line-height:1.5;color:var(--sg-muted);">'
-            f'{_h(text)}</p>')
+    return f'  <p class="disclosure">{_h(text)}</p>'
 
 
 def validate_thirty_seconds(thirty, story_fields):
