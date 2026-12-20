@@ -4302,6 +4302,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
 {edition_label}
   </header>
   {take_block}
+  {disclosure_block}
   {thirty_seconds_block}
   {number_block}
   <div class="section-header" id="lead">
@@ -4409,6 +4410,17 @@ def render_take_block(take_text, photo_html=""):
             f'{rest_html}\n'
             f'{byline}\n'
             f'  </div>')
+
+
+def render_disclosure_block(disclosure):
+    """Optional disclosure in small text directly under the take byline,
+    outside the take block. Empty/absent renders nothing."""
+    text = (disclosure or "").strip()
+    if not text:
+        return ""
+    return (f'  <p class="disclosure" style="margin:8px clamp(20px,7vw,44px) 0;'
+            f'font-size:12.5px;line-height:1.5;color:var(--sg-muted);">'
+            f'{_h(text)}</p>')
 
 
 def validate_thirty_seconds(thirty, story_fields):
@@ -4726,7 +4738,8 @@ def _email_card_row(label, text):
 
 
 def _email_card(headline, body_rows, link=None, source=None, tag=None,
-                sources=None, bullets=None, headline_size=17, band=False):
+                sources=None, bullets=None, headline_size=17, band=False,
+                footer_link=None):
     """Phase 1b: the five-part email card — tag chip, headline, So what,
     bullets, Do this week (callout), one source line. The source line is
     the link: "Source: <Publication> →" (two sources: "Sources: A · B");
@@ -4763,6 +4776,13 @@ def _email_card(headline, body_rows, link=None, source=None, tag=None,
             f'{_h(source)} &rarr;</a></p>')
     else:
         sources_html = ""
+    footer_link_html = ""
+    if footer_link and footer_link[0]:
+        footer_link_html = (
+            f'<p style="margin:0 0 10px 0;font-family:{_EMAIL_FONT};font-size:13px;">'
+            f'<a href="{_h(footer_link[0], quote=True)}" '
+            f'style="color:#0e7490;text-decoration:none;font-weight:bold;">'
+            f'{_h(footer_link[1] or footer_link[0])} &rarr;</a></p>')
     chip_html = ""
     _t = _validate_tag(tag)
     if _t:
@@ -4779,7 +4799,7 @@ def _email_card(headline, body_rows, link=None, source=None, tag=None,
         f'<tr><td style="padding:16px 18px;">'
         f'{chip_html}<p style="margin:0 0 10px 0;font-family:{_EMAIL_FONT};font-size:{headline_size}px;'
         f'font-weight:bold;color:#050d1f;line-height:1.4;">{_h(str(headline))}</p>'
-        f'{rows}{sources_html}</td></tr></table></td></tr>')
+        f'{rows}{footer_link_html}{sources_html}</td></tr></table></td></tr>')
 
 def _email_gulf_watch(gulf_watch):
     """Phase 1c part 3: Gulf Watch is a plain list — "Also this week in the
@@ -4860,7 +4880,7 @@ def build_email_html(issue_number_str, today, viral=None, viral_data=None,
                      gulf_watch=None, tip=None, thirty_seconds=None,
                      number_of_week=None, story_tags=None,
                      take_text=None, reading_time="", hasan_angle="",
-                     edition_name=""):
+                     edition_name="", disclosure=""):
     """v12.9: build the email-safe HTML version of the issue for Kit broadcasts.
     Phase 1b: the five-part story format, and the HASAN'S ANGLE row renders
     only when angle text is given (D6: an empty angle renders nothing)."""
@@ -4888,6 +4908,14 @@ def build_email_html(issue_number_str, today, viral=None, viral_data=None,
         f'color:#9aa4b8;">{_meta}</p>{_edition}</td></tr>')
     # Phase 1 / P1-11a (design C): the take, thesis-first.
     body.append(_email_take(take_text))
+    # Optional disclosure: small text directly under the take byline,
+    # outside the take block. Empty/absent renders nothing.
+    if (disclosure or "").strip():
+        body.append(
+            f'<tr><td style="padding:8px 28px 0 28px;">'
+            f'<p style="margin:0;font-family:{_EMAIL_FONT};font-size:12px;'
+            f'line-height:1.5;color:#4a5468;">{_h(str(disclosure).strip())}</p>'
+            f'</td></tr>')
 
     # Phase 1 / P1-4: 30-second summary + number of the week (email-safe)
     if thirty_seconds and thirty_seconds.get("bullets"):
@@ -4991,9 +5019,9 @@ def build_email_html(issue_number_str, today, viral=None, viral_data=None,
         body.append(_email_section("03", "The Gulf",
                                    "What moved in Saudi Arabia and the UAE",
                                    gulf=True))
+        body.extend(me_cards)
         if gulf_html:
             body.append(gulf_html)
-        body.extend(me_cards)
 
     # 04 Consumer
     eve_pairs = eve_pairs or []
@@ -5016,12 +5044,16 @@ def build_email_html(issue_number_str, today, viral=None, viral_data=None,
     if tip:
         body.append(_email_section("05", "Tip of the week",
                                    "One thing to try this week"))
-        rows = [("Tip", tip.get("title", "AI Tip"))]
+        rows = []
         if tip.get("what"):
             rows.append(("What it is", tip.get("what")))
         if tip.get("try_this"):
             rows.append(("Try this", tip.get("try_this")))
-        body.append(_email_card(tip.get("title", "AI Tip"), rows))
+        tip_link_url = _validate_tip_url(tip.get("link_url", ""))
+        body.append(_email_card(
+            tip.get("title", "AI Tip"), rows,
+            footer_link=(tip_link_url,
+                         tip.get("link_label") or "Explore")))
 
     # Footer
     forward_line = ""
@@ -6110,6 +6142,7 @@ def generate_newsletter(publish=False, force_lead=None, force_issue=None):
         tip_block=tip_html,
         hasan_angle="",  # Phase 1b / D6: the agent never writes Hasan's angle
         edition_label="",  # no edition name in the legacy builder
+        disclosure_block="",  # no disclosure in the legacy builder
         **_author_context(),
         take_block=render_take_block(HASAN_TAKE_PLACEHOLDER,
                                      _author_context()["author_photo_html"]),

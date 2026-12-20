@@ -4,7 +4,7 @@
       "bullets": [
         "OpenAI says benchmark tasks took two minutes, versus eleven before.",
         "Windows added December 18; Pro and Business Premium only.",
-        "Screen video and microphone audio never stored, OpenAI says."
+        "Screen video and microphone audio not stored; safety flags can trigger transcript retention."
       ],
       "do_this_week": "Try Skydive on one repetitive task; time it.",
       "headline": "ChatGPT's Skydive drives your computer by voice",
@@ -41,6 +41,7 @@
   ],
   "date": "2026-12-21",
   "demo": false,
+  "disclosure": "Disclosure: I work at Meta, which makes Muse.",
   "gulf_watch": {
     "ksa": [
       {
@@ -75,9 +76,9 @@
   "lead": {
     "bullets": [
       "New Agent tab runs errands across Gmail, Calendar, Drive, Photos and web.",
-      "Morning rundown flags clashes, unpaid invoices, double-bookings and urgent email.",
+      "Morning rundown flags clashes; daytime alerts cover unpaid invoices, double-bookings, urgent email.",
       "Free rollout starts in US, Canada, Australia, South Korea; Gulf not included.",
-      "Gemini Live acts globally in 70+ languages, continuing after you hang up."
+      "Gemini Live acts in 70+ languages, excluding UK and EEA; continues after you hang up."
     ],
     "do_this_week": "List three errands you'd delegate; note where you'd demand approval.",
     "headline": "Google's Gemini agent now works proactively",
@@ -127,12 +128,16 @@
       "do_this_week": "Map Salalah against your 2028 capacity and latency needs.",
       "headline": "Omantel leads $1.5bn-plus Salalah AI campus plan",
       "link": "https://www.channelnewsasia.com/media-release/omantel-leads-consortium-ai-data-centre-development-in-oman-6715686",
-      "so_what": "Oman joins the Gulf compute race, pitching cables and location against Saudi and UAE scale.",
+      "so_what": "Oman adds planned Gulf compute capacity; Omantel says demand is big enough for Saudi Arabia and the UAE too.",
       "source": "Channel NewsAsia",
       "sources": [
         {
           "name": "Channel NewsAsia",
           "url": "https://www.channelnewsasia.com/media-release/omantel-leads-consortium-ai-data-centre-development-in-oman-6715686"
+        },
+        {
+          "name": "Middle East AI News",
+          "url": "https://www.middleeastainews.com/p/omantel-leads-15b-salalah-ai-data"
         }
       ],
       "tag": "Infrastructure"
@@ -160,7 +165,7 @@
     },
     {
       "bullets": [
-        "Flash is 422B parameters; Nano runs on a single GPU, Mistral says.",
+        "Preview models: Flash is 422B parameters; Nano runs on a single GPU.",
         "API pricing starts at $0.105 per million input tokens for Nano.",
         "Modified MIT licence: free unless model hosters or big companies profit."
       ],
