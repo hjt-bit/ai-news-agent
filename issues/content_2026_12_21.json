@@ -1,0 +1,214 @@
+{
+  "consumer": [
+    {
+      "bullets": [
+        "OpenAI says benchmark tasks took two minutes, versus eleven before.",
+        "Windows added December 18; Pro and Business Premium only.",
+        "Screen video and microphone audio never stored, OpenAI says."
+      ],
+      "do_this_week": "Try Skydive on one repetitive task; time it.",
+      "headline": "ChatGPT's Skydive drives your computer by voice",
+      "link": "https://openai.com/index/meet-skydive/",
+      "so_what": "Computer use gets fast enough to supervise, not babysit screenshots.",
+      "source": "OpenAI",
+      "sources": [
+        {
+          "name": "OpenAI",
+          "url": "https://openai.com/index/meet-skydive/"
+        }
+      ],
+      "tag": "Product"
+    },
+    {
+      "bullets": [
+        "Video 2 clips: up to 30 seconds, synchronised audio.",
+        "Image 2 upgrades Muse, WhatsApp, Messenger and Instagram creation.",
+        "Generated media carries Content Seal invisible watermark, Meta says."
+      ],
+      "do_this_week": "Make one product clip in Muse; check the watermark.",
+      "headline": "Meta's Muse now makes 30-second videos",
+      "link": "https://about.fb.com/news/2026/12/introducing-muse-image-2-muse-video-2-new-ai-features/amp/",
+      "so_what": "Creation moves inside the apps where audiences already scroll, chat and buy.",
+      "source": "Meta",
+      "sources": [
+        {
+          "name": "Meta",
+          "url": "https://about.fb.com/news/2026/12/introducing-muse-image-2-muse-video-2-new-ai-features/amp/"
+        }
+      ],
+      "tag": "Product"
+    }
+  ],
+  "date": "2026-12-21",
+  "demo": false,
+  "gulf_watch": {
+    "ksa": [
+      {
+        "link": "https://www.spa.gov.sa/en/N2757804",
+        "source": "SPA",
+        "summary": "Index evaluates models' Arabic performance; glossary defines 1,400+ terms in four languages.",
+        "title": "SDAIA launches Balsam Arabic AI index"
+      },
+      {
+        "link": "https://www.spa.gov.sa/en/N2757409",
+        "source": "SPA",
+        "summary": "Six mobile substations aim to start operations before permanent substations are completed.",
+        "title": "HUMAIN signs power contracts for data centres"
+      }
+    ],
+    "uae": [
+      {
+        "link": "https://www.wam.ae/en/article/c3s4f00-etisalat-uae-launches-voice-assistants-rashid",
+        "source": "WAM",
+        "summary": "Voice assistants handle enquiries conversationally, without fixed scripts or lengthy menus.",
+        "title": "Etisalat UAE launches Rashid and Noora"
+      },
+      {
+        "link": "https://gulfnews.com/uae/environment/abu-dhabi-develops-ai-early-warning-system-to-protect-its-water-supply-1.500789172",
+        "source": "Gulf News",
+        "summary": "ADQCC and M42 system aims to predict algal blooms, leaks and supply threats.",
+        "title": "Abu Dhabi developing AI water warning system"
+      }
+    ]
+  },
+  "issue_number": "033",
+  "lead": {
+    "bullets": [
+      "New Agent tab runs errands across Gmail, Calendar, Drive, Photos and web.",
+      "Morning rundown flags clashes, unpaid invoices, double-bookings and urgent email.",
+      "Free rollout starts in US, Canada, Australia, South Korea; Gulf not included.",
+      "Gemini Live acts globally in 70+ languages, continuing after you hang up."
+    ],
+    "do_this_week": "List three errands you'd delegate; note where you'd demand approval.",
+    "headline": "Google's Gemini agent now works proactively",
+    "link": "https://blog.google/innovation-and-ai/products/gemini-app/new-gemini-agent/",
+    "so_what": "The assistant becomes a delegate: it watches inbox and calendar, then acts — approval gates decide how far.",
+    "source": "Google",
+    "sources": [
+      {
+        "name": "Google",
+        "url": "https://blog.google/innovation-and-ai/products/gemini-app/new-gemini-agent/"
+      }
+    ],
+    "tag": "Product"
+  },
+  "note": "Draft #033 (manual build, like #032; Phase 1d unmerged; Dec 27 skipped per Hasan). Take A in file is the recommended option only; take_approved false pending Hasan Approval 1. Noindex preview; not in archive; no Kit draft. Every source opened and dated inside Dec 14-20, 2026 window. Take options, reserves and FLAGS in preview/033/review-state.json.",
+  "number_of_week": {
+    "context": "previously unknown Chromium vulnerabilities Google says Titanium found",
+    "figure": "140",
+    "story_link": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-titanium-frontier-cyber-defense/"
+  },
+  "region": [
+    {
+      "bullets": [
+        "CEO Tareq Amin targets Q1 2027 opening; infrastructure now in testing.",
+        "250MW powered land to come online in phases, not yet operating.",
+        "2.7-trillion-parameter sovereign model planned before year-end, Amin said."
+      ],
+      "do_this_week": "Ask vendors which HUMAIN capacity is contracted, not targeted.",
+      "headline": "HUMAIN targets first AI campus opening in 2027",
+      "link": "https://www.arabnews.com/business/saudi-arabias-humain-targets-early-2027-opening-for-ai-campus-3016822",
+      "so_what": "Saudi sovereign AI moves from building to selling; timelines, not announcements, now decide credibility.",
+      "source": "Arab News",
+      "sources": [
+        {
+          "name": "Arab News",
+          "url": "https://www.arabnews.com/business/saudi-arabias-humain-targets-early-2027-opening-for-ai-campus-3016822"
+        }
+      ],
+      "tag": "Infrastructure"
+    },
+    {
+      "bullets": [
+        "150MW planned with Radiant, OQAE and an Omani sovereign fund.",
+        "First 50MW phase targeted for first half of 2028.",
+        "Radiant envisaged as strategic co-investor; no customers named in release."
+      ],
+      "do_this_week": "Map Salalah against your 2028 capacity and latency needs.",
+      "headline": "Omantel leads $1.5bn-plus Salalah AI campus plan",
+      "link": "https://www.channelnewsasia.com/media-release/omantel-leads-consortium-ai-data-centre-development-in-oman-6715686",
+      "so_what": "Oman joins the Gulf compute race, pitching cables and location against Saudi and UAE scale.",
+      "source": "Channel NewsAsia",
+      "sources": [
+        {
+          "name": "Channel NewsAsia",
+          "url": "https://www.channelnewsasia.com/media-release/omantel-leads-consortium-ai-data-centre-development-in-oman-6715686"
+        }
+      ],
+      "tag": "Infrastructure"
+    }
+  ],
+  "strategic": [
+    {
+      "bullets": [
+        "Fairwind Beacon reserves access for approved operators, allied governments, authorised red teams.",
+        "Chrome team says Titanium found 140 previously unknown Chromium vulnerabilities.",
+        "Five early testers reported 100+ zero-days in 48 hours, responsibly disclosed."
+      ],
+      "do_this_week": "Ask your CISO whether you'd pass Beacon vetting today.",
+      "headline": "Google gates Titanium cyber model to vetted defenders",
+      "link": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-titanium-frontier-cyber-defense/",
+      "so_what": "Saudi and UAE critical-infrastructure operators face a new test: qualify for access, or defend without it.",
+      "source": "Google",
+      "sources": [
+        {
+          "name": "Google",
+          "url": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-titanium-frontier-cyber-defense/"
+        }
+      ],
+      "tag": "Enterprise"
+    },
+    {
+      "bullets": [
+        "Flash is 422B parameters; Nano runs on a single GPU, Mistral says.",
+        "API pricing starts at $0.105 per million input tokens for Nano.",
+        "Modified MIT licence: free unless model hosters or big companies profit."
+      ],
+      "do_this_week": "Price one workload self-hosted against your current API bill.",
+      "headline": "Mistral opens models you can self-host",
+      "link": "https://mistral.ai/news/mistral-5",
+      "so_what": "Open weights shift bargaining power: sovereign buyers can run capable models inside their own walls.",
+      "source": "Mistral",
+      "sources": [
+        {
+          "name": "Mistral",
+          "url": "https://mistral.ai/news/mistral-5"
+        }
+      ],
+      "tag": "Product"
+    }
+  ],
+  "take": "Agents stopped waiting to be asked. Gemini nudges before you check, Skydive drives your computer, Claude types what you say. AI is shifting from answering to acting — with access gated by country, plan and vetting. Next quarter, give one agent one workflow, with approval gates you set.",
+  "take_approved": false,
+  "thirty_seconds": {
+    "bullets": [
+      {
+        "story_link": "https://blog.google/innovation-and-ai/products/gemini-app/new-gemini-agent/",
+        "text": "Gemini agent now works proactively, free — in four countries."
+      },
+      {
+        "story_link": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-titanium-frontier-cyber-defense/",
+        "text": "Google's Titanium cyber model is vetted-partners only."
+      },
+      {
+        "story_link": "https://www.arabnews.com/business/saudi-arabias-humain-targets-early-2027-opening-for-ai-campus-3016822",
+        "text": "HUMAIN targets first campus opening in early 2027."
+      },
+      {
+        "story_link": "https://www.channelnewsasia.com/media-release/omantel-leads-consortium-ai-data-centre-development-in-oman-6715686",
+        "text": "Oman plans a 150MW AI data centre in Salalah."
+      },
+      {
+        "story_link": "https://openai.com/index/meet-skydive/",
+        "text": "ChatGPT's Skydive now drives Windows computers too."
+      }
+    ]
+  },
+  "tip": {
+    "link_label": "claude.ai",
+    "link_url": "https://claude.ai",
+    "title": "Dictate anywhere with Claude Quick Write",
+    "try_this": "Update Claude desktop, enable Quick Write in Settings, then dictate one email reply. Check before sending; dictations save as text.",
+    "what": "Claude's desktop app now types where your cursor is. Hold a shortcut, speak, and cleaned-up text lands in email, chat or docs — beta, including Free plan."
+  }
+}
