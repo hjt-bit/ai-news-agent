@@ -1,11 +1,14 @@
 {
   "approved_take": "A",
+  "archive_path": "newsletters/newsletter_2026_12_14.html",
+  "archive_url": "https://hjt-bit.github.io/ai-news-agent/newsletters/newsletter_2026_12_14.html",
   "build_block": null,
-  "build_status": "final",
+  "build_status": "published",
   "content_path": "issues/content_2026_12_14.json",
   "date": "2026-12-14",
   "email_path": "preview/032/newsletter_2026_12_14_email.html",
   "flags": [
+    "RETROACTIVE ARCHIVE PUBLICATION (Hasan, Dec 20, 2026): Hasan approved in the main chat: 'Publish the #032 archive page too'. Web archive page published Dec 20, 2026 via the builder's publish path (publish_issue: noindex removed from the approved Dec 13 final preview, written to newsletters/newsletter_2026_12_14.html, index.html rebuilt). Content unchanged from what was approved and emailed Dec 14 (Kit broadcast 27621811, already sent — Kit untouched). Publish path does not re-run QA/link checks; no QA pass was used or needed.",
     "KIT DRAFT created Dec 13 (draft 27621811): subject \"SIGNAL #032: Muse landed in the Gulf, in Arabic.\" (48/60), preview \"Muse launched in six Gulf states, in Arabic.\" (44/90). Status draft, public false, send_at null — NOT scheduled, NOT sent. Hasan schedules it himself. One-time muse.ai QA pass re-applied for the final build under the same Hasan authorization Dec 13.",
     "APPROVAL 1 (Hasan, Dec 13): Take A (ORIGINAL) approved — \"Muse landed in the Gulf, in Arabic...\" The REVISED Take A (\"and governed: Google put one in Workspace, the UAE wrote the law\") was offered as an option and NOT chosen; the original Take A is the approved take. Final preview + kit built for Approval 2; NOT published (noindex intact, not in archive).",
     "REVISION 4 (Hasan, Dec 13): Tip now covers UAE + KSA — UAE example (order groceries from Carrefour via noon, under Dh200, ask before checkout) unchanged; KSA example added: 'In KSA, ask it to run your shopping list on Ninja.' Ninja grounding: Muse's own Instagram carousel, Dec 11, 2026 (https://www.instagram.com/p/Dg0LzFKpUk7/) shows Ninja among the local brands live on Muse in the UAE and Saudi Arabia (slide 5, light-blue 'ninja' bags). No specific Ninja workflow is claimed — no price cap or exact phrasing is stated, the example is kept general per Hasan's words. The 'what' now says 'live across the Gulf' instead of 'live in the UAE'. Tip link unchanged (https://muse.ai). One-time muse.ai QA pass re-applied for this rebuild under the same Hasan authorization Dec 13.",
@@ -47,7 +50,7 @@
   "kit_url": "https://hjt-bit.github.io/ai-news-agent/preview/032/kit.html",
   "preview_path": "preview/032/newsletter_2026_12_14.html",
   "preview_url": "https://hjt-bit.github.io/ai-news-agent/preview/032/newsletter_2026_12_14.html",
-  "publish_approved": false,
+  "publish_approved": true,
   "reserves": {
     "consumer": {
       "link": "https://research.meta.ai/blog/muse-ember-1-1",
