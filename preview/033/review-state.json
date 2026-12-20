@@ -2,11 +2,13 @@
   "approved_take": "A-revised",
   "approved_take_text": "Agents are learning to act first. Muse already takes initiative; now Gemini nudges before you check and Skydive drives your computer. Proactive agents are becoming the default — with access still gated by country, plan and vetting. Next quarter, give one agent one workflow, with approval gates you set.",
   "build_block": null,
-  "build_status": "final",
+  "build_status": "published",
   "content_path": "issues/content_2026_12_21.json",
   "date": "2026-12-21",
   "email_path": "preview/033/newsletter_2026_12_21_email.html",
   "flags": [
+    "PUBLISHED Dec 20, 2026 under Hasan's Approval 2 ('All approved proceed'): publish_issue removed noindex, wrote newsletters/newsletter_2026_12_21.html, rebuilt index.html (31 issues). Kit draft 27757530 remains draft-only/unscheduled for Hasan to schedule (Mon Dec 21 08:00 GST slot is his). No LinkedIn/X/Threads/WhatsApp posts by Merlin. Note: #032 archive page remains 404/not in index (pre-existing; its Kit email was sent Dec 14) — index now jumps #031 to #033.",
+    "Kit draft replaced Dec 20, 2026: old 27756893 deleted; new draft 27757530 created from Muse-tip email HTML and re-read — status draft, public false, send_at null, published_at null; subject 'SIGNAL #033: Agents are learning to act first.'; preview 'Gemini agent now works proactively, free — in four countries.'; content contains Muse tip, no Claude Quick Write. Draft only — Hasan schedules/sends himself.",
     "APPROVAL 2 + ONE-TIME muse.ai PASS: Hasan said 'All approved proceed' in main chat Dec 20, 2026 — authorizes Approval 2 to publish #033 AND a one-time QA pass on the muse.ai tip link for #033 only (does not carry forward). Pass applied via uncommitted /tmp/build_033_onetime.py using build_issue link_status_fn: 200 ONLY for muse.ai, real live checker for every other link (incl. signal-6.kit.com subscribe link, which passed); QA code/gates/allow-lists unmodified; SIGNAL_QA_STUB_LINKS not used. Rebuild QA: 0 FAIL, 2 WARN (take block 61/60 incl. fixed chrome around approved take; twitter share link 403 bot-gated), reading area 780 words. Tip replaced with Muse tip per Hasan (Claude Quick Write removed everywhere); take unchanged word for word. Kit rebuilt, all channel limits PASS. Test suite 803 passed, 0 failed. Kit draft to be replaced (old 27756893 deleted) before publishing; draft only, never scheduled/sent. No channel posts by Merlin.",
     "FINAL for Approval 2: Approval 1 given in main chat Dec 20, 2026. Approved take is Hasan's directed revision of Take A, recorded word for word in approved_take_text. publish_approved false; noindex preview; NOT in archive/index; Kit draft 27756893 only and unscheduled; nothing scheduled or posted. Dec 27 issue skipped per Hasan.",
     "FINAL QA: PASS (0 fail, 3 warn, 44 pass), reading area 796 words. WARNs: take block counted 61/60 because QA includes fixed label/byline chrome around Hasan's approved 48-word take (approved text unchanged); tip link https://claude.ai 403 bot-gated (rendered href verified; allow-listed domain); template twitter.com share-intent link 403 bot-gated. No muse.ai link in this issue; the #032 one-time pass was NOT reused; SIGNAL_QA_STUB_LINKS not used; QA checker/gates unmodified. Test suite: 803 passed, 0 failed.",
@@ -26,7 +28,7 @@
     "Left out: Claude Conjectures (strategic reserve; article page shows no visible date in crawl, Dec 17 from Anthropic announcements listing); GPT-Live-1.2 live video (secondary-sourced, overlaps Gemini Live); ChatGPT Dots watch app (no dated OpenAI primary opened); AWS Saudi expansion (old commitments possibly re-reported, primary not verified); Qatar autonomous patrols and Al Jazeera/Qai (primary not opened); Digital Dubai ISO (Gulf Watch UAE reserve; WAM primary not opened, auditor/scope unnamed in secondary)."
   ],
   "issue_number": "033",
-  "kit_draft_id": 27756893,
+  "kit_draft_id": 27757530,
   "kit_path": "preview/033/kit.html",
   "kit_url": "https://hjt-bit.github.io/ai-news-agent/preview/033/kit.html",
   "preview_path": "preview/033/newsletter_2026_12_21.html",
