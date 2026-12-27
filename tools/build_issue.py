@@ -157,6 +157,11 @@ def validate_content(content):
     if "disclosure" in content:
         _check(isinstance(content["disclosure"], str),
                "disclosure must be a string", errors)
+    for _f in ("take_label", "linkedin_post", "take_link_phrase",
+               "take_link_url", "gulf_section_line"):
+        if _f in content:
+            _check(isinstance(content[_f], str),
+                   f"{_f} must be a string", errors)
     if "lead" in content:
         _check_story(content["lead"], "lead", errors, kind="lead")
     for section in ("strategic", "region", "consumer"):
@@ -170,7 +175,7 @@ def validate_content(content):
     gw = content.get("gulf_watch")
     if gw is not None:
         _check(isinstance(gw, dict), "gulf_watch must be an object", errors)
-        for country in ("ksa", "uae"):
+        for country in ("ksa", "uae", "other"):
             items = gw.get(country) if isinstance(gw, dict) else None
             if items is not None:
                 _check(isinstance(items, list),
@@ -199,7 +204,7 @@ def validate_content(content):
     for status, msg in agent.validate_thirty_seconds(thirty, story_fields):
         if status == "FAIL":
             errors.append(msg)
-    for country in ("ksa", "uae"):
+    for country in ("ksa", "uae", "other"):
         for item in (content.get("gulf_watch") or {}).get(country) or []:
             art = {"title": item.get("title"), "link": item.get("link"),
                    "source": item.get("source"), "summary": item.get("summary")}
@@ -228,6 +233,7 @@ def _story_pair(story, kind):
             "do_this_week": story.get("do_this_week", ""),
             "link": story["link"], "source": story["source"],
             "sources": story.get("sources") or [],
+            "disclosure": story.get("disclosure", ""),
             "why_you_care": story.get("so_what", ""),
             "what_happened": " ".join(bullets),
             "in_plain_english": " ".join(bullets),
@@ -245,11 +251,12 @@ def content_to_pairs(content):
     me_items = [_story_pair(s, "region") for s in content["region"]]
     eve_pairs = [_story_pair(s, "consumer") for s in content["consumer"]]
     gulf_watch = []
-    for country in ("ksa", "uae"):
+    for country in ("ksa", "uae", "other"):
         for item in (content.get("gulf_watch") or {}).get(country) or []:
             gulf_watch.append({"title": item["title"], "link": item["link"],
                                "source": item["source"],
                                "summary": item["summary"],
+                               "country_label": item.get("country_label", ""),
                                "_gulf_country": country.upper()})
     reading_pairs = ([(lead_art, lead_data)] + biz_pairs + me_items + eve_pairs)
     anchors = {}
@@ -296,11 +303,23 @@ def render_web(content, pairs):
             pairs["me_items"], pairs["gulf_watch"], anchors=pairs["anchors"]),
         viral_block=agent.render_viral_block(
             lead_art, lead_data, anchor=pairs["anchors"][lead_art["link"]]),
-        tip_block=agent.render_tip_block(content["tip"]),
+        watchlist_block=agent.render_watchlist_block(
+            content.get("watchlist") or [], num="05"),
+        tip_block=agent.render_tip_block(
+            content["tip"],
+            num="06" if content.get("watchlist") else "05"),
+        close_block=agent.render_close_block(
+            content.get("correction") or {}, content.get("close") or {},
+            num="07" if content.get("watchlist") else "06"),
         hasan_angle=agent._hasan_angle_html(content.get("hasan_angle", "")),
         **agent._author_context(),
         take_block=agent.render_take_block(
-            content["take"], agent._author_context()["author_photo_html"]),
+            content["take"], agent._author_context()["author_photo_html"],
+            label=content.get("take_label") or "THE WEEK IN ONE LINE",
+            link_phrase=content.get("take_link_phrase", ""),
+            link_url=content.get("take_link_url", "")),
+        gulf_section_line=(content.get("gulf_section_line")
+                           or "What moved in Saudi Arabia and the UAE"),
         disclosure_block=agent.render_disclosure_block(
             content.get("disclosure", "")),
         signup_url=agent.KIT_SIGNUP_URL,
@@ -336,7 +355,15 @@ def render_email(content, pairs, reading_time):
         reading_time=reading_time,
         hasan_angle=content.get("hasan_angle", ""),
         edition_name=(content.get("edition_name") or "").strip(),
-        disclosure=content.get("disclosure", ""))
+        disclosure=content.get("disclosure", ""),
+        watchlist=content.get("watchlist") or [],
+        correction=content.get("correction") or {},
+        close=content.get("close") or {},
+        take_label=content.get("take_label") or "THE WEEK IN ONE LINE",
+        take_link_phrase=content.get("take_link_phrase", ""),
+        take_link_url=content.get("take_link_url", ""),
+        gulf_section_line=(content.get("gulf_section_line")
+                           or "What moved in Saudi Arabia and the UAE"))
 
 
 def build_issue(content_path, web_out=None, email_out=None, link_status_fn=None,

@@ -1,0 +1,51 @@
+{
+ "issue_number": "034",
+ "date": "2026-12-28",
+ "build_status": "approved_revised_chip_wording_publishing",
+ "take_approved": true,
+ "publish_approved": true,
+ "approved_take": "Newsletter take shortened Dec 27 feedback: headline kept, exact replacement paragraph, THE YEAR IN ONE LINE label; LinkedIn post is Hasan's exact text in content linkedin_post.",
+ "disclosure_decision": "Disclosure 'I work at Meta, which makes Muse.' directly under Muse Network story title (web/email/kit/article); take no longer mentions Muse; disclosure field empty.",
+ "kit_draft_id": 27877267,
+ "kit_draft_status": "draft",
+ "kit_public": false,
+ "kit_send_at": null,
+ "kit_subject": "SIGNAL #034: AI used to answer questions.",
+ "kit_preview": "Agent monitors missed most realistic rogue-deployment attacks, METR found.",
+ "qa": {
+  "result": "PASS",
+  "pass": 42,
+  "warn": 13,
+  "fail": 0,
+  "reading_area_words": 1007,
+  "note": "QA Dec 28 00:0x EET live links after approved revised chip wording; Reuters link bot-gated 401 WARN"
+ },
+ "flags": [
+  "STOP 2: nothing merged/published/scheduled/sent/posted; preview noindex; archive not created.",
+  "Chip bill not signed as of Dec 27 morning (reported; Congress.gov 403); deadline reported 1 Jan 2027.",
+  "Qatar sovereign AI: no primary release found; reported Gulf Times/Peninsula, announced 21 Dec.",
+  "HUMAIN model: no public launch announcement found Dec 27 recheck; deadline 31 Dec.",
+  "Muse Network Gulf availability inference from 'everywhere Muse is' + 10 Dec Gulf launch; no Gulf-specific corroboration.",
+  "Kuwait short links Kuwait Times (KU primary site unreachable from VM, QA FAIL); KU announcement verified via search/Kuwait Times Dec 23.",
+  "Kit builder still only on phase1d branch; kit built with patched copy /tmp/build_kit_034.py (disclosure/watchlist/close logic not in branch code).",
+  "#028/#029 untouched; update notes proposed only.",
+  "Clinics: WAM 10m five-year target, first phase 1m/14+ clinics.",
+  "Chip 35k sourced Commerce Nov 19 2025; G42/Core42 expiry 6 Apr 2027 sourced BIS rule FR 2026-14132 (FR bot-walled on fetch).",
+  "Threads/X/WhatsApp shortened from Hasan LinkedIn text; Muse named in Threads/X with disclosure kept.",
+  "Final revisions Dec 27 applied; take on LinkedIn linked to https://www.linkedin.com/in/hasanjt.",
+  "Chip bill signing check Dec 27 afternoon: no signing found (White House search no S.6088 notice; GovInfo engrossed text; Dec 26-27 reporting still presented/not signed; one uncorroborated signed claim). Conditional wording kept.",
+  "METR 15% blocked verified on source page Dec 27.",
+  "Qatar/SDAIA recheck match; Kuwait BigQuery removed from summary to match linked Kuwait Times source (KU announcement does support BigQuery).",
+  "Noindex: preview carries it; live #032/#033 archive pages carry none; publish_issue() strips it for archive.",
+  "Hasan approved final Dec 27 23:11 EET; publish gates run Dec 27 night.",
+  "Trump Sunday Dec 27: will not sign chip bill, will let it become law unsigned (Reuters/CNN). Hasan approved revised wording Dec 28 00:02 EET; chip bullet 1 updated for consistency; Reuters source added."
+ ],
+ "paths": {
+  "content": "issues/content_2026_12_28.json",
+  "web_preview": "preview/034/newsletter_2026_12_28.html",
+  "email_preview": "preview/034/newsletter_2026_12_28_email.html",
+  "kit": "preview/034/kit.html",
+  "share_image": "preview/034/share-034.png",
+  "linkedin_cover": "preview/034/linkedin-cover-034.png"
+ }
+}

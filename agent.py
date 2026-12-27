@@ -3917,6 +3917,10 @@ HTML_TEMPLATE = """<!DOCTYPE html>
     margin: 8px 44px 0; font-size: 12.5px; line-height: 1.5;
     color: var(--sg-muted);
   }}
+  .card-disclosure {{
+    font-size: 12.5px; line-height: 1.5; color: var(--sg-muted);
+    margin: 0 0 10px;
+  }}
   .take-label {{
     font-size: 11px; letter-spacing: 2.4px; text-transform: uppercase;
     color: var(--sg-accent); margin: 0 0 8px 0;
@@ -3926,6 +3930,16 @@ HTML_TEMPLATE = """<!DOCTYPE html>
     line-height: 1.18; color: var(--sg-text); margin: 0 0 10px;
   }}
   .take-rest {{ font-size: 14.5px; line-height: 1.6; color: var(--sg-text-2); margin: 0 0 12px; }}
+  .take-list-item {{ font-size: 14.5px; line-height: 1.6; color: var(--sg-text-2); margin: 0 0 6px; }}
+  .watchlist-list {{ margin: 0 44px 22px; }}
+  .watchlist-item {{ display: block; margin-bottom: 12px; text-decoration: none; }}
+  .watchlist-date {{ display: block; font-size: 12px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: var(--sg-accent); }}
+  .watchlist-title {{ display: block; font-size: 15px; font-weight: 700; color: var(--sg-text); margin: 2px 0; }}
+  .watchlist-summary {{ display: block; font-size: 13.5px; line-height: 1.55; color: var(--sg-text-2); }}
+  .watchlist-source {{ font-size: 9px; letter-spacing: 1px; text-transform: uppercase; color: var(--sg-muted); }}
+  .close-block {{ margin: 0 44px 22px; }}
+  .close-block p {{ font-size: 14.5px; line-height: 1.6; color: var(--sg-text-2); margin: 0 0 12px; }}
+  .close-block .correction {{ font-size: 13px; color: var(--sg-muted); border-left: 3px solid var(--sg-line); padding-left: 12px; }}
   .take-byline {{
     display: flex; align-items: center; gap: 8px;
     font-size: 13px; color: var(--sg-muted);
@@ -4257,7 +4271,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
     .site-header, .section-header, .card, .tip-block, .cta-section, .footer, .share-bar {{
       padding-left: 20px; padding-right: 20px;
     }}
-    .take-block, .disclosure, .thirty-seconds, .number-card {{
+    .take-block, .disclosure, .thirty-seconds, .number-card, .watchlist-list, .close-block {{
       margin-left: 20px; margin-right: 20px;
     }}
     .email-capture {{ margin-left: 12px; margin-right: 12px; }}
@@ -4338,7 +4352,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
         <span class="section-tab">03</span>
         <h2>The Gulf</h2>
       </div>
-      <p class="section-purpose">What moved in Saudi Arabia and the UAE</p>
+      <p class="section-purpose">{gulf_section_line}</p>
       <span class="section-bar"></span>
     </div>
     {middle_east_block}
@@ -4352,7 +4366,9 @@ HTML_TEMPLATE = """<!DOCTYPE html>
     <span class="section-bar"></span>
   </div>
   {everyday_cards}
+  {watchlist_block}
   {tip_block}
+  {close_block}
   <!-- v12.14 rule 8: subscribe block 2 of 2 (at the end) -->
   {email_capture_bottom}
   <!-- v12.14 rule 8: share buttons — once, at the end -->
@@ -4401,19 +4417,112 @@ def _hasan_angle_html(angle_text):
     return f'  <p class="hasan-angle">{_h(text)}</p>'
 
 
-def render_take_block(take_text, photo_html=""):
+def _take_paragraphs(take_text):
+    """Split a take into (headline, [paragraph-or-list-line, ...]).
+
+    Multi-paragraph takes (#034 year-end format): the first paragraph is
+    the headline (hook), remaining paragraphs and numbered lines render
+    in order, wording exact. Single-paragraph takes keep the original
+    first-sentence headline behaviour."""
+    text = (take_text or "").strip()
+    if "\n\n" not in text:
+        first, rest = _split_first_sentence(text)
+        return first, ([rest] if rest else [])
+    paras = [p.strip() for p in text.split("\n\n") if p.strip()]
+    lines = []
+    for para in paras[1:]:
+        lines.extend(ln.strip() for ln in para.split("\n") if ln.strip())
+    return paras[0], lines
+
+
+def _story_disclosure_html(data):
+    """Optional per-story disclosure directly under the story title
+    (e.g. Muse story when the take carries no disclosure)."""
+    text = ((data or {}).get("disclosure") or "").strip()
+    if not text:
+        return ""
+    return f'      <p class="card-disclosure">{_h(text)}</p>\n'
+
+
+def _linkify_phrase(text, phrase, url):
+    """Escape text, linking the first exact occurrence of phrase if set."""
+    if not phrase or not url or phrase not in text:
+        return _h(text)
+    before, after = text.split(phrase, 1)
+    return (f'{_h(before)}<a href="{_h(url, quote=True)}" target="_blank" '
+            f'rel="noopener">{_h(phrase)}</a>{_h(after)}')
+
+
+def render_take_block(take_text, photo_html="", label="THE WEEK IN ONE LINE",
+                      link_phrase="", link_url=""):
     """Phase 1 / P1-11a (design C): Hasan's take, thesis-first. The first
-    sentence is the headline; the rest sits below; byline with headshot."""
-    first, rest = _split_first_sentence(take_text)
-    rest_html = (f'    <p class="take-rest">{_h(rest)}</p>' if rest else "")
+    sentence is the headline; the rest sits below; byline with headshot.
+    Multi-paragraph takes render paragraph by paragraph, wording exact."""
+    first, rest_lines = _take_paragraphs(take_text)
+    rest_html = "\n".join(
+        f'    <p class="{"take-list-item" if re.match(r"\d+\.", ln) else "take-rest"}">{_linkify_phrase(ln, link_phrase, link_url)}</p>'
+        for ln in rest_lines)
     byline = (f'    <div class="take-byline">{photo_html}'
               f'<span>Hasan Jad&#8217;s take &middot; AI, decoded for MENA leaders</span></div>')
     return (f'  <div class="take-block" id="take">\n'
-            f'    <p class="take-label">THE WEEK IN ONE LINE</p>\n'
+            f'    <p class="take-label">{_h(label or "THE WEEK IN ONE LINE")}</p>\n'
             f'    <p class="take-headline">{_h(first)}</p>\n'
             f'{rest_html}\n'
             f'{byline}\n'
             f'  </div>')
+
+
+def render_watchlist_block(items, num="05"):
+    """Optional 2027 watchlist section (#034): dated, labelled items with
+    source links. Empty/absent renders nothing."""
+    items = [i for i in (items or []) if i and i.get("title")]
+    if not items:
+        return ""
+    rows = ""
+    for i in items:
+        rows += (
+            f'<a class="watchlist-item" href="{_h(i.get("link", ""), quote=True)}" '
+            f'target="_blank" rel="noopener">'
+            f'<span class="watchlist-date">{_h(i.get("date_label", ""))} &middot; {_h(i.get("label", ""))}</span>'
+            f'<span class="watchlist-title">{_h(i["title"])}</span>'
+            f'<span class="watchlist-summary">{_h(i.get("summary", ""))}</span>'
+            f'<span class="watchlist-source">{_h(i.get("source", ""))}</span></a>')
+    return f"""
+    <div class="section-header" id="watchlist">
+      <div class="section-head-row">
+        <span class="section-tab">{num}</span>
+        <h2>2027 watchlist</h2>
+      </div>
+      <p class="section-purpose">Dates and targets to hold to account</p>
+      <span class="section-bar"></span>
+    </div>
+    <div class="watchlist-list">{rows}</div>"""
+
+
+def render_close_block(correction, close, num="07"):
+    """Optional correction + close section (#034). Empty renders nothing."""
+    correction = correction or {}
+    close = close or {}
+    paras = close.get("paragraphs") or []
+    if not correction.get("text") and not paras:
+        return ""
+    corr_html = ""
+    if correction.get("text"):
+        link = correction.get("link", "")
+        label = correction.get("link_label", "Source")
+        link_html = (f' <a href="{_h(link, quote=True)}" target="_blank" '
+                     f'rel="noopener">{_h(label)} &rarr;</a>' if link else "")
+        corr_html = f'<p class="correction">{_h(correction["text"])}{link_html}</p>'
+    close_html = "".join(f"<p>{_h(p)}</p>" for p in paras)
+    return f"""
+    <div class="section-header" id="close">
+      <div class="section-head-row">
+        <span class="section-tab">{num}</span>
+        <h2>Thank you</h2>
+      </div>
+      <span class="section-bar"></span>
+    </div>
+    <div class="close-block">{corr_html}{close_html}</div>"""
 
 
 def render_disclosure_block(disclosure):
@@ -4592,7 +4701,7 @@ def render_viral_block(article, data, anchor=None):
     <div class="card viral"{_anchor}>
       {_tag_chip_html(data)}
       <h3 class="card-title">{_h(five['headline'])}</h3>
-{_five_part_html(five)}      {_sources_html(data, article)}
+{_story_disclosure_html(data)}{_five_part_html(five)}      {_sources_html(data, article)}
     </div>"""
 
 
@@ -4607,7 +4716,7 @@ def render_business_card(article, data, anchor=None):
     <div class="card strategic"{_anchor}>
       {_tag_chip_html(data)}
       <h3 class="card-title">{_h(five['headline'])}</h3>
-{_five_part_html(five)}      {_sources_html(data, article)}
+{_story_disclosure_html(data)}{_five_part_html(five)}      {_sources_html(data, article)}
     </div>"""
 
 
@@ -4622,7 +4731,7 @@ def render_everyday_card(article, data, anchor=None):
     <div class="card consumer"{_anchor}>
       {_tag_chip_html(data)}
       <h3 class="card-title">{_h(five['headline'])}</h3>
-{_five_part_html(five)}      {_sources_html(data, article)}
+{_story_disclosure_html(data)}{_five_part_html(five)}      {_sources_html(data, article)}
     </div>"""
 
 
@@ -4635,7 +4744,8 @@ def render_middle_east_block(me_items, gulf_watch=None, anchors=None):
     _gw_valid = [a for a, _ in gulf_watch_items(gulf_watch)]
     ksa = [a for a in _gw_valid if a.get("_gulf_country") == "KSA"]
     uae = [a for a in _gw_valid if a.get("_gulf_country") == "UAE"]
-    has_gulf = bool(ksa or uae)
+    other = [a for a in _gw_valid if a.get("_gulf_country") not in ("KSA", "UAE")]
+    has_gulf = bool(ksa or uae or other)
     _gw_summaries = {a["link"]: sm for a, sm in gulf_watch_items(gulf_watch)}
     def _gulf_list(country, arts):
         items = "".join(
@@ -4651,6 +4761,8 @@ def render_middle_east_block(me_items, gulf_watch=None, anchors=None):
             '<p class="gulf-list-title">Also this week in the Gulf</p>'
             + _gulf_list("Saudi Arabia", ksa)
             + _gulf_list("UAE", uae)
+            + "".join(_gulf_list(a.get("country_label", "Also in the Gulf"), [a])
+                      for a in other)
             + '</div>')
     else:
         # v12.14 rule 4: honest-empty — say so rather than padding.
@@ -4670,7 +4782,7 @@ def render_middle_east_block(me_items, gulf_watch=None, anchors=None):
         <div class="card region"{_id}>
           {_tag_chip_html(data)}
           <h3 class="card-title">{_h(five['headline'])}</h3>
-{_five_part_html(five)}          {_sources_html(data, art)}
+{_story_disclosure_html(data)}{_five_part_html(five)}          {_sources_html(data, art)}
         </div>"""
     if not has_gulf and not items_html.strip():
         return '<p class="gulf-empty-note">No major Middle East AI stories this week.</p>'
@@ -4741,7 +4853,7 @@ def _email_card_row(label, text):
 
 def _email_card(headline, body_rows, link=None, source=None, tag=None,
                 sources=None, bullets=None, headline_size=17, band=False,
-                footer_link=None):
+                footer_link=None, disclosure=""):
     """Phase 1b: the five-part email card — tag chip, headline, So what,
     bullets, Do this week (callout), one source line. The source line is
     the link: "Source: <Publication> →" (two sources: "Sources: A · B");
@@ -4778,6 +4890,12 @@ def _email_card(headline, body_rows, link=None, source=None, tag=None,
             f'{_h(source)} &rarr;</a></p>')
     else:
         sources_html = ""
+    disclosure_html = ""
+    if (disclosure or "").strip():
+        disclosure_html = (
+            f'<p style="margin:0 0 10px 0;font-family:{_EMAIL_FONT};'
+            f'font-size:12px;line-height:1.5;color:#4a5468;">'
+            f'{_h(str(disclosure).strip())}</p>')
     footer_link_html = ""
     if footer_link and footer_link[0]:
         footer_link_html = (
@@ -4801,7 +4919,7 @@ def _email_card(headline, body_rows, link=None, source=None, tag=None,
         f'<tr><td style="padding:16px 18px;">'
         f'{chip_html}<p style="margin:0 0 10px 0;font-family:{_EMAIL_FONT};font-size:{headline_size}px;'
         f'font-weight:bold;color:#050d1f;line-height:1.4;">{_h(str(headline))}</p>'
-        f'{rows}{footer_link_html}{sources_html}</td></tr></table></td></tr>')
+        f'{disclosure_html}{rows}{footer_link_html}{sources_html}</td></tr></table></td></tr>')
 
 def _email_gulf_watch(gulf_watch):
     """Phase 1c part 3: Gulf Watch is a plain list — "Also this week in the
@@ -4810,7 +4928,8 @@ def _email_gulf_watch(gulf_watch):
     _gw_valid = [a for a, _ in gulf_watch_items(gulf_watch)]
     ksa = [a for a in _gw_valid if a.get("_gulf_country") == "KSA"]
     uae = [a for a in _gw_valid if a.get("_gulf_country") == "UAE"]
-    if not ksa and not uae:
+    other = [a for a in _gw_valid if a.get("_gulf_country") not in ("KSA", "UAE")]
+    if not ksa and not uae and not other:
         # v12.14 rule 4: honest-empty — say so rather than padding.
         return (
             f'<tr><td style="padding:8px 28px 8px 28px;background:#fff8f2;">'
@@ -4851,24 +4970,28 @@ def _email_gulf_watch(gulf_watch):
         f'<tr><td style="padding:4px 16px 10px 16px;">'
         f'{_group("Saudi Arabia", ksa)}'
         f'{_group("UAE", uae)}'
-        f'</td></tr></table></td></tr>')
+        + "".join(_group(a.get("country_label", "Also in the Gulf"), [a])
+                  for a in other)
+        + f'</td></tr></table></td></tr>')
 
-def _email_take(take_text):
-    """Phase 1 / P1-11a (design C): the take in email-safe form."""
-    first, rest = _split_first_sentence(take_text or HASAN_TAKE_PLACEHOLDER)
+def _email_take(take_text, label="THE WEEK IN ONE LINE", link_phrase="", link_url=""):
+    """Phase 1 / P1-11a (design C): the take in email-safe form.
+    Multi-paragraph takes render paragraph by paragraph, wording exact."""
+    first, rest_lines = _take_paragraphs(take_text or HASAN_TAKE_PLACEHOLDER)
+    rest = "\n".join(rest_lines)
     photo = ""
     if AUTHOR_PHOTO_URL:
         photo = (f'<img src="{_h(AUTHOR_PHOTO_URL, quote=True)}" alt="Hasan Jad" '
                  f'width="32" height="32" '
                  f'style="border-radius:50%;vertical-align:middle;margin-right:8px;">')
-    rest_html = ""
-    if rest:
-        rest_html = (f'<p style="margin:8px 0 0 0;font-family:{_EMAIL_FONT};font-size:14px;'
-                     f'line-height:1.6;color:#374151;">{_h(rest)}</p>')
+    rest_html = "".join(
+        f'<p style="margin:8px 0 0 0;font-family:{_EMAIL_FONT};font-size:14px;'
+        f'line-height:1.6;color:#374151;">{_linkify_phrase(ln, link_phrase, link_url)}</p>'
+        for ln in rest_lines)
     return (
         f'<tr><td style="padding:16px 28px 0 28px;">'
         f'<p style="margin:0 0 8px 0;font-family:{_EMAIL_FONT};font-size:11px;'
-        f'letter-spacing:2px;color:#0e7490;font-weight:bold;">THE WEEK IN ONE LINE</p>'
+        f'letter-spacing:2px;color:#0e7490;font-weight:bold;">{_h(label or "THE WEEK IN ONE LINE")}</p>'
         f'<p style="margin:0;font-family:{_EMAIL_FONT};font-size:26px;font-weight:bold;'
         f'line-height:1.18;color:#111827;">{_h(first)}</p>'
         f'{rest_html}'
@@ -4882,7 +5005,11 @@ def build_email_html(issue_number_str, today, viral=None, viral_data=None,
                      gulf_watch=None, tip=None, thirty_seconds=None,
                      number_of_week=None, story_tags=None,
                      take_text=None, reading_time="", hasan_angle="",
-                     edition_name="", disclosure=""):
+                     edition_name="", disclosure="", watchlist=None,
+                     correction=None, close=None,
+                     take_label="THE WEEK IN ONE LINE",
+                     take_link_phrase="", take_link_url="",
+                     gulf_section_line="What moved in Saudi Arabia and the UAE"):
     """v12.9: build the email-safe HTML version of the issue for Kit broadcasts.
     Phase 1b: the five-part story format, and the HASAN'S ANGLE row renders
     only when angle text is given (D6: an empty angle renders nothing)."""
@@ -4909,7 +5036,8 @@ def build_email_html(issue_number_str, today, viral=None, viral_data=None,
         f'<p style="margin:8px 0 0 0;font-family:{_EMAIL_FONT};font-size:11px;'
         f'color:#9aa4b8;">{_meta}</p>{_edition}</td></tr>')
     # Phase 1 / P1-11a (design C): the take, thesis-first.
-    body.append(_email_take(take_text))
+    body.append(_email_take(take_text, label=take_label,
+                           link_phrase=take_link_phrase, link_url=take_link_url))
     # Optional disclosure: small text directly under the take byline,
     # outside the take block. Empty/absent renders nothing.
     if (disclosure or "").strip():
@@ -4975,7 +5103,7 @@ def build_email_html(issue_number_str, today, viral=None, viral_data=None,
             link=viral.get("link"), source=viral.get("source"),
             tag=viral_data.get("tag"),
             sources=viral_data.get("sources"), bullets=_five["bullets"],
-            headline_size=20))
+            headline_size=20, disclosure=viral_data.get("disclosure", "")))
         # v12.14 rule 7 / Phase 1b D6: Hasan's voice under the lead — the
         # angle row renders only when angle text is given.
         if hasan_angle:
@@ -5000,7 +5128,8 @@ def build_email_html(issue_number_str, today, viral=None, viral_data=None,
                  ("Do this week", _five["do_this_week"])],
                 link=art.get("link"), source=art.get("source"),
                 tag=data.get("tag"), sources=data.get("sources"),
-                bullets=_five["bullets"]))
+                bullets=_five["bullets"],
+                disclosure=data.get("disclosure", "")))
 
     # 03 The Gulf (+ Gulf Watch)
     me_items = me_items or []
@@ -5016,10 +5145,11 @@ def build_email_html(issue_number_str, today, viral=None, viral_data=None,
              ("Do this week", _five["do_this_week"])],
             link=art.get("link"), source=art.get("source"),
             tag=data.get("tag"), sources=data.get("sources"),
-            bullets=_five["bullets"], band=True))
+            bullets=_five["bullets"], band=True,
+            disclosure=data.get("disclosure", "")))
     if gulf_html or me_cards:
         body.append(_email_section("03", "The Gulf",
-                                   "What moved in Saudi Arabia and the UAE",
+                                   gulf_section_line,
                                    gulf=True))
         body.extend(me_cards)
         if gulf_html:
@@ -5040,22 +5170,69 @@ def build_email_html(issue_number_str, today, viral=None, viral_data=None,
                  ("Do this week", _five["do_this_week"])],
                 link=art.get("link"), source=art.get("source"),
                 tag=data.get("tag"), sources=data.get("sources"),
-                bullets=_five["bullets"]))
+                bullets=_five["bullets"],
+                disclosure=data.get("disclosure", "")))
 
-    # 05 Tip of the week
+    # 05 2027 watchlist (optional, #034)
+    _next_num = 5
+    _watch = [i for i in (watchlist or []) if i and i.get("title")]
+    if _watch:
+        body.append(_email_section(f"{_next_num:02d}", "2027 watchlist",
+                                   "Dates and targets to hold to account"))
+        _next_num += 1
+        _rows = ""
+        for _i in _watch:
+            _rows += (
+                f'<p style="margin:0 0 12px 0;font-family:{_EMAIL_FONT};font-size:13px;'
+                f'line-height:1.55;color:#1a2438;">'
+                f'<strong>{_h(_i.get("date_label", ""))} &middot; {_h(_i.get("label", ""))}</strong><br>'
+                f'<a href="{_h(_i.get("link", ""), quote=True)}" '
+                f'style="color:#1a2438;text-decoration:none;font-weight:bold;">{_h(_i["title"])}</a><br>'
+                f'{_h(_i.get("summary", ""))}<br>'
+                f'<span style="font-size:10px;letter-spacing:1px;color:#7b859a;">'
+                f'{_h(_i.get("source", ""))}</span></p>')
+        body.append(f'<tr><td style="padding:4px 28px 8px 28px;">{_rows}</td></tr>')
+
+    # Tip (05 normally; 06 after a watchlist)
     if tip:
-        body.append(_email_section("05", "Tip of the week",
-                                   "One thing to try this week"))
+        body.append(_email_section(
+            f"{_next_num:02d}", tip.get("heading") or "Tip of the week",
+            tip.get("purpose") or "One thing to try this week"))
+        _next_num += 1
         rows = []
         if tip.get("what"):
             rows.append(("What it is", tip.get("what")))
         if tip.get("try_this"):
             rows.append(("Try this", tip.get("try_this")))
-        tip_link_url = _validate_tip_url(tip.get("link_url", ""))
+        _footer = None
+        if tip.get("link_url"):
+            _footer = (_validate_tip_url(tip.get("link_url", "")),
+                       tip.get("link_label") or "Explore")
         body.append(_email_card(
-            tip.get("title", "AI Tip"), rows,
-            footer_link=(tip_link_url,
-                         tip.get("link_label") or "Explore")))
+            tip.get("title", "AI Tip"), rows, footer_link=_footer))
+
+    # Correction + close (optional, #034)
+    _correction = correction or {}
+    _close_paras = (close or {}).get("paragraphs") or []
+    if _correction.get("text") or _close_paras:
+        body.append(_email_section(f"{_next_num:02d}", "Thank you", ""))
+        _html = ""
+        if _correction.get("text"):
+            _link_html = ""
+            if _correction.get("link"):
+                _link_html = (
+                    f' <a href="{_h(_correction["link"], quote=True)}" '
+                    f'style="color:#0e7490;">{_h(_correction.get("link_label", "Source"))} &rarr;</a>')
+            _html += (
+                f'<p style="margin:0 0 12px 0;padding-left:12px;'
+                f'border-left:3px solid #d7dee9;font-family:{_EMAIL_FONT};'
+                f'font-size:13px;line-height:1.6;color:#4a5468;">'
+                f'{_h(_correction["text"])}{_link_html}</p>')
+        for _para in _close_paras:
+            _html += (
+                f'<p style="margin:0 0 12px 0;font-family:{_EMAIL_FONT};'
+                f'font-size:14px;line-height:1.6;color:#1a2438;">{_h(_para)}</p>')
+        body.append(f'<tr><td style="padding:4px 28px 8px 28px;">{_html}</td></tr>')
 
     # Footer
     forward_line = ""
@@ -5099,26 +5276,32 @@ def build_email_html(issue_number_str, today, viral=None, viral_data=None,
         '</table></td></tr></table></body></html>')
 
 
-def render_tip_block(tip):
-    """Render the Tip of the Week block. v10: escaped + link_url allow-list enforced."""
+def render_tip_block(tip, num="05"):
+    """Render the Tip block. v10: escaped + link_url allow-list enforced.
+    Optional heading/purpose overrides (#034 best tip of 2026); the link
+    renders only when link_url is set (tool-neutral tips carry none)."""
     if not tip:
         return ""
-    link_url = _validate_tip_url(tip.get("link_url", ""))
+    link_html = ""
+    if tip.get("link_url"):
+        link_url = _validate_tip_url(tip.get("link_url", ""))
+        link_html = (f'      <a class="tip-link" href="{_h(link_url, quote=True)}" '
+                     f'target="_blank" rel="noopener">'
+                     f'{_h(str(tip.get("link_label", "Explore")))}</a>\n')
     return f"""
     <div class="section-header" id="tip">
       <div class="section-head-row">
-        <span class="section-tab">05</span>
-        <h2>Tip of the week</h2>
+        <span class="section-tab">{num}</span>
+        <h2>{_h(str(tip.get("heading") or "Tip of the week"))}</h2>
       </div>
-      <p class="section-purpose">One thing to try this week</p>
+      <p class="section-purpose">{_h(str(tip.get("purpose") or "One thing to try this week"))}</p>
       <span class="section-bar"></span>
     </div>
     <div class="tip-block">
       <div class="tip-title">{_h(str(tip.get('title', 'AI Tip')))}</div>
       <div class="tip-what">{_h(str(tip.get('what', '')))}</div>
       <div class="tip-try"><strong>Try this:</strong> {_h(str(tip.get('try_this', '')))}</div>
-      <a class="tip-link" href="{_h(link_url, quote=True)}" target="_blank" rel="noopener">{_h(str(tip.get('link_label', 'Explore')))}</a>
-    </div>"""
+{link_html}    </div>"""
 
 
 def _author_context():
@@ -6145,6 +6328,9 @@ def generate_newsletter(publish=False, force_lead=None, force_issue=None):
         hasan_angle="",  # Phase 1b / D6: the agent never writes Hasan's angle
         edition_label="",  # no edition name in the legacy builder
         disclosure_block="",  # no disclosure in the legacy builder
+        watchlist_block="",  # no watchlist in the legacy builder
+        close_block="",  # no correction/close in the legacy builder
+        gulf_section_line="What moved in Saudi Arabia and the UAE",
         **_author_context(),
         take_block=render_take_block(HASAN_TAKE_PLACEHOLDER,
                                      _author_context()["author_photo_html"]),
